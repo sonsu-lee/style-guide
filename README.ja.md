@@ -34,6 +34,7 @@ TypeScript と型情報を使うルールが標準で有効になり、これら
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Oxlint が JS プラグインとして実行する自作ルール |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config) | 型情報を使う自作ルール向けの ESLint flat config |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` などの型情報を使うルール |
+| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS、CSS Modules、Tailwind CSS v4 向けの Stylelint 設定 |
 
 ESLint が必要なのは、型情報を使う自作ルールを利用するときだけです。Oxlint は組み込みの型付きルールを単独で実行できます。
 

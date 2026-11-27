@@ -21,6 +21,7 @@ Packages are split by the linter that runs them, not by rule topic.
 | `@sonsu-lee/eslint-plugin` | `sonsu-lee-eslint` | Reports ignored rejections |
 | `@sonsu-lee/eslint-config` | — | Flat config for TypeScript files |
 | `@sonsu-lee/oxfmt-config` | — | Planned when formatter settings need to be shared |
+| `@sonsu-lee/stylelint-config` | — | Unpublished |
 
 ```mermaid
 flowchart LR
@@ -90,7 +91,7 @@ Each app under `apps/` runs the preset against a small consumer project. Tests i
 - **The custom plugin is registered with an alias and a resolved URL**: `{ name: 'sonsu-lee', specifier: import.meta.resolve('@sonsu-lee/oxlint-plugin') }`. Oxlint resolves a package name from the directory of the user's root config, so a project that installs only the preset finds the plugin only through the `NODE_PATH` that pnpm's bin shim sets. Relative specifiers are rejected inside `extends`. An unaliased scoped package gets the namespace `@sonsu-lee`. The plugin sets `preferUnplugged` because Oxlint cannot load a JS plugin from the zip cache of Yarn PnP.
 - **External JS plugins live only in the profiles that need them.** `tanstackQuery` resolves its optional peer only when selected. `base` registers only `@sonsu-lee/oxlint-plugin`.
 - **`sonsu-lee/no-double-assertion` overlaps `typescript/no-unsafe-type-assertion` on purpose.** Outside test files both report a double assertion. The custom rule stays on everywhere because it still checks two places the type-aware rule does not: test files, where the vitest profile turns that rule off, and lines where a disable comment turns it off. Allowing a narrowing assertion does not also allow throwing the type away through `unknown`.
-- **Lint does not do the formatter's job.** Rules that overlap with oxfmt, such as `sort-imports`, stay off.
+- **Lint does not do the formatter's job.** Rules that overlap with oxfmt, such as `sort-imports`, stay off. For CSS, Stylelint checks for mistakes and oxfmt handles formatting.
 
 ## Merging `userConfig`
 

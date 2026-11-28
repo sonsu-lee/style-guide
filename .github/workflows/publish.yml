@@ -9,7 +9,8 @@ on:
 
 permissions:
   contents: read
-  # `--provenance` signs the tarballs through OIDC; the repository stores no token.
+  # `--provenance` signs the tarballs with this run's OIDC identity; the
+  # registry auth itself uses the `NPM_TOKEN` secret.
   id-token: write
 
 jobs:
@@ -62,6 +63,19 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # pnpm 12 documents `--provenance` but not npm's trusted-publisher exchange,
+      # so the run authenticates with a repository secret. A maintainer adds
+      # `NPM_TOKEN` with publish rights for the scope.
+      - name: Configure registry auth
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN is not set. Add a repository secret that can publish the scope." >&2
+            exit 1
+          fi
+          echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" >> "$HOME/.npmrc"
 
       - name: Publish
         run: pnpm -r publish --access public --provenance --no-git-checks

@@ -133,7 +133,7 @@ The published packages version together: one version, one tag. To release:
 2. Tag that commit on `main` as `v<version>` and push the tag.
 3. The `Publish` workflow builds, tests, and publishes every package that is not private, with `--provenance`. It stops when the tag and a package version disagree, or when the version is still `0.0.0`.
 
-Publishing authenticates with OIDC, so npm has to list this repository as a trusted publisher of each package and the repository stores no token. The published packages set `publishConfig.access` to `public`, so a publish by hand does not default a scoped package to restricted.
+Publishing needs an `NPM_TOKEN` repository secret with rights for the `@sonsu-lee` scope; the workflow fails before the registry is touched when it is missing. `--provenance` signs each tarball with the run's OIDC identity, which is why the job asks for `id-token: write`. npm's trusted publishing would remove the token, but pnpm 12 documents `--provenance` and not that exchange, so switching to it means publishing with the npm CLI. The published packages set `publishConfig.access` to `public`, so a publish by hand does not default a scoped package to restricted.
 
 ## Decisions
 

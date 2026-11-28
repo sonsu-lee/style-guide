@@ -6,6 +6,15 @@ function isEffectHook(name: string | null): boolean {
   return name === 'useEffect' || name === 'useLayoutEffect' || name === 'useInsertionEffect';
 }
 
+/** True when the comment's first nonblank line reads `effect: <reason>`, ignoring `*` decoration. */
+function isReasonComment(value: string): boolean {
+  const [first] = value
+    .split('\n')
+    .map((line) => line.trim().replace(/^\*+\s*/u, ''))
+    .filter(Boolean);
+  return first !== undefined && /^effect:\s*\S/u.test(first);
+}
+
 export const requireEffectReason: Rule = {
   meta: {
     type: 'problem',
@@ -49,16 +58,22 @@ export const requireEffectReason: Rule = {
         }
         if (!isEffectHook(importedName(context, callee, 'react'))) return;
 
-        // 3. Read comments attached to the enclosing statement, not an inner expression.
+        // 3. Accept a comment above the call or above the statement that contains it: an arrow
+        //    body puts the comment between the statement's first token and the call.
+        const targets: ESTree.Node[] = [node];
         let statement: ESTree.Node = node;
         while (statement.parent) {
           const parent: ESTree.Node = statement.parent;
           if (parent.type === 'BlockStatement' || parent.type === 'Program') break;
           statement = parent;
         }
-        for (const comment of context.sourceCode.getCommentsBefore(statement)) {
-          if (/^effect:\s*\S/u.test(comment.value.trim())) return;
-        }
+        if (statement !== node) targets.push(statement);
+        const hasReason = targets.some((target) =>
+          context.sourceCode
+            .getCommentsBefore(target)
+            .some((comment) => isReasonComment(comment.value)),
+        );
+        if (hasReason) return;
         context.report({ node: callee, messageId: 'missingReason' });
       },
     };

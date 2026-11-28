@@ -31,6 +31,7 @@ function attachChat(useSync) {
     "import {useEffect as sync} from 'react'; sync();",
     "import { 'useEffect' as useSync } from 'react'; useSync();",
     "import React from 'react'; React.useEffect();",
+    "import { default as React } from 'react'; React.useEffect();",
     "import * as React from 'react'; React.useEffect();",
   ].map((code) => ({ code, errors: [{ messageId: 'found' }] })),
 });

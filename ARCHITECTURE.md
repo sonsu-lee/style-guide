@@ -82,7 +82,7 @@ Each app under `apps/` runs the preset against a small consumer project. Tests i
 ## Invariants
 
 - **`preset()` returns a root config.** It is never meant to be placed inside another config's `extends`.
-- **Fields go where Oxlint inherits them.** `src/configs/` holds only `rules`, `plugins`, `jsPlugins`, `overrides`, and `categories`. `src/preset.ts` sets `ignorePatterns`, `env`, `globals`, `settings`, and `options`, because `extends` does not inherit them.
+- **Fields go where Oxlint inherits them.** `src/configs/` holds only `rules`, `plugins`, `jsPlugins`, `overrides`, and `categories`. `src/preset.ts` builds `ignorePatterns`, `env`, and `options`, because `extends` does not inherit them. `globals` and `settings` are root-only as well, and the preset passes the user's values through without setting its own.
 - **Profile configs are not exported.** Exporting them would invite use through `extends`, which loses the root-only fields.
 - **Profiles own their plugins.** Root-level `plugins` replaces Oxlint's default plugin set, while `plugins` inside `extends` can only add to it. `preset()` sets the root `plugins` to `[]` (or the user's list) to remove the defaults, and each config in `src/configs/` adds the plugins it needs. Every config sets `plugins`, even to `[]`, because Oxlint adds its default plugins for a config that omits it.
 - **Profile order is fixed**: base, typescript, typeAware, node, react, nextjs, tanstackQuery, xstate, vitest, nestjs, then the user's `extends`. Later configs win, so a framework profile can change the rules of the language and runtime profiles before it.

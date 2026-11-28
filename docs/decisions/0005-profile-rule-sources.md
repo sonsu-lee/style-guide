@@ -1,6 +1,6 @@
 # 0005: Take profile rules from Oxlint categories until rules are chosen one by one
 
-- Status: accepted
+- Status: accepted; the `typescript/strict-boolean-expressions` bullet is superseded by [0008](0008-strict-boolean-expressions-options.md)
 - Date: 2026-11-01
 
 ## Context and problem statement

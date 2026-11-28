@@ -19,7 +19,7 @@ Renovate, run by the [Mend Renovate app](https://github.com/apps/renovate) with 
 | Command | What it does |
 | --- | --- |
 | `pnpm test` | Unit tests in every package. Run `pnpm build` first: `oxlint-config`'s profile tests run Oxlint with the built plugin. |
-| `pnpm typecheck` | `tsc` in every package |
+| `pnpm typecheck` | `tsc` in every package. Run `pnpm build` first: `eslint-config` reads the types of `@sonsu-lee/eslint-plugin` from its `dist/`. |
 | `pnpm lint` | Each package lints itself with its own preset or rules. Run `pnpm build` first: `oxlint-config` loads the built plugin. |
 | `pnpm format` | Formats every file in the repository with oxfmt |
 | `pnpm format:check` | Fails if `pnpm format` would change any file |
@@ -43,8 +43,9 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 - Type: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, or `test`.
 - Scope: optional, lowercase.
 - Subject: starts in lowercase and does not end with a period.
-- Every header, body, and footer line is at most 72 characters. A blank line comes before the body and before the footer.
-- Messages that Git writes itself, such as `Merge branch ...`, `Revert "..."`, and `fixup!`, are accepted.
+- Every header, body, and footer line is at most 72 characters, except a line that contains a URL. A blank line comes before the body and before the footer.
+- A line that starts with `#` is a comment in every check: the `commit-msg` hook, the pre-push check, and CI drop it before linting.
+- Commit messages that Git writes itself, such as `Merge branch ...`, `Revert "..."`, and `fixup!`, are accepted. A pull request title is never such a message, so it gets no exemption: open a revert pull request with a `revert: ...` title rather than GitHub's `Revert "..."`.
 
 Branch names follow [Conventional Branch 1.1.0](https://conventionalbranch.org/v1.1.0/), using only these types:
 
@@ -73,10 +74,10 @@ Follow the decision flow in [ARCHITECTURE.md](ARCHITECTURE.md#where-a-new-rule-g
 
 1. `packages/oxlint-plugin/docs/rules/<rule-id>.md`: describe the code the rule reports and the code it allows.
 2. `packages/oxlint-plugin/src/rules/<rule-id>.ts`: implement the rule with `createOnce`.
-   - Reset per-file state in `before()`. `before()` is not guaranteed to run for every file, so code that must always run goes in a `Program` visitor.
+   - Reset per-file state in a `Program` visitor, as every rule that keeps such state does. `before()` is not guaranteed to run for every file, so it cannot hold state the rule depends on.
    - Use the `Rule` and `ESTree` types from `@oxlint/plugins`.
 3. `packages/oxlint-plugin/src/rules/<rule-id>.test.ts`: turn the documented examples into `RuleTester` cases from `oxlint/plugins-dev`.
-4. Register the rule in `src/index.ts` and in the package's `oxlint.config.ts`, and enable it in `packages/oxlint-config/src/configs/base.ts`.
+4. Register the rule in `src/index.ts` and in the package's `oxlint.config.ts`, then enable it in the profile that owns the API it checks: `packages/oxlint-config/src/configs/base.ts` for the language, `react.ts` or `xstate.ts` for React or XState.
 5. Add a fixture under `packages/scenarios/apps/<app>/src/<policy>/` that shows the failure the rule prevents and code it must allow.
 
 For a custom rule that reads types, put its examples in `packages/eslint-plugin/docs/rules/` and its implementation and `@typescript-eslint/rule-tester` tests in `packages/eslint-plugin/src/rules/`. Register it in the plugin's `src/index.ts` and enable it in `packages/eslint-config/src/preset.ts`.

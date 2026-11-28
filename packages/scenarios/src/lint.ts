@@ -25,6 +25,7 @@ export function runOxlint(appDir: string): { findings: Finding[]; status: number
   if (error) throw error;
   let report: { diagnostics: Diagnostic[] };
   try {
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- Oxlint defines its JSON report shape.
     report = JSON.parse(stdout);
   } catch (cause) {
     throw new Error(`oxlint did not print JSON in ${appDir}:\n${stdout}${stderr}`, { cause });
@@ -61,6 +62,7 @@ export function runEslint(appDir: string): Finding[] {
   if (error) throw error;
   let results: EslintResult[];
   try {
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- ESLint defines its JSON report shape.
     results = JSON.parse(stdout);
   } catch (cause) {
     throw new Error(`eslint did not print JSON in ${appDir}:\n${stdout}${stderr}`, { cause });

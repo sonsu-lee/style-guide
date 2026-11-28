@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import type { OxlintConfig } from 'oxlint';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { preset, type Options } from './preset.ts';
@@ -68,6 +69,15 @@ const fixtures: Record<string, string> = {
     "import { useQuery } from '@tanstack/react-query';\nexport function useOrder(orderId) { return useQuery({ queryKey: ['order'], queryFn: () => fetch(orderId) }); }\n",
   'src/toggle-machine.js':
     "import { createMachine } from 'xstate';\nexport const toggle = createMachine({});\n",
+  'type-aware.ts': [
+    'export const isApiPath = (path: string) => /^\\/api/.test(path);',
+    "export function fail() { throw 'boom'; }",
+    'export class Example {',
+    '  getSelf() { const self = this; return self; }',
+    '}',
+    '',
+  ].join('\n'),
+  'tsconfig.json': '{"files":["type-aware.ts"],"compilerOptions":{"strict":true}}',
 };
 
 let projectDir: string;
@@ -85,17 +95,17 @@ afterAll(() => {
 });
 
 // Writes the preset as the fixture project's config and returns what Oxlint prints.
-function runOxlint(options: Options, args: string[]): { stdout: string; stderr: string } {
+function runOxlint(config: OxlintConfig, args: string[]): { stdout: string; stderr: string } {
   writeFileSync(
     join(projectDir, 'oxlint.config.ts'),
-    `export default ${JSON.stringify(preset(options))};\n`,
+    `export default ${JSON.stringify(config)};\n`,
   );
   return spawnSync(process.execPath, [oxlintBin, ...args], { cwd: projectDir, encoding: 'utf8' });
 }
 
 // Returns each diagnostic as "<file> <code>", sorted.
-function lint(options: Options): string[] {
-  const { stdout, stderr } = runOxlint(options, ['--format', 'json', 'src']);
+function lint(config: OxlintConfig, path = 'src'): string[] {
+  const { stdout, stderr } = runOxlint(config, ['--format', 'json', path]);
   // Oxlint prints a plain-text error instead of a report when the config fails to load, for
   // example when @sonsu-lee/oxlint-plugin has not been built.
   if (!stdout.startsWith('{')) {
@@ -201,6 +211,41 @@ const cases: { options: Options; expected: string[] }[] = [
 
 describe('preset profiles', () => {
   it.each(cases)('reports what $options enables', ({ options, expected }) => {
-    expect(lint(options)).toEqual(expected);
+    expect(lint(preset(options))).toEqual(expected);
+  });
+
+  it('lets an override listing the Vitest plugin turn off no-focused-tests', () => {
+    const config = preset(
+      { typescript: false, vitest: true },
+      {
+        overrides: [
+          {
+            files: ['**/*.test.ts'],
+            plugins: ['vitest'],
+            rules: { 'vitest/no-focused-tests': 'off' },
+          },
+        ],
+      },
+    );
+
+    expect(lint(config)).toEqual([
+      'src/base.js unicorn(no-new-array)',
+      'src/stub.test.ts sonsu-lee(no-double-assertion)',
+    ]);
+  });
+
+  it('reports only the TypeScript rules for three overlapping rule pairs', () => {
+    const diagnostics = lint(preset(), 'type-aware.ts');
+
+    expect(diagnostics).toEqual(
+      expect.arrayContaining([
+        'type-aware.ts typescript(prefer-string-starts-ends-with)',
+        'type-aware.ts typescript(only-throw-error)',
+        'type-aware.ts typescript(no-this-alias)',
+      ]),
+    );
+    expect(diagnostics).not.toContain('type-aware.ts unicorn(prefer-string-starts-ends-with)');
+    expect(diagnostics).not.toContain('type-aware.ts eslint(no-throw-literal)');
+    expect(diagnostics).not.toContain('type-aware.ts unicorn(no-this-assignment)');
   });
 });

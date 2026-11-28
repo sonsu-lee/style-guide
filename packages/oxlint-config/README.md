@@ -1,6 +1,6 @@
 # @sonsu-lee/oxlint-config
 
-Oxlint preset. Pick the profiles you need and override anything per project.
+Oxlint preset with selectable profiles and per-project rule settings.
 
 ## Install
 
@@ -30,6 +30,23 @@ The preset includes the rules of [`@sonsu-lee/oxlint-plugin`](../oxlint-plugin) 
 preset({}, { rules: { 'sonsu-lee/no-double-assertion': 'off' } });
 ```
 
+Root `rules` take precedence over rule settings in extended configs, but not over their matching `overrides`. To change a rule for those files, add a matching entry to `userConfig.overrides` and list the plugin in that entry. For example, to allow `it.only` in `*.test.ts` files:
+
+```ts
+preset(
+  { vitest: true },
+  {
+    overrides: [
+      {
+        files: ['**/*.test.ts'],
+        plugins: ['vitest'],
+        rules: { 'vitest/no-focused-tests': 'off' },
+      },
+    ],
+  },
+);
+```
+
 ## API
 
 ### `preset(options?, userConfig?)`
@@ -40,7 +57,7 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | --- | --- | --- |
 | `ignores` | `[]` | Paths to ignore in addition to `**/dist/**` and `**/coverage/**` |
 | `typescript` | `true` | TypeScript plugin |
-| `typeAware` | same as `typescript` | Type-aware rules, replacing the core rules they overlap with. Needs `typescript` |
+| `typeAware` | same as `typescript` | Type-aware rules, replacing overlapping rules. Needs `typescript` |
 | `node` | `false` | Node.js plugin and globals |
 | `browser` | `false` | Browser globals |
 | `react` | `false` | React and React Hooks plugin |
@@ -51,6 +68,8 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | `nestjs` | `false` | Allows code the NestJS CLI generates. Needs `typescript` and turns on `node` |
 
 Passing `typescript: false` with `typeAware: true` or `nestjs: true`, or `node: false` with `nestjs: true`, throws an error. Why the preset uses these categories, and when a profile changes a rule, is described in [ADR 0005](../../docs/decisions/0005-profile-rule-sources.md).
+
+If both arguments set `typeAware`, `userConfig.options.typeAware` wins. The same TypeScript requirement applies to that value.
 
 `userConfig` is merged as follows:
 

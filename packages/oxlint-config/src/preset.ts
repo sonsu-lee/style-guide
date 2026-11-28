@@ -43,12 +43,15 @@ export interface Options {
 // Resolves which profiles are on. TypeScript with type-aware rules is the default; `typescript:
 // false` turns both off. typeAware and nestjs need typescript, and nestjs turns on node, so an
 // explicit `false` for one of those is a mistake.
-function selectProfiles(options: Options): Required<Omit<Options, 'ignores'>> {
+function selectProfiles(
+  options: Options,
+  typeAwareOverride?: boolean,
+): Required<Omit<Options, 'ignores'>> {
   const isTypeScript = options.typescript ?? true;
   const needsReact = (options.nextjs ?? false) || (options.tanstackQuery ?? false);
   const selected = {
     typescript: isTypeScript,
-    typeAware: options.typeAware ?? isTypeScript,
+    typeAware: typeAwareOverride ?? options.typeAware ?? isTypeScript,
     node: options.node ?? options.nestjs ?? false,
     browser: options.browser ?? false,
     react: options.react ?? needsReact,
@@ -77,15 +80,14 @@ function selectProfiles(options: Options): Required<Omit<Options, 'ignores'>> {
  */
 export function preset(options: Options = {}, userConfig: OxlintConfig = {}): OxlintConfig {
   // 1. Resolve the profiles. A user `options.typeAware` decides whether tsgolint runs, so the
-  //    typeAware profile, which replaces core rules with type-aware ones, follows it too.
-  const selected = selectProfiles(options);
-  const isTypeAware = userConfig.options?.typeAware ?? selected.typeAware;
+  //    typeAware profile follows it too.
+  const selected = selectProfiles(options, userConfig.options?.typeAware);
 
   // 2. Combine the inherited configs. Later configs win, so a framework profile comes after the
   //    language and runtime profiles it adjusts, and user extends go last so they take precedence.
   const profiles: [boolean, () => OxlintConfig][] = [
     [selected.typescript, () => typescript],
-    [isTypeAware, () => typeAware],
+    [selected.typeAware, () => typeAware],
     [selected.node, () => node],
     [selected.react, () => react],
     [selected.nextjs, () => nextjs],
@@ -115,6 +117,6 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
       ...(options.ignores ?? []),
       ...(userConfig.ignorePatterns ?? []),
     ],
-    options: { ...userConfig.options, typeAware: isTypeAware },
+    options: { ...userConfig.options, typeAware: selected.typeAware },
   };
 }

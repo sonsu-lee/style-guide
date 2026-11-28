@@ -38,7 +38,8 @@
   },
   "peerDependencies": {
     "@tanstack/eslint-plugin-query": "^5.108.0",
-    "oxlint": "^1.90.0"
+    "oxlint": "^1.90.0",
+    "oxlint-tsgolint": "^7.0.0"
   },
   "peerDependenciesMeta": {
     "@tanstack/eslint-plugin-query": {

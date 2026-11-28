@@ -10,5 +10,17 @@ it.each([
   [['// expect: warning b', '// pending order', '', 'save();'], ['cart.ts:4 warning b']],
   [['{/* expect: error a -- stale key */}', '<Order />'], ['cart.ts:2 error a']],
 ] as const)('resolves markers in %j', (lines, expected) => {
-  expect(parseMarkers('cart.ts', lines.join('\n')).map(formatFinding)).toEqual(expected);
+  const findings = parseMarkers('cart.ts', lines.join('\n'));
+  expect(findings.map((finding) => formatFinding(finding))).toEqual(expected);
+});
+
+it.each([
+  '// expect: warn sonsu-lee(x)',
+  'bar(); // expect: error a(b)',
+  '/* expect: error a(b) */',
+  '// expect error c(d)',
+])('rejects a malformed marker in %s', (marker) => {
+  expect(() => parseMarkers('cart.ts', `foo();\n${marker}\nqux();`)).toThrow(
+    /cart\.ts:2.*\/\/ expect: <error\|warning> <code>.*\{\/\* expect: <error\|warning> <code> \*\/\}/u,
+  );
 });

@@ -15,8 +15,11 @@ for (const app of readdirSync(apps, { withFileTypes: true })) {
     );
     const actual = runOxlint(cwd);
     const findings = [...actual.findings, ...runEslint(cwd)];
-    expect(findings.map(formatFinding).toSorted()).toEqual(expected.map(formatFinding).toSorted());
+    expect(findings.map((finding) => formatFinding(finding)).toSorted()).toEqual(
+      expected.map((finding) => formatFinding(finding)).toSorted(),
+    );
     expect(actual.status).toBe(
+      // oxlint-disable-next-line vitest/no-conditional-in-test -- The fixture determines the expected exit status.
       Number(expected.some(({ severity, code }) => severity === 'error' && code.endsWith(')'))),
     );
   });

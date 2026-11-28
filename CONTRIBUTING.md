@@ -120,6 +120,7 @@ Add a term to this table before using a new one.
 | `preset` merging | Each row of the merge table in ARCHITECTURE.md has a test |
 | Profiles | `src/profiles.test.ts` runs Oxlint on generated files for each option |
 | Preset behavior on realistic code | `packages/scenarios`: each app lints its fixtures and compares the result with the `// expect:` markers |
+| CSS lint | `packages/stylelint-config/src/index.test.ts` compares Stylelint diagnostics with fixture markers |
 | Published files | Publish the packages with `pnpm publish` to a local registry, such as Verdaccio, so `workspace:` and `catalog:` versions are rewritten as on npm. In scratch projects that install Oxlint and the preset but not the plugin, run Oxlint from the CLI and through `oxlint --lsp` with npm, pnpm, Yarn (PnP and `node-modules`), Bun, and Deno, on macOS and Windows, including a project path with a space and `#`. Run it once without pnpm's bin shim (`node node_modules/oxlint/bin/oxlint`): the `NODE_PATH` the shim sets can hide a plugin that does not resolve. Also install only the plugin and register it as its README shows |
 | Upstream constraints | Re-run the checks in [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md) when upgrading Oxlint |
 

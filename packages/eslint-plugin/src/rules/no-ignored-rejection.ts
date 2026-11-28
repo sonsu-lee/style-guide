@@ -28,21 +28,25 @@ function rejectionHandler(
   return null;
 }
 
-// A type assertion has no runtime effect, so it can hide the literal fallback underneath.
-function unwrapTypeAssertions(expression: TSESTree.Expression): TSESTree.Expression {
-  if (
-    expression.type === AST_NODE_TYPES.TSAsExpression ||
-    expression.type === AST_NODE_TYPES.TSTypeAssertion ||
-    expression.type === AST_NODE_TYPES.TSNonNullExpression
-  ) {
-    return unwrapTypeAssertions(expression.expression);
-  }
-  return expression;
+function isTypeWrapper(
+  node: TSESTree.Node,
+): node is
+  | TSESTree.TSAsExpression
+  | TSESTree.TSNonNullExpression
+  | TSESTree.TSSatisfiesExpression
+  | TSESTree.TSTypeAssertion {
+  return (
+    node.type === AST_NODE_TYPES.TSAsExpression ||
+    node.type === AST_NODE_TYPES.TSNonNullExpression ||
+    node.type === AST_NODE_TYPES.TSSatisfiesExpression ||
+    node.type === AST_NODE_TYPES.TSTypeAssertion
+  );
 }
 
 function constantFallback(value: TSESTree.Expression | null): Fallback | null {
   if (value === null) return 'undefined';
-  const expression = unwrapTypeAssertions(value);
+  let expression = value;
+  while (isTypeWrapper(expression)) expression = expression.expression;
   if (expression.type === AST_NODE_TYPES.Identifier && expression.name === 'undefined') {
     return 'undefined';
   }
@@ -63,23 +67,38 @@ function classifyHandler(handler: Handler): 'empty' | Fallback | null {
   return null;
 }
 
-function isResultWrapper(
-  node: TSESTree.Node,
-): node is TSESTree.AwaitExpression | TSESTree.ChainExpression | TSESTree.TSNonNullExpression {
-  return (
-    node.type === AST_NODE_TYPES.AwaitExpression ||
-    node.type === AST_NODE_TYPES.ChainExpression ||
-    node.type === AST_NODE_TYPES.TSNonNullExpression
-  );
-}
-
 function isDiscarded(node: TSESTree.CallExpression): boolean {
-  let parent = node.parent;
-  while (isResultWrapper(parent)) parent = parent.parent;
-  return (
-    parent.type === AST_NODE_TYPES.ExpressionStatement ||
-    (parent.type === AST_NODE_TYPES.UnaryExpression && parent.operator === 'void')
-  );
+  let current: TSESTree.Expression = node;
+  for (;;) {
+    const parent: TSESTree.Node = current.parent;
+    if (
+      isTypeWrapper(parent) ||
+      parent.type === AST_NODE_TYPES.AwaitExpression ||
+      parent.type === AST_NODE_TYPES.ChainExpression
+    ) {
+      current = parent;
+      continue;
+    }
+    if (parent.type === AST_NODE_TYPES.LogicalExpression && parent.right === current) {
+      current = parent;
+      continue;
+    }
+    if (parent.type === AST_NODE_TYPES.ConditionalExpression && parent.test !== current) {
+      current = parent;
+      continue;
+    }
+    if (parent.type === AST_NODE_TYPES.MemberExpression && parent.object === current) {
+      const { property } = parent;
+      if (parent.computed || property.type !== AST_NODE_TYPES.Identifier) return false;
+      if (property.name !== 'finally') return false;
+      const call: TSESTree.Node = parent.parent;
+      if (call.type !== AST_NODE_TYPES.CallExpression || call.callee !== parent) return false;
+      current = call;
+      continue;
+    }
+    if (parent.type === AST_NODE_TYPES.ExpressionStatement) return true;
+    return parent.type === AST_NODE_TYPES.UnaryExpression && parent.operator === 'void';
+  }
 }
 
 const createRule = ESLintUtils.RuleCreator(

@@ -1,10 +1,11 @@
 import type { TSESLint } from '@typescript-eslint/utils';
 import type { ESLint } from 'eslint';
 
+import { version } from '../package.json';
 import { noIgnoredRejection } from './rules/no-ignored-rejection.ts';
 
 const typedPlugin: TSESLint.FlatConfig.Plugin = {
-  meta: { name: '@sonsu-lee/eslint-plugin' },
+  meta: { name: '@sonsu-lee/eslint-plugin', version },
   rules: { 'no-ignored-rejection': noIgnoredRejection },
 };
 

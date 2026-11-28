@@ -11,6 +11,18 @@ const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 't
 ruleTester.run('require-invoke-on-error', requireInvokeOnError, {
   valid: [
     {
+      name: 'skips an invoke whose spread can supply the failure transition',
+      code: `
+import { setup } from 'xstate';
+
+const failable = { onError: 'failed' };
+
+setup({}).createMachine({
+  invoke: { ...failable, src: 'reserveStock', onDone: 'reserved' },
+});
+      `,
+    },
+    {
       name: 'can leave the submitting state when submission fails',
       code: `
 import { setup } from 'xstate';
@@ -93,6 +105,29 @@ function checkout(configure) {
     },
   ],
   invalid: [
+    {
+      name: 'checks a machine config wrapped in satisfies',
+      code: `
+import { createMachine } from 'xstate';
+
+createMachine({ invoke: { src: 'a', onDone: 'b' } } satisfies object);
+      `,
+      errors: [{ messageId: 'missingOnError' }],
+    },
+    {
+      name: 'checks other invoke entries when one entry contains a spread',
+      code: `
+import { createMachine } from 'xstate';
+
+createMachine({
+  invoke: [
+    { ...failable, src: 'reserveStock', onDone: 'reserved' },
+    { src: 'shipOrder', onDone: 'shipped' },
+  ],
+});
+      `,
+      errors: [{ messageId: 'missingOnError', line: 7 }],
+    },
     {
       name: 'has a success transition but no failure transition',
       code: `

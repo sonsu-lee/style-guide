@@ -10,7 +10,9 @@ The rule looks through nested `&&` and `||` operators and reports the outer expr
 2. Mix `&&` and `||` with at least one unnamed check.
 3. Combine a call that takes an inline function with another check.
 
-An identifier, a literal, a noncomputed member chain such as `user?.account.active`, and a call with no inline callback count as named. Comparisons, computed member access, and calls with inline callbacks count as unnamed. A leading `!` does not change how a check is counted. JSX elements and fragments do not count: they are rendered content, not checks.
+An identifier, a literal, a noncomputed member chain such as `user?.account.active`, and a call with no inline callback count as named. Comparisons, computed member access, and calls with inline callbacks count as unnamed. TypeScript assertions, `satisfies`, `await`, and a leading `!` do not change how a check is counted.
+
+In JSX children, the rule checks the left side of `&&` without counting the gating operator when the right side is an element, a fragment, or a `.map()` call whose inline callback returns JSX directly. The checks inside JSX attributes still count as conditions.
 
 The rule skips a whole condition assigned in a variable declaration, used as a named arrow function's expression body, or returned from a named function whose body contains only that `return`. Function declarations, functions assigned in variable declarations, and functions on noncomputed property or method keys count as named. An anonymous callback passed as an argument does not. The `??` operator does not join a condition tree.
 
@@ -49,5 +51,7 @@ name ?? displayName;
 ## What the rule cannot see
 
 The rule cannot tell whether a name describes the policy, what a check costs to evaluate, or whether extracting it changes which checks run. If the right side must stay lazy, keep it behind `&&` or `||` and call a function there instead of computing a variable before the expression. In `user !== undefined && canPurchase(user)`, for example, the guard must run before `canPurchase(user)`.
+
+The rule does not follow functions to find out whether they return JSX. It recognizes a `.map()` callback only if the callback has a JSX expression body or a block with a single return of JSX.
 
 The rule has no options or autofix.

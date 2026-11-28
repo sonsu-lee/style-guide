@@ -1,11 +1,13 @@
 import type { ESTree, Rule } from '@oxlint/plugins';
 
 import { importedName, importSpecifierName } from '../utils/imported-name.ts';
-import { isSetupResult } from '../utils/machine-setup.ts';
+import { findSetupCall } from '../utils/machine-setup.ts';
 
 function isFactory(name: string | null): boolean {
   return name === 'createMachine' || name === 'setup' || name === 'createActor';
 }
+
+const renderName = /^(?:[A-Z]|use[A-Z0-9])/u;
 
 export const noMachineInRender: Rule = {
   meta: {
@@ -41,8 +43,7 @@ export const noMachineInRender: Rule = {
       },
       CallExpression(node) {
         // 1. Resolve the callee to an XState factory without accepting shadowed names.
-        //    A `setup()` result is a factory too, so `machineSetup.createMachine()` counts;
-        //    an inline `setup({...})` call is reported on its own visit.
+        //    An inline `setup()` is reported on its own visit, even inside an `.extend()` chain.
         const { callee } = node;
         let factoryCall = false;
         if (callee.type === 'Identifier') {
@@ -54,8 +55,10 @@ export const noMachineInRender: Rule = {
           if (property.type !== 'Identifier' || !isFactory(property.name)) return;
           if (object.type === 'Identifier' && namespaceNames.has(object.name)) {
             factoryCall = isFactory(importedName(context, callee, 'xstate'));
-          } else if (object.type === 'Identifier' && property.name === 'createMachine') {
-            factoryCall = isSetupResult(context, object);
+          } else if (property.name === 'createMachine') {
+            const setup = findSetupCall(context, object);
+            if (!setup) return;
+            factoryCall = setup.range[0] < object.range[0] || setup.range[1] > object.range[1];
           }
         }
         if (!factoryCall) return;
@@ -68,14 +71,22 @@ export const noMachineInRender: Rule = {
             current.type === 'FunctionExpression' ||
             current.type === 'ArrowFunctionExpression'
           ) {
-            let name: string | undefined;
-            if (current.type === 'FunctionDeclaration') name = current.id?.name;
-            else if (
-              current.parent.type === 'VariableDeclarator' &&
-              current.parent.id.type === 'Identifier'
-            )
-              name = current.parent.id.name;
-            if (name === undefined || !/^(?:[A-Z]|use[A-Z0-9])/u.test(name)) return;
+            let { parent } = current;
+            let componentName: string | undefined;
+            if (current.type === 'FunctionDeclaration') {
+              componentName = current.id?.name;
+            } else if (parent.type === 'CallExpression' && parent.arguments[0] === current) {
+              const wrapper = importedName(context, parent.callee, 'react');
+              if (wrapper !== 'memo' && wrapper !== 'forwardRef') return;
+              if (current.type === 'FunctionExpression') componentName = current.id?.name;
+              parent = parent.parent;
+            }
+            const assignedName =
+              parent.type === 'VariableDeclarator' && parent.id.type === 'Identifier'
+                ? parent.id.name
+                : undefined;
+            if (!renderName.test(componentName ?? '') && !renderName.test(assignedName ?? ''))
+              return;
 
             context.report({ node, messageId: 'machineInRender' });
             return;

@@ -2,55 +2,44 @@ import type { Context, ESTree, Scope } from '@oxlint/plugins';
 
 import { importedName } from './imported-name.ts';
 
-/** True when `node` calls the `setup` imported from XState. */
-function isSetupCall(context: Context, node: ESTree.Node | null): boolean {
-  return (
-    node?.type === 'CallExpression' && importedName(context, node.callee, 'xstate') === 'setup'
-  );
-}
-
-/** True when `node` is a setup call or an `.extend()` chain rooted at one. */
-export function isSetupExpression(context: Context, node: ESTree.Node | null): boolean {
-  return resolvesSetup(context, node, new Set());
-}
-
-/** True when `identifier` resolves to a same-file `const` holding a setup. */
-export function isSetupResult(context: Context, identifier: ESTree.IdentifierReference): boolean {
-  return resolvesSetupBinding(context, identifier, new Set());
+/** Finds the XState `setup` call behind an expression or a same-file `const`. */
+export function findSetupCall(
+  context: Context,
+  node: ESTree.Expression,
+): ESTree.CallExpression | null {
+  return resolveSetup(context, node, new Set());
 }
 
 function resolvesSetupBinding(
   context: Context,
   identifier: ESTree.IdentifierReference,
   seen: Set<ESTree.Node>,
-): boolean {
+): ESTree.CallExpression | null {
   let scope: Scope | null = context.sourceCode.getScope(identifier);
   while (scope && !scope.set.has(identifier.name)) scope = scope.upper;
   const definition = scope?.set.get(identifier.name)?.defs[0];
-  if (definition?.type !== 'Variable' || definition.node.type !== 'VariableDeclarator')
-    return false;
-  if (definition.node.id.type !== 'Identifier') return false;
+  if (definition?.type !== 'Variable' || definition.node.type !== 'VariableDeclarator') return null;
+  if (definition.node.id.type !== 'Identifier') return null;
   if (definition.parent?.type !== 'VariableDeclaration' || definition.parent.kind !== 'const')
-    return false;
+    return null;
 
   // `extend()` chains resolve through other setup results, so stop on a cycle.
-  if (seen.has(definition.node)) return false;
+  const { init } = definition.node;
+  if (init?.type !== 'CallExpression' || seen.has(definition.node)) return null;
   seen.add(definition.node);
-  return resolvesSetup(context, definition.node.init, seen);
+  return resolveSetup(context, init, seen);
 }
 
-function resolvesSetup(
+function resolveSetup(
   context: Context,
-  node: ESTree.Node | null,
+  node: ESTree.Expression,
   seen: Set<ESTree.Node>,
-): boolean {
-  if (!node) return false;
-  if (isSetupCall(context, node)) return true;
-  if (node.type !== 'CallExpression') return false;
+): ESTree.CallExpression | null {
+  if (node.type === 'Identifier') return resolvesSetupBinding(context, node, seen);
+  if (node.type !== 'CallExpression') return null;
   const { callee } = node;
-  if (callee.type !== 'MemberExpression' || callee.computed) return false;
-  if (callee.property.type !== 'Identifier' || callee.property.name !== 'extend') return false;
-  return callee.object.type === 'Identifier'
-    ? resolvesSetupBinding(context, callee.object, seen)
-    : resolvesSetup(context, callee.object, seen);
+  if (importedName(context, callee, 'xstate') === 'setup') return node;
+  if (callee.type !== 'MemberExpression' || callee.computed) return null;
+  if (callee.property.type !== 'Identifier' || callee.property.name !== 'extend') return null;
+  return resolveSetup(context, callee.object, seen);
 }

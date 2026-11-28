@@ -76,8 +76,60 @@ function CheckoutPanel() {
 }
       `,
     },
+    {
+      name: 'ignores an unrelated wrapper that shadows a React import',
+      code: `
+import { memo } from 'react';
+import { createActor } from 'xstate';
+
+function register(memo) {
+  const Panel = memo(function Panel() {
+    return createActor(machine);
+  });
+}
+      `,
+    },
   ],
   invalid: [
+    {
+      name: 'recognizes components wrapped in React memo or forwardRef',
+      code: `
+import { forwardRef, memo } from 'react';
+import { createActor, createMachine } from 'xstate';
+
+const Panel = memo(function Panel() {
+  const machine = createMachine({});
+  return null;
+});
+
+export const Input = forwardRef(function Input(props, ref) {
+  const actor = createActor(machine);
+  return null;
+});
+
+export const List = memo(() => {
+  const actor = createActor(machine);
+  return null;
+});
+      `,
+      errors: [
+        { messageId: 'machineInRender', line: 6 },
+        { messageId: 'machineInRender', line: 11 },
+        { messageId: 'machineInRender', line: 16 },
+      ],
+    },
+    {
+      name: 'recognizes a named component passed to React.memo without an assigned name',
+      code: `
+import * as React from 'react';
+import { createActor } from 'xstate';
+
+export default React.memo(function Panel() {
+  return createActor(machine);
+});
+      `,
+      errors: [{ messageId: 'machineInRender' }],
+    },
     {
       name: 'recognizes a quoted factory import during render',
       code: "import { 'createActor' as makeActor } from 'xstate'; function Checkout() { return makeActor(machine); }",
@@ -185,6 +237,28 @@ function CheckoutPanel() {
 }
       `,
       errors: [{ messageId: 'machineInRender' }],
+    },
+    {
+      name: 'creates a machine through an extend call on a setup constant during render',
+      code: `
+import { setup } from 'xstate';
+
+const baseSetup = setup({});
+
+function CheckoutPanel() {
+  return baseSetup.extend({ guards: {} }).createMachine({ initial: 'idle' });
+}
+      `,
+      errors: [{ messageId: 'machineInRender' }],
+    },
+    {
+      name: 'reports the setup call once when the entire chain is inline',
+      code: `
+import { setup } from 'xstate';
+
+const useCheckout = () => setup({}).extend({ guards: {} }).createMachine({ initial: 'idle' });
+      `,
+      errors: [{ messageId: 'machineInRender', line: 4, column: 26 }],
     },
   ],
 });

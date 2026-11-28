@@ -11,6 +11,20 @@ const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 't
 ruleTester.run('no-machine-context-mutation', noMachineContextMutation, {
   valid: [
     {
+      name: 'does not treat the fulfillment value of a context promise as a context member',
+      code: `
+import { setup } from 'xstate';
+
+setup({
+  actions: {
+    update: async ({ context }) => {
+      (await context.items).push('sample');
+    },
+  },
+});
+      `,
+    },
+    {
       name: 'copies items without mutating the previous snapshot',
       code: `
 import { assign } from 'xstate';
@@ -119,6 +133,42 @@ assign((context) => {
     },
   ],
   invalid: [
+    {
+      name: 'reports writes through type assertions and non-null assertions',
+      code: `
+import { setup } from 'xstate';
+
+setup({
+  actions: {
+    update: ({ context, event }) => {
+      context.items!.push(event.item);
+      context.user!.name = event.name;
+      (context.items as string[]).push(event.item);
+    },
+  },
+});
+      `,
+      errors: [
+        { messageId: 'contextMutation', line: 7 },
+        { messageId: 'contextMutation', line: 8 },
+        { messageId: 'contextMutation', line: 9 },
+      ],
+    },
+    {
+      name: 'reports a mutator name even when its receiver is an API client',
+      code: `
+import { setup } from 'xstate';
+
+setup({
+  actions: {
+    remove: ({ context }) => {
+      context.api.delete(context.id);
+    },
+  },
+});
+      `,
+      errors: [{ messageId: 'contextMutation' }],
+    },
     {
       name: 'pushes into the items read from a destructured context parameter',
       code: `

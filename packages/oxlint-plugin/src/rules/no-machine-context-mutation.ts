@@ -1,5 +1,6 @@
 import type { ESTree, Rule, Scope } from '@oxlint/plugins';
 
+import { outerExpression, unwrapExpression } from '../utils/expression-wrappers.ts';
 import { importedName } from '../utils/imported-name.ts';
 
 const mutators: Readonly<Record<string, true>> = {
@@ -34,11 +35,12 @@ export const noMachineContextMutation: Rule = {
     let importsXState = false;
 
     function check(node: ESTree.Node, target: ESTree.Node): void {
-      if (target.type !== 'MemberExpression') return;
+      const member = unwrapExpression(target);
+      if (member.type !== 'MemberExpression') return;
 
       // 1. Only member writes rooted at the context parameter are candidates.
-      let root = target.object;
-      while (root.type === 'MemberExpression') root = root.object;
+      let root = unwrapExpression(member.object);
+      while (root.type === 'MemberExpression') root = unwrapExpression(root.object);
       if (root.type !== 'Identifier' || root.name !== 'context') return;
 
       // 2. Machine context is a `context` property destructured from the callback parameter.
@@ -64,17 +66,13 @@ export const noMachineContextMutation: Rule = {
       if (!destructuresContext) return;
 
       // 3. Find the callback's owner without crossing another function or helper call.
-      let current = definition.node.parent;
+      let current = outerExpression(definition.node).parent;
       while (current?.type !== 'CallExpression') {
         switch (current?.type) {
           case 'Property':
           case 'ObjectExpression':
           case 'ArrayExpression':
-          case 'TSAsExpression':
-          case 'TSSatisfiesExpression':
-          case 'TSNonNullExpression':
-          case 'TSTypeAssertion':
-            current = current.parent;
+            current = outerExpression(current).parent;
             break;
           default:
             return;

@@ -78,6 +78,10 @@ const fixtures: Record<string, string> = {
     '',
   ].join('\n'),
   'tsconfig.json': '{"files":["type-aware.ts"],"compilerOptions":{"strict":true}}',
+  // One assignment each from the browser env and from a user global. Both are readonly, so
+  // `no-global-assign` reports them unless a nested config turns the rule off for the file.
+  'root-fields/keep/app.js': 'window = {};\n__APP__ = 1;\n',
+  'root-fields/off/app.js': 'window = {};\n__APP__ = 1;\n',
 };
 
 let projectDir: string;
@@ -247,5 +251,27 @@ describe('preset profiles', () => {
     expect(diagnostics).not.toContain('type-aware.ts unicorn(prefer-string-starts-ends-with)');
     expect(diagnostics).not.toContain('type-aware.ts eslint(no-throw-literal)');
     expect(diagnostics).not.toContain('type-aware.ts unicorn(no-this-assignment)');
+  });
+
+  // `settings` has no observable effect because no bundled rule reads it. It rides along here to
+  // pin that it does not displace `env` or `globals` when the config also extends another config.
+  it('applies env, globals, and settings from the root next to a nested config', () => {
+    const config = preset(
+      { typescript: false, browser: true },
+      {
+        globals: { __APP__: 'readonly' },
+        settings: { react: { version: '19.3.1' } },
+        extends: [
+          {
+            overrides: [{ files: ['root-fields/off/*.js'], rules: { 'no-global-assign': 'off' } }],
+          },
+        ],
+      },
+    );
+
+    expect(lint(config, 'root-fields')).toEqual([
+      'root-fields/keep/app.js eslint(no-global-assign)',
+      'root-fields/keep/app.js eslint(no-global-assign)',
+    ]);
   });
 });

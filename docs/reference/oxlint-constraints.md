@@ -51,6 +51,7 @@ An extended config with `plugins: []` adds nothing. ESLint core rules stayed ava
 ## Environments
 
 - Root `env: { node: true }` or `{ browser: true }` keeps the ECMAScript built-in globals. `no-global-assign` (a `correctness` rule) reports `process = {}` with `node` and `window = {}` with `browser`. (experiment)
+- Root `env`, `globals`, and `settings` apply together, and an `overrides` entry from an extended config still applies next to them: `window = {}` and a readonly `__APP__` both report `no-global-assign`, and the override turns the rule off only for the files it matches. `profiles.test.ts` pins this. (experiment)
 
 ## Rule reporting
 

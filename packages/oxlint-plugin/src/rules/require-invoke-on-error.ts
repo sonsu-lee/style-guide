@@ -1,7 +1,8 @@
 import type { ESTree, Rule } from '@oxlint/plugins';
 
+import { outerExpression, unwrapExpression } from '../utils/expression-wrappers.ts';
 import { importedName } from '../utils/imported-name.ts';
-import { isSetupExpression, isSetupResult } from '../utils/machine-setup.ts';
+import { findSetupCall } from '../utils/machine-setup.ts';
 
 type Property = Extract<ESTree.Node, { type: 'Property' }>;
 
@@ -17,16 +18,18 @@ function propertyName(property: Property): string | null {
 function machineCall(invoke: Property): ESTree.CallExpression | null {
   let config: ESTree.Node | null = invoke.parent;
   while (config?.type === 'ObjectExpression') {
-    const parent: ESTree.Node | null = config.parent;
-    if (parent?.type === 'CallExpression' && parent.arguments[0] === config) return parent;
+    const expression = outerExpression(config);
+    const parent = expression.parent;
+    if (parent?.type === 'CallExpression' && parent.arguments[0] === expression) return parent;
 
     // Each nested state must be the value of a property in its parent's `states` map.
-    if (parent?.type !== 'Property' || parent.value !== config) return null;
+    if (parent?.type !== 'Property' || parent.value !== expression) return null;
     const stateMap: ESTree.Node | null = parent.parent;
     if (stateMap?.type !== 'ObjectExpression') return null;
-    const states: ESTree.Node | null = stateMap.parent;
+    const mapExpression = outerExpression(stateMap);
+    const states = mapExpression.parent;
     if (states?.type !== 'Property') return null;
-    if (states.value !== stateMap || propertyName(states) !== 'states') return null;
+    if (states.value !== mapExpression || propertyName(states) !== 'states') return null;
     config = states.parent;
   }
   return null;
@@ -53,20 +56,18 @@ export const requireInvokeOnError: Rule = {
       if (callee.type !== 'MemberExpression' || callee.computed) return false;
       if (callee.property.type !== 'Identifier' || callee.property.name !== 'createMachine')
         return false;
-      const { object } = callee;
-      return object.type === 'Identifier'
-        ? isSetupResult(context, object)
-        : isSetupExpression(context, object);
+      return findSetupCall(context, callee.object) !== null;
     }
 
-    function check(node: ESTree.Node, invoke: Property): void {
+    function check(entry: ESTree.Node, invoke: Property): void {
+      const node = unwrapExpression(entry);
       if (node.type !== 'ObjectExpression') return;
 
       // 1. Check the invoke entry before looking for its containing machine.
       let hasSrc = false;
       let hasOnDone = false;
       for (const property of node.properties) {
-        if (property.type !== 'Property') continue;
+        if (property.type !== 'Property') return;
         const name = propertyName(property);
         if (name === 'onError') return;
         if (name === 'onDone') hasOnDone = true;
@@ -97,7 +98,7 @@ export const requireInvokeOnError: Rule = {
       },
       Property(node) {
         if (!importsXState || propertyName(node) !== 'invoke') return;
-        const { value } = node;
+        const value = unwrapExpression(node.value);
         if (value.type !== 'ArrayExpression') {
           check(value, node);
           return;

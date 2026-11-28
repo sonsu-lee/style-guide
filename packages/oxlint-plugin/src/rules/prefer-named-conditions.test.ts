@@ -23,11 +23,33 @@ ruleTester.run('prefer-named-conditions', preferNamedConditions, {
     '<main>{isOpen && items.length > 0 && <List />}</main>;',
     '<main>{items.some(isInStock) && <><List /></>}</main>;',
     '<main>{items.some((item) => item.inStock) && <List />}</main>;',
+    '<ul>{items.length > 0 && items.map((item) => <li key={item.id}>{item.name}</li>)}</ul>;',
+    '<ul>{items.length > 0 && items.map((item) => { return <li>{item.name}</li>; })}</ul>;',
+    '<div>{(isLoading || items.length === 0) && <Empty />}</div>;',
     'name ?? displayName;',
     'if ((user?.account).active && !user?.blocked && user.hasRole?.("admin")) allowPurchase();',
     'if (isAdmin || (isOwner && !account.locked)) openCheckout();',
+    'async function open(doc) { if (isAdmin || (isOwner && (await canEdit(doc)))) openCheckout(); }',
+    'if (isA! && isB! && isC!) openCheckout();',
+    'const isBlocked = !(age >= 19 && balance >= price && stock > 0);',
+    'const ok = (age >= 19 && balance >= price && stock > 0) as boolean;',
   ],
   invalid: [
+    {
+      name: 'checks complex guards while ignoring the JSX they gate',
+      code: '<main>{(age >= 19 && balance >= price && stock > 0) && <List />}</main>;',
+      errors: [{ messageId: 'unnamedConditions' }],
+    },
+    {
+      name: 'still checks calls whose map callback does not return JSX',
+      code: '<main>{isReady && items.map((item) => item.name)}</main>;',
+      errors: [{ messageId: 'inlineCallback' }],
+    },
+    {
+      name: 'reports a wrapped nested logical expression only once',
+      code: 'if (isAdmin || ((isOwner && !lockedAt && retries > 0 && balance > 0 && stock > 0) satisfies boolean)) openCheckout();',
+      errors: [{ messageId: 'unnamedConditions', line: 1, column: 4 }],
+    },
     {
       code: 'if (age >= 19 && balance >= price && stock > 0) allowPurchase();',
       errors: [{ messageId: 'unnamedConditions' }],

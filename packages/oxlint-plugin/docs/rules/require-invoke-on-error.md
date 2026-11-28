@@ -28,6 +28,8 @@ setup({}).createMachine({
 
 ## What the rule cannot see
 
-The rule recognizes direct XState `createMachine` imports and `.createMachine()` on an XState `setup()` result. It follows a same-file `const` holding a setup, including `.extend()` chains and an inline `setup(...).extend(...)` receiver. It does not resolve configuration objects passed by variable, spreads, computed properties, or re-exported factories.
+The rule recognizes direct XState `createMachine` imports and `.createMachine()` on an XState `setup()` result. It follows a same-file `const` holding a setup, including `.extend()` chains and an inline `setup(...).extend(...)` receiver. It checks inline configs even if they use a type assertion or `satisfies`, but does not resolve config variables, computed properties, or re-exported factories.
+
+The rule skips an invoke entry that contains a spread because the spread may supply `onError`. It still checks the other inline entries in the same invoke array.
 
 It does not follow imported setup objects or setup values held in mutable variables or wrapped in type assertions.

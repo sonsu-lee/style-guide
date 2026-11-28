@@ -26,6 +26,42 @@ describe('preset', () => {
     expect(typescript).toMatchObject({ rules: { [rule]: [1] } });
   });
 
+  it('lints JavaScript with an unscoped override of the typed rule', async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: preset({ rules: { [rule]: 'warn', eqeqeq: 'warn' } }),
+    });
+
+    const [result] = await eslint.lintText('left == right;', { filePath: 'src/order.js' });
+    expect(result?.messages).toMatchObject([{ ruleId: 'eqeqeq', severity: 1 }]);
+  });
+
+  it('parses JSX in a JavaScript file', async () => {
+    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: preset() });
+
+    const [result] = await eslint.lintText('export const Order = () => <div />;', {
+      filePath: 'src/order.js',
+    });
+    expect(result?.messages).toEqual([]);
+  });
+
+  it('does not report unused disable directives in JavaScript configs', async () => {
+    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: preset() });
+
+    const [result] = await eslint.lintText('/* eslint-disable no-debugger */', {
+      filePath: 'eslint.config.mjs',
+    });
+    expect(result?.messages).toEqual([]);
+  });
+
+  it('lints the source directory without reading the root tool config', async () => {
+    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: preset() });
+
+    const results = await eslint.lintFiles(['src']);
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.flatMap(({ messages }) => messages)).toEqual([]);
+  }, 15_000);
+
   it('ignores build and coverage output at any depth', async () => {
     const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: preset() });
 

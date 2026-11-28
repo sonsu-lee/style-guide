@@ -3,6 +3,11 @@
 // stay accepted through commitlint's default ignores.
 export default {
   extends: ['@commitlint/config-conventional'],
+  // A line starting with `#` is a comment in every check. `--edit` strips
+  // them from the hook's copy, while git strips them only for commits written
+  // in an editor: a `-m` or `-F` message keeps them. Without this the hook
+  // and the push and CI checks lint different text.
+  parserPreset: { parserOpts: { commentChar: '#' } },
   rules: {
     'header-max-length': [2, 'always', 72],
     'body-max-line-length': [2, 'always', 72],

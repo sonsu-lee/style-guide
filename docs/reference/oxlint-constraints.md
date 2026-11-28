@@ -90,6 +90,7 @@ An extended config with `plugins: []` adds nothing. ESLint core rules stayed ava
 - tsgolint bundles a TypeScript 7 compiler. Type-aware rules ran in a project that installs `typescript@6.0.3`. The tsconfig must not use options removed in TypeScript 7. (experiment, docs)
 - With type-aware linting off, type-aware rules in the config are skipped without an error. (experiment)
 - With `options.typeAware: true`, `--print-config` works without `oxlint-tsgolint`. Linting fails with `Failed to find tsgolint executable`. (experiment)
+- tsgolint has to track Oxlint: with oxlint 1.95.0 and oxlint-tsgolint 7.0.2005, tsgolint panics on `no-unsafe-class-instance-assignment` and Oxlint prints no report; 7.0.2009 works with the same code. (experiment)
 - `OXLINT_TSGOLINT_PATH` can specify the executable directly. TypeScript 7 rejected `baseUrl` and `moduleResolution: node`; removing the former or switching the latter to `bundler` fixed the run without changing application code. (experiment)
 - tsgolint also lints JavaScript files outside the tsconfig `include`: `typescript/require-await` reported a `.js` file in a project whose tsconfig includes only `src/**/*.ts`. (experiment)
 

@@ -10,6 +10,8 @@ pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 
 Type-aware rules are on by default and run through `oxlint-tsgolint`. Your tsconfig must be compatible with TypeScript 7; the installed `typescript` package may be older. For a JavaScript project, pass `typescript: false` and skip `oxlint-tsgolint`.
 
+Upgrade `oxlint-tsgolint` together with `oxlint`. An older tsgolint panics on a rule that a newer Oxlint hands it, and Oxlint then prints no report at all.
+
 ## Usage
 
 ```ts

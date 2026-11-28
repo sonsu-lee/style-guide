@@ -14,9 +14,15 @@ case "$PRE_COMMIT_REMOTE_BRANCH" in
 esac
 
 # 2. Commits on a remote-tracking branch were already published; check the
-#    rest, oldest first. --no-show-signature keeps log.showSignature from
-#    putting the signature check above the message.
-for commit in $(git rev-list --reverse "$PRE_COMMIT_TO_REF" --not --remotes); do
+#    rest, oldest first. The list is captured first, because a failing
+#    `git rev-list` inside a `for` would be hidden and nothing would be
+#    checked. --no-show-signature keeps log.showSignature from putting the
+#    signature check above the message.
+if ! commits=$(git rev-list --reverse "$PRE_COMMIT_TO_REF" --not --remotes); then
+  echo "Could not list the commits to check. PRE_COMMIT_TO_REF is '$PRE_COMMIT_TO_REF'." >&2
+  exit 1
+fi
+for commit in $commits; do
   if ! git log -1 --no-show-signature --format=%B "$commit" | pnpm exec commitlint; then
     echo "Commit $(git rev-parse --short "$commit") does not follow Conventional Commits." >&2
     failed=1

@@ -52,11 +52,13 @@ jobs:
       # A squash merge uses the title as the commit subject and appends
       # " (#<number>)". Lint the title alone first, because the suffix hides a
       # trailing period, then with the suffix, so the subject on main stays
-      # within the header length limit.
+      # within the header length limit. `commitlint.title.config.js` drops the
+      # default ignores, which only exist for messages Git writes.
       - name: Title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          printf '%s\n' "$PR_TITLE" | pnpm exec commitlint --verbose
-          printf '%s (#%s)\n' "$PR_TITLE" "$PR_NUMBER" | pnpm exec commitlint --verbose
+          TITLE_CONFIG=commitlint.title.config.js
+          printf '%s\n' "$PR_TITLE" | pnpm exec commitlint --config "$TITLE_CONFIG" --verbose
+          printf '%s (#%s)\n' "$PR_TITLE" "$PR_NUMBER" | pnpm exec commitlint --config "$TITLE_CONFIG" --verbose

@@ -43,3 +43,49 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+  # The `oxlint` peer range is a promise to consumers, so the oldest supported
+  # version and the newest tested one each run the profile tests. Oxlint,
+  # `@oxlint/plugins`, and `oxlint-tsgolint` are pinned together: a JS plugin is
+  # still alpha, and Oxlint hands the type-aware rules to a matching tsgolint.
+  oxlint-versions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - oxlint: 1.90.0
+            plugins: 1.90.0
+            tsgolint: 7.0.2005
+          - oxlint: 1.95.0
+            plugins: 1.95.0
+            tsgolint: 7.0.2009
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # `pnpm add` rewrites the lockfile for this run only, with the versions the
+      # matrix names. Nothing is committed back.
+      - name: Pin the matrix versions
+        run: |
+          pnpm --filter @sonsu-lee/oxlint-config add --save-dev \
+            oxlint@${{ matrix.oxlint }} oxlint-tsgolint@${{ matrix.tsgolint }}
+          pnpm --filter @sonsu-lee/oxlint-plugin add @oxlint/plugins@${{ matrix.plugins }}
+
+      # The plugin is rebuilt because `@oxlint/plugins` may have changed.
+      - name: Build
+        run: pnpm build
+
+      - name: Test the preset against this Oxlint version
+        run: pnpm --filter @sonsu-lee/oxlint-config test

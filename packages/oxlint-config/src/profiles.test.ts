@@ -80,8 +80,11 @@ const fixtures: Record<string, string> = {
   'tsconfig.json': '{"files":["type-aware.ts"],"compilerOptions":{"strict":true}}',
   // One assignment each from the browser env and from a user global. Both are readonly, so
   // `no-global-assign` reports them unless a nested config turns the rule off for the file.
+  // `nested/app.js` assigns a global only the extended config declares; Oxlint reads `globals`
+  // from the root config alone (oxc#24337), so that assignment is not reported.
   'root-fields/keep/app.js': 'window = {};\n__APP__ = 1;\n',
   'root-fields/off/app.js': 'window = {};\n__APP__ = 1;\n',
+  'root-fields/nested/app.js': '__NESTED__ = 1;\n',
 };
 
 let projectDir: string;
@@ -263,6 +266,7 @@ describe('preset profiles', () => {
         settings: { react: { version: '19.3.1' } },
         extends: [
           {
+            globals: { __NESTED__: 'readonly' },
             overrides: [{ files: ['root-fields/off/*.js'], rules: { 'no-global-assign': 'off' } }],
           },
         ],

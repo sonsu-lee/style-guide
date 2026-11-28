@@ -21,6 +21,7 @@ This looks like an implementation gap, not a design choice:
 
 - The docs describe `extends` as inheriting configs merged first to last, with no excluded fields. (docs)
 - Fix PR [oxc#24337](https://github.com/oxc-project/oxc/pull/24337) says `Oxlintrc::merge` copies `settings`, `env`, and `globals` only from the extending config. As of 2026-10-31 it is neither reviewed nor merged. (issue)
+- An extended config's `globals` do not apply: `globals: { __NESTED__: 'readonly' }` inside an `extends` entry leaves `__NESTED__ = 1` unreported, while the same field on the root reports it. `profiles.test.ts` pins both halves. (experiment)
 - The `ignorePatterns` issue has been open since 2025-04 with no merged fix. (issue)
 
 Related: [oxc#20067](https://github.com/oxc-project/oxc/issues/20067) reports extended rules taking precedence over root rules. Locally, root `rules` did override extended rules. (experiment)

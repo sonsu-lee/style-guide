@@ -17,6 +17,7 @@ const orderService = `
   declare function saveOrder(id: string): Promise<void>;
   declare function showDone(): void;
   declare function showSaveError(error: unknown): void;
+  declare const isDirty: boolean;
   declare function readCache(key: string): Promise<string>;
   declare function compute(): string;
   declare function fetchUser(id: string): Promise<{ id: string }>;
@@ -50,6 +51,10 @@ tester.run('no-ignored-rejection', noIgnoredRejection, {
       saveOrder(id).then(...fulfillmentArgs, () => {});
     `),
     withOrderService('saveOrder(id)["catch"](() => {});'),
+    withOrderService('saveOrder(id).catch(() => null).then((result) => result);'),
+    withOrderService('const result = saveOrder(id).catch(() => null).finally(showDone);'),
+    withOrderService('saveOrder(id).catch(() => null) && showDone();'),
+    withOrderService('saveOrder(id).catch(() => null) ? showDone() : compute();'),
   ],
   invalid: [
     {
@@ -125,6 +130,42 @@ tester.run('no-ignored-rejection', noIgnoredRejection, {
     {
       ...withOrderService('await saveOrder(id).catch(() => undefined!);'),
       errors: [{ messageId: 'discardedFallback', data: { value: 'undefined' } }],
+    },
+    {
+      ...withOrderService('await saveOrder(id).catch(() => undefined).finally(showDone);'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'undefined' } }],
+    },
+    {
+      ...withOrderService('saveOrder(id).catch(() => null).finally(showDone);'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'null' } }],
+    },
+    {
+      ...withOrderService('await saveOrder(id).finally(showDone).catch(() => undefined);'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'undefined' } }],
+    },
+    {
+      ...withOrderService('isDirty && saveOrder(id).catch(() => undefined);'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'undefined' } }],
+    },
+    {
+      ...withOrderService('isDirty ? saveOrder(id).catch(() => null) : showDone();'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'null' } }],
+    },
+    {
+      ...withOrderService('isDirty ? showDone() : saveOrder(id).catch(() => null);'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'null' } }],
+    },
+    {
+      ...withOrderService('(saveOrder(id).catch(() => null) as Promise<void | null>);'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'null' } }],
+    },
+    {
+      ...withOrderService('await saveOrder(id).catch(() => undefined satisfies undefined);'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'undefined' } }],
+    },
+    {
+      ...withOrderService('(saveOrder(id).catch(() => null) satisfies Promise<void | null>);'),
+      errors: [{ messageId: 'discardedFallback', data: { value: 'null' } }],
     },
   ],
 });

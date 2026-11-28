@@ -15,6 +15,11 @@ await saveOrder(id).catch(() => {});
 saveOrder(id).then(showDone, () => {});
 await saveOrder(id).catch(() => undefined);
 void saveOrder(id).catch(() => null);
+await saveOrder(id)
+  .catch(() => undefined)
+  .finally(hideSpinner);
+isDirty && saveOrder(id).catch(() => undefined);
+isDirty ? saveOrder(id).catch(() => null) : hideSpinner();
 ```
 
 Examples of code that this rule allows:
@@ -39,6 +44,7 @@ The rule has no options or autofix. The caller decides whether to propagate the 
 
 - It checks dot calls to `.catch(handler)` and `.then(onFulfilled, handler)` on types with a callable `then` method that accepts a callback. It does not inspect `try`/`catch`, computed property calls, or receivers typed as `any` or `unknown`.
 - It skips `.then(...args, handler)` because the spread can change which argument handles rejection.
+- It does not report a constant fallback when the chain continues with `.then(...)` because it cannot tell whether the next callback reads the value. It still reports empty handlers.
 - It does not follow references such as `.catch(showSaveError)` or check whether a handler does enough to report a failure. A handler that only logs an error can still leave the caller unaware.
 - It treats `void` as an `undefined` result without inspecting the expression for side effects.
 - An explicit `void` discards the chain even in an expression-bodied event handler.

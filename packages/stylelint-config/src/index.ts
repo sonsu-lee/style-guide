@@ -12,21 +12,36 @@ const tailwindAtRules = [
   'plugin',
 ];
 
+const tailwindNestingAtRules = ['utility', 'custom-variant'];
+
 const config: Config = {
   extends: ['stylelint-config-recommended'],
   rules: {
-    // Preserve recommended's @media exception and allow Tailwind utility names in @apply.
-    'at-rule-prelude-no-invalid': [true, { ignoreAtRules: ['media', 'apply'] }],
+    // Keep recommended's @media exception and skip Tailwind's @import modifiers and @apply utilities.
+    'at-rule-prelude-no-invalid': [true, { ignoreAtRules: ['media', 'import', 'apply'] }],
     // Tailwind CSS v4 directives.
     'at-rule-no-unknown': [true, { ignoreAtRules: tailwindAtRules }],
+    'nesting-selector-no-missing-scoping-root': [true, { ignoreAtRules: tailwindNestingAtRules }],
+    'no-invalid-position-declaration': [true, { ignoreAtRules: tailwindNestingAtRules }],
+    'declaration-property-value-no-unknown': [
+      true,
+      { ignoreProperties: { '/.*/': [/(?:^|[^\w-])(?:--spacing|--alpha|theme)\(/u] } },
+    ],
+    'media-query-no-invalid': [true, { ignoreFunctions: ['theme'] }],
   },
   overrides: [
     {
       // CSS Modules syntax.
       files: ['**/*.module.css'],
       rules: {
-        'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global', 'local'] }],
-        'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
+        'selector-pseudo-class-no-unknown': [
+          true,
+          { ignorePseudoClasses: ['global', 'local', 'export', 'import'] },
+        ],
+        'property-no-unknown': [
+          true,
+          { ignoreProperties: ['composes'], ignoreSelectors: [':export', /^:import\([\s\S]*\)$/u] },
+        ],
         'at-rule-no-unknown': [true, { ignoreAtRules: [...tailwindAtRules, 'value'] }],
       },
     },

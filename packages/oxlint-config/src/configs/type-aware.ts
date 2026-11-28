@@ -37,9 +37,13 @@ export const typeAware: OxlintConfig = {
     // typescript-eslint's `recommended-type-checked` turns them off too.
     'no-implied-eval': 'off',
     'prefer-promise-reject-errors': 'off',
+    'no-throw-literal': 'off',
     'require-await': 'off',
     // strict-boolean-expressions above already reports `if (items.length)`.
     'unicorn/explicit-length-check': 'off',
+    // The typescript plugin's rules already report these patterns.
+    'unicorn/no-this-assignment': 'off',
+    'unicorn/prefer-string-starts-ends-with': 'off',
     // Type-aware rules outside the categories above, chosen one by one.
     // In typescript-eslint `strict-type-checked`: catch callbacks get `unknown`, as `catch` blocks do.
     'typescript/use-unknown-in-catch-callback-variable': 'error',

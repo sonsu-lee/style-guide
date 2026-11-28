@@ -53,6 +53,15 @@ describe('preset', () => {
     );
   });
 
+  it('validates the effective typeAware value from either argument', () => {
+    expect(() => preset({ typescript: false }, { options: { typeAware: true } })).toThrow(
+      /typescript/u,
+    );
+    expect(
+      preset({ typescript: false, typeAware: true }, { options: { typeAware: false } }),
+    ).toEqual(preset({ typescript: false, typeAware: false }));
+  });
+
   it('loads React with Next.js', () => {
     expect(preset({ nextjs: true }).extends).toEqual(expect.arrayContaining([react, nextjs]));
     expect(() => preset({ nextjs: true, react: false })).toThrow(/react/u);

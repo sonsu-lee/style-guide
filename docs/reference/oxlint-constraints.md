@@ -43,7 +43,7 @@ An extended config with `plugins: []` adds nothing. ESLint core rules stayed ava
 - A plugin enabled only in `overrides` gets category rules for the matching files only when at least one plugin is enabled outside `overrides`. (experiment)
 - A rule of a plugin enabled only in `overrides` can be configured only in an override that lists that plugin in `plugins`. A later override, extended or root, that sets the rule without listing the plugin had no effect, even with `'off'`. (experiment)
 - Brace globs work in override `files`, for example `**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}`. (experiment)
-- In `extends`, a later config wins: a later `'off'` beats an earlier `'error'`. Root `rules` win over every extended config. (experiment)
+- In `extends`, a later config wins: a later `'off'` beats an earlier `'error'`. Root `rules` win over inherited `rules`, but matching `overrides` still win over root `rules`. (experiment)
 - A rule name that does not exist fails config loading: `Rule 'no-such-rule' not found in plugin 'typescript'`. (experiment)
 - With the typescript plugin enabled, core `correctness` rules did not report TypeScript overloads, declaration merging, or abstract classes, so the `off` entries of typescript-eslint's `eslint-recommended` are not needed. (experiment)
 - Oxlint loads an `oxlint.config.ts` in a subdirectory as a nested config even when the subdirectory matches `ignorePatterns`. A nested config with `options.typeAware` fails loading. A config passed with `-c` under another file name is not picked up this way. (experiment)
@@ -56,7 +56,7 @@ An extended config with `plugins: []` adds nothing. ESLint core rules stayed ava
 
 - `react/rules-of-hooks` reports with the diagnostic code `react-hooks(rules-of-hooks)`. (experiment)
 - In `*.e2e-spec.ts`, `vitest/no-focused-tests` reports a global `it.only` only when `it` is imported from `vitest`; `vitest/no-identical-title` reports in both cases. In `*.spec.ts`, both rules report. (experiment)
-- With type-aware linting on, core `require-await` and `typescript/require-await` both reported the same async function. `no-implied-eval` and `prefer-promise-reject-errors` are the other core rules that have a type-aware typescript version, and all of them are in the categories the preset turns on. (experiment)
+- With type-aware linting on, core `require-await` and `typescript/require-await` both reported the same async function. The preset's categories also enable other core rules that have type-aware replacements: `no-implied-eval`, `prefer-promise-reject-errors`, and `no-throw-literal` (replaced by `typescript/only-throw-error`). (experiment, docs)
 - `typescript/ban-types` is deprecated and reports `String` together with `typescript/no-wrapper-object-types`. `react/hooks` overlaps with `react/rules-of-hooks`, and `react/react-in-jsx-scope` reports JSX without `React` in scope; both are in `suspicious`. (experiment, docs)
 - `--print-config` shows a rule turned off in an extended config as `"allow"`, not as a missing key. (experiment)
 - `vitest/expect-expect` with `assertFunctionNames: ['request.**.expect']` accepts supertest chains such as `request(server).get('/').expect(200)`. (experiment)

@@ -6,7 +6,7 @@ Require a `// effect: <reason>` comment before calls to React's `useEffect`, `us
 
 An Effect synchronizes a component with a system outside React. The comment names that system and says what the Effect keeps in sync. The rule checks direct imports from `react`, including aliases and calls on a default or namespace import. It also checks Effects inside custom hooks.
 
-The comment belongs directly before the statement containing the call. A line or block comment works if its text starts with `effect:` followed by a nonblank reason. The comment does not disable React's dependency or other Effect checks. This rule has no options or autofix.
+The comment belongs directly before the call, or directly before the statement that contains it, which is where an arrow body puts it. A line or block comment works if its first nonblank line starts with `effect:` followed by a nonblank reason; a block comment may put `*` in front of each line, as generated and JSDoc comments do. The comment does not disable React's dependency or other Effect checks. This rule has no options or autofix.
 
 Examples of code that this rule reports:
 
@@ -44,6 +44,27 @@ import * as React from 'react';
 function useChatRoom(roomId: string) {
   /* effect: Subscribe to the current chat room and disconnect when it changes. */
   return React.useEffect(() => connectToChat(roomId), [roomId]);
+}
+```
+
+```ts
+import { useEffect } from 'react';
+
+export const useDocumentTitle = (title: string) =>
+  // effect: Keep the tab title in sync with the page.
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+```
+
+```ts
+import { useEffect } from 'react';
+
+function useChatRoom(roomId: string) {
+  /*
+   * effect: Subscribe to the current chat room.
+   */
+  useEffect(() => connectToChat(roomId), [roomId]);
 }
 ```
 

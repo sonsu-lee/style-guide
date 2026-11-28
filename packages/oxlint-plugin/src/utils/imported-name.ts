@@ -37,8 +37,11 @@ export function importedName(
       )
         return null;
       if (def.node.type === 'ImportSpecifier') {
+        const name = importSpecifierName(def.node);
+        // `import { default as React }` binds the default import, so members reach it like `import React`.
+        if (name === 'default') return member;
         if (member !== null) return null;
-        return importSpecifierName(def.node);
+        return name;
       }
       return member;
     }

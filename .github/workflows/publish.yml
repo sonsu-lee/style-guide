@@ -1,0 +1,67 @@
+name: Publish
+
+# A release is a tag on `main`. The packages version together, so the tag has to
+# match every published package, and they are published as one set.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  # `--provenance` signs the tarballs through OIDC; the repository stores no token.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # A tag that disagrees with a package, or a release of 0.0.0, publishes
+      # versions nobody asked for. Fail before the registry is touched.
+      - name: Check the tag against the package versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node --input-type=module -e '
+            import { readdirSync, readFileSync } from "node:fs";
+
+            const version = process.env.TAG.replace(/^v/, "");
+            if (version === "0.0.0") {
+              console.error("The packages are still at 0.0.0. Set a version and tag it.");
+              process.exit(1);
+            }
+            const published = readdirSync("packages")
+              .map((dir) => JSON.parse(readFileSync(`packages/${dir}/package.json`, "utf8")))
+              .filter((manifest) => manifest.private !== true);
+            const mismatched = published
+              .filter((manifest) => manifest.version !== version)
+              .map((manifest) => `${manifest.name} is at ${manifest.version}`);
+            if (mismatched.length > 0) {
+              console.error([...mismatched, `the tag is ${version}`].join("; "));
+              process.exit(1);
+            }
+          '
+
+      # Typecheck reads built declarations, and the tarballs carry `dist`.
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test
+
+      - name: Publish
+        run: pnpm -r publish --access public --provenance --no-git-checks

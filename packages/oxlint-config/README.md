@@ -12,6 +12,8 @@ Type-aware rules are on by default and run through `oxlint-tsgolint`. Your tscon
 
 Upgrade `oxlint-tsgolint` together with `oxlint`. An older tsgolint panics on a rule that a newer Oxlint hands it, and Oxlint then prints no report at all.
 
+The preset requires Node.js 20.6 or newer: it resolves `@sonsu-lee/oxlint-plugin` with `import.meta.resolve`, which works without a CLI flag from that version.
+
 ## Usage
 
 ```ts

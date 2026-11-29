@@ -23,7 +23,8 @@ jobs:
 
       # Checks run from the costliest fix to the cheapest, since the first
       # failure stops the job: a branch name cannot be fixed by a push,
-      # commits need a force-push, and the title only needs an edit.
+      # commits need a force-push, formatting a push, and the title only an
+      # edit.
       - name: Branch name
         env:
           HEAD_REF: ${{ github.head_ref }}
@@ -48,6 +49,12 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec commitlint --verbose --from "origin/$BASE_REF" --to "$HEAD_SHA"
+
+      # The `verify` job in ci.yml skips a documentation-only change, and
+      # Markdown is the only file type it would have checked: oxfmt formats it.
+      # This job runs for every pull request, so the check lives here.
+      - name: Format
+        run: pnpm format:check
 
       # A squash merge uses the title as the commit subject and appends
       # " (#<number>)". Lint the title alone first, because the suffix hides a

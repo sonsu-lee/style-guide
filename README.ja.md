@@ -36,7 +36,17 @@ TypeScript と型情報を使うルールが標準で有効になり、これら
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` などの型情報を使うルール |
 | [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS、CSS Modules、Tailwind CSS v4 向けの Stylelint 設定 |
 
-ESLint が必要なのは、型情報を使う自作ルールを利用するときだけです。Oxlint は組み込みの型付きルールを単独で実行できます。
+ESLint が必要なのは、型情報を使う自作ルールを利用するときだけです。Oxlint は組み込みの型付きルールを単独で実行できます。リンターごとにインストールが必要で、設定パッケージ同士が互いを引き込むことはありません。
+
+```sh
+# CSS、CSS Modules、Tailwind CSS v4
+pnpm add -D stylelint @sonsu-lee/stylelint-config
+
+# Oxlint の上に重ねる、型情報を使う自作ルール
+pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
+```
+
+`@sonsu-lee/oxlint-config` は `@sonsu-lee/oxlint-plugin` を、`@sonsu-lee/eslint-config` は `@sonsu-lee/eslint-plugin` を併せてインストールします。
 
 パッケージの構成は [ARCHITECTURE.md](ARCHITECTURE.md)、設計判断の理由は [docs/decisions](docs/decisions) にあります（英語）。
 

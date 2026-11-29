@@ -10,7 +10,31 @@ permissions:
   contents: read
 
 jobs:
+  # A documentation-only change cannot break the build, the types, the lint rules, or the tests, so
+  # the jobs below skip it. The decision has to be a job: a workflow that a path filter skips leaves
+  # its required checks pending and blocks the merge, while a skipped job counts as passing.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      docs-only: ${{ steps.classify.outputs.docs-only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The classifier diffs the base and head commits, which needs the history between them.
+          fetch-depth: 0
+
+      - id: classify
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: sh scripts/check-docs-only.sh >> "$GITHUB_OUTPUT"
+
   verify:
+    needs: changes
+    # `!cancelled()` keeps the checks running when the classifier itself fails: an empty output
+    # would otherwise skip them and count as passing.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,6 +73,9 @@ jobs:
   # `@oxlint/plugins`, and `oxlint-tsgolint` are pinned together: a JS plugin is
   # still alpha, and Oxlint hands the type-aware rules to a matching tsgolint.
   oxlint-versions:
+    needs: changes
+    # For the reason given on `verify`.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

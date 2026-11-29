@@ -5,6 +5,7 @@ import { nestjs } from './configs/nestjs.ts';
 import { nextjs } from './configs/nextjs.ts';
 import { node } from './configs/node.ts';
 import { react } from './configs/react.ts';
+import { stylex } from './configs/stylex.ts';
 import { tanstackQuery } from './configs/tanstack-query.ts';
 import { typeAware } from './configs/type-aware.ts';
 import { typescript } from './configs/typescript.ts';
@@ -34,6 +35,8 @@ export interface Options {
   tanstackQuery?: boolean;
   /** XState v5 machine rules. */
   xstate?: boolean;
+  /** StyleX rules; needs @stylexjs/eslint-plugin. */
+  stylex?: boolean;
   /** Vitest rules for test files. */
   vitest?: boolean;
   /** Adjusts the TypeScript rules for NestJS. Needs `typescript` and turns on `node`. */
@@ -58,6 +61,7 @@ function selectProfiles(
     nextjs: options.nextjs ?? false,
     tanstackQuery: options.tanstackQuery ?? false,
     xstate: options.xstate ?? false,
+    stylex: options.stylex ?? false,
     vitest: options.vitest ?? false,
     nestjs: options.nestjs ?? false,
   };
@@ -93,6 +97,7 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
     [selected.nextjs, () => nextjs],
     [selected.tanstackQuery, tanstackQuery],
     [selected.xstate, () => xstate],
+    [selected.stylex, stylex],
     [selected.vitest, () => vitest],
     [selected.nestjs, () => nestjs],
   ];

@@ -69,6 +69,12 @@ const fixtures: Record<string, string> = {
     "import { useQuery } from '@tanstack/react-query';\nexport function useOrder(orderId) { return useQuery({ queryKey: ['order'], queryFn: () => fetch(orderId) }); }\n",
   'src/toggle-machine.js':
     "import { createMachine } from 'xstate';\nexport const toggle = createMachine({});\n",
+  // Breaks three StyleX rules at once: an unknown property, a multi-value shorthand, and a
+  // `className` that fights the `stylex.props()` spread.
+  'src/theme.jsx':
+    "import * as stylex from '@stylexjs/stylex';\n" +
+    "export const styles = stylex.create({ root: { disply: 'flex', padding: '1px 2px' } });\n" +
+    'export const Row = () => <div {...stylex.props(styles.root)} className="row" />;\n',
   'type-aware.ts': [
     'export const isApiPath = (path: string) => /^\\/api/.test(path);',
     "export function fail() { throw 'boom'; }",
@@ -212,6 +218,16 @@ const cases: { options: Options; expected: string[] }[] = [
       'src/base.js unicorn(no-new-array)',
       'src/stub.test.ts sonsu-lee(no-double-assertion)',
       'src/toggle-machine.js sonsu-lee(prefer-machine-setup)',
+    ],
+  },
+  {
+    options: { typescript: false, stylex: true },
+    expected: [
+      'src/base.js unicorn(no-new-array)',
+      'src/stub.test.ts sonsu-lee(no-double-assertion)',
+      'src/theme.jsx stylex(no-conflicting-props)',
+      'src/theme.jsx stylex(valid-shorthands)',
+      'src/theme.jsx stylex(valid-styles)',
     ],
   },
 ];

@@ -14,14 +14,14 @@ Oxlint is the primary linter. ESLint runs only the rules Oxlint cannot run. Form
 
 Packages are split by the linter that runs them, not by rule topic.
 
-| Package | Rule namespace | Status |
+| Package | Rule namespace | What it provides |
 | --- | --- | --- |
-| `@sonsu-lee/oxlint-config` | — | Unpublished |
+| `@sonsu-lee/oxlint-config` | — | Preset with selectable profiles |
 | `@sonsu-lee/oxlint-plugin` | `sonsu-lee` | AST rules for assertions, conditions, Effects, and XState |
 | `@sonsu-lee/eslint-plugin` | `sonsu-lee-eslint` | Reports ignored rejections |
 | `@sonsu-lee/eslint-config` | — | Flat config for TypeScript files |
 | `@sonsu-lee/oxfmt-config` | — | Planned when formatter settings need to be shared |
-| `@sonsu-lee/stylelint-config` | — | Unpublished |
+| `@sonsu-lee/stylelint-config` | — | Stylelint preset for CSS, CSS Modules, and Tailwind CSS v4 |
 
 ```mermaid
 flowchart LR

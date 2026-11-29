@@ -8,11 +8,9 @@ import { expect, test } from 'vitest';
 
 import { preset } from './preset.ts';
 
-const oxlintBin = join(
-  dirname(createRequire(import.meta.url).resolve('oxlint/package.json')),
-  'bin',
-  'oxlint',
-);
+const require = createRequire(import.meta.url);
+const oxlintBin = join(dirname(require.resolve('oxlint/package.json')), 'bin', 'oxlint');
+const oxlintVersion = (require('oxlint/package.json') as { version: string }).version;
 
 const snapshotPath = new URL('./rule-set.snapshot.json', import.meta.url);
 
@@ -20,6 +18,8 @@ const snapshotPath = new URL('./rule-set.snapshot.json', import.meta.url);
 // commit: the review is the diff of the snapshot, and it is the only thing an Oxlint upgrade that
 // adds, removes, or moves a built-in rule has to show.
 const updating = process.env.UPDATE_RULE_SET === '1';
+
+type RuleSet = { oxlint: string; rules: Record<string, string> };
 
 function severityOf(value: unknown): string {
   if (Array.isArray(value) && value.length > 0) return String(value[0]);
@@ -53,6 +53,10 @@ function enabledRules(): Record<string, string> {
   }
 }
 
+function recorded(): RuleSet {
+  return JSON.parse(readFileSync(snapshotPath, 'utf8')) as RuleSet;
+}
+
 function drift(
   actual: Record<string, string>,
   expected: Record<string, string>,
@@ -67,12 +71,16 @@ function drift(
 
 test.runIf(updating)('records the rule set of the default preset', () => {
   const rules = enabledRules();
-  writeFileSync(snapshotPath, `${JSON.stringify(rules, null, 2)}\n`);
+  const snapshot: RuleSet = { oxlint: oxlintVersion, rules };
+  writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
   // An empty set would mean the print changed shape, not that the preset disables everything.
   expect(Object.keys(rules).length).toBeGreaterThan(0);
 });
 
-test.skipIf(updating)('enables the recorded rule set', () => {
-  const expected = JSON.parse(readFileSync(snapshotPath, 'utf8')) as Record<string, string>;
-  expect(drift(enabledRules(), expected)).toEqual({ added: [], removed: [], changed: [] });
+// The set belongs to one Oxlint version, so the version matrix excludes this file. Bumping the
+// catalog version fails the check below until the new set is recorded and reviewed.
+test.skipIf(updating)('enables the rule set recorded for this Oxlint version', () => {
+  const snapshot = recorded();
+  expect(snapshot.oxlint).toBe(oxlintVersion);
+  expect(drift(enabledRules(), snapshot.rules)).toEqual({ added: [], removed: [], changed: [] });
 });

@@ -1,6 +1,6 @@
 {
   "name": "@sonsu-lee/oxlint-config",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Oxlint preset with selectable profiles and @sonsu-lee/oxlint-plugin",
   "license": "MIT",
   "repository": {

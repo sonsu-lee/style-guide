@@ -87,5 +87,6 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # The rule-set snapshot belongs to the catalog version, so the matrix leaves it out.
       - name: Test the preset against this Oxlint version
-        run: pnpm --filter @sonsu-lee/oxlint-config test
+        run: pnpm --filter @sonsu-lee/oxlint-config exec vitest run --exclude src/rule-set.test.ts

@@ -36,7 +36,17 @@ TypeScript와 타입 정보가 필요한 규칙이 기본으로 켜지며, 이 �
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` 등 타입 기반 규칙 |
 | [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS, CSS Modules, Tailwind CSS v4용 Stylelint 설정 |
 
-타입 정보를 읽는 커스텀 규칙을 쓸 때만 ESLint를 설치하세요. Oxlint의 내장 타입 기반 규칙에는 ESLint가 필요하지 않습니다.
+타입 정보를 읽는 커스텀 규칙을 쓸 때만 ESLint를 설치하세요. Oxlint의 내장 타입 기반 규칙에는 ESLint가 필요하지 않습니다. 린터마다 설치가 따로 필요하고, 설정 패키지끼리 서로를 끌어오지는 않습니다.
+
+```sh
+# CSS, CSS Modules, Tailwind CSS v4
+pnpm add -D stylelint @sonsu-lee/stylelint-config
+
+# Oxlint 위에 얹는, 타입 정보를 읽는 커스텀 규칙
+pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
+```
+
+`@sonsu-lee/oxlint-config`는 `@sonsu-lee/oxlint-plugin`을, `@sonsu-lee/eslint-config`는 `@sonsu-lee/eslint-plugin`을 함께 설치합니다.
 
 패키지 구조는 [ARCHITECTURE.md](ARCHITECTURE.md)(영어)에, 설계를 이렇게 정한 이유는 [docs/decisions](docs/decisions)(영어)에 있습니다.
 

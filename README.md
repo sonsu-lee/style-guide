@@ -36,7 +36,17 @@ TypeScript with type-aware rules is on by default, which needs `oxlint-tsgolint`
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | Typed rules, including `no-ignored-rejection` |
 | [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | Stylelint config for CSS, CSS Modules, and Tailwind CSS v4 |
 
-Install ESLint only for custom rules that read types. Oxlint runs its built-in type-aware rules without ESLint.
+Install ESLint only for custom rules that read types. Oxlint runs its built-in type-aware rules without ESLint. Each linter is a separate install, and the configs do not pull each other in.
+
+```sh
+# CSS, CSS Modules, and Tailwind CSS v4
+pnpm add -D stylelint @sonsu-lee/stylelint-config
+
+# Custom rules that read types, on top of Oxlint
+pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
+```
+
+`@sonsu-lee/oxlint-config` installs `@sonsu-lee/oxlint-plugin`, and `@sonsu-lee/eslint-config` installs `@sonsu-lee/eslint-plugin`.
 
 How the packages fit together: [ARCHITECTURE.md](ARCHITECTURE.md). Why they are built this way: [docs/decisions](docs/decisions).
 

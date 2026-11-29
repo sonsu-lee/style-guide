@@ -19,7 +19,7 @@ if [ "$BASE" = "$null_sha" ]; then
   echo 'docs-only=false'
   exit 0
 fi
-if ! changed=$(git diff --name-only --diff-filter=d "$BASE...$HEAD" 2>/dev/null); then
+if ! changed=$(git diff --name-only --no-renames "$BASE...$HEAD" 2>/dev/null); then
   echo 'docs-only=false'
   exit 0
 fi
@@ -28,8 +28,8 @@ if [ -z "$changed" ]; then
   exit 0
 fi
 
-# Deleted files are left out by --diff-filter=d, so a change that only removes files lands in the
-# empty diff above and runs the checks.
+# A deleted path and both sides of a rename are in the list: removing or moving a source or
+# configuration file has to run the checks.
 if printf '%s\n' "$changed" | grep -qvE '(\.md$|^docs/)'; then
   echo 'docs-only=false'
 else

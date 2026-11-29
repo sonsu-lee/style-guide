@@ -125,6 +125,16 @@ Add a term to this table before using a new one.
 | Published files | Publish the packages with `pnpm publish` to a local registry, such as Verdaccio, so `workspace:` and `catalog:` versions are rewritten as on npm. In scratch projects that install Oxlint and the preset but not the plugin, run Oxlint from the CLI and through `oxlint --lsp` with npm, pnpm, Yarn (PnP and `node-modules`), Bun, and Deno, on macOS and Windows, including a project path with a space and `#`. Run it once without pnpm's bin shim (`node node_modules/oxlint/bin/oxlint`): the `NODE_PATH` the shim sets can hide a plugin that does not resolve. Also install only the plugin and register it as its README shows |
 | Upstream constraints | Re-run the checks in [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md) when upgrading Oxlint |
 
+## Releasing
+
+The published packages version together: one version, one tag. To release:
+
+1. Set the same `version` in `packages/*/package.json`, run `pnpm install`, and commit it.
+2. Tag that commit on `main` as `v<version>` and push the tag.
+3. The `Publish` workflow builds, tests, and publishes every package that is not private, with `--provenance`. It stops when the tag and a package version disagree, or when the version is still `0.0.0`.
+
+Publishing needs an `NPM_TOKEN` repository secret with rights for the `@sonsu-lee` scope; the workflow fails before the registry is touched when it is missing. `--provenance` signs each tarball with the run's OIDC identity, which is why the job asks for `id-token: write`. npm's trusted publishing would remove the token, but pnpm 12 documents `--provenance` and not that exchange, so switching to it means publishing with the npm CLI. The published packages set `publishConfig.access` to `public`, so a publish by hand does not default a scoped package to restricted.
+
 ## Decisions
 
 Record a decision that is hard to reverse as a new file in [docs/decisions](docs/decisions). Do not rewrite an accepted decision; add a new one and mark the old one as superseded.

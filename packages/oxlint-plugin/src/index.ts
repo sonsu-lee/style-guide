@@ -3,6 +3,7 @@ import { eslintCompatPlugin, type Plugin } from '@oxlint/plugins';
 import { noDoubleAssertion } from './rules/no-double-assertion.ts';
 import { noMachineContextMutation } from './rules/no-machine-context-mutation.ts';
 import { noMachineInRender } from './rules/no-machine-in-render.ts';
+import { noQueryImportAlias } from './rules/no-query-import-alias.ts';
 import { noUnstableActorSelector } from './rules/no-unstable-actor-selector.ts';
 import { preferMachineSetup } from './rules/prefer-machine-setup.ts';
 import { preferNamedConditions } from './rules/prefer-named-conditions.ts';
@@ -15,6 +16,7 @@ const plugin: Plugin = eslintCompatPlugin({
   rules: {
     'no-double-assertion': noDoubleAssertion,
     'no-machine-context-mutation': noMachineContextMutation,
+    'no-query-import-alias': noQueryImportAlias,
     'no-machine-in-render': noMachineInRender,
     'no-unstable-actor-selector': noUnstableActorSelector,
     'prefer-machine-setup': preferMachineSetup,

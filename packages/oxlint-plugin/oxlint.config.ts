@@ -8,6 +8,7 @@ export default defineConfig({
     'sonsu-lee/prefer-named-conditions': 'warn',
     'sonsu-lee/require-effect-reason': 'error',
     'sonsu-lee/no-machine-context-mutation': 'error',
+    'sonsu-lee/no-query-import-alias': 'error',
     'sonsu-lee/no-machine-in-render': 'error',
     'sonsu-lee/no-unstable-actor-selector': 'warn',
     'sonsu-lee/prefer-machine-setup': 'warn',

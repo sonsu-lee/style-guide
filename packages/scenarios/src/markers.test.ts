@@ -9,6 +9,11 @@ it.each([
   ],
   [['// expect: warning b', '// pending order', '', 'save();'], ['cart.ts:4 warning b']],
   [['{/* expect: error a -- stale key */}', '<Order />'], ['cart.ts:2 error a']],
+  [['// expect: error a', '/* explanation', 'plain text', '*/', 'save();'], ['cart.ts:5 error a']],
+  [
+    ['// expect: error a', '{/* explanation', 'plain text', '*/}', '<Order />'],
+    ['cart.ts:5 error a'],
+  ],
 ] as const)('resolves markers in %j', (lines, expected) => {
   const findings = parseMarkers('cart.ts', lines.join('\n'));
   expect(findings.map((finding) => formatFinding(finding))).toEqual(expected);

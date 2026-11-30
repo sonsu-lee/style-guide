@@ -5,6 +5,41 @@ export interface Finding {
   code: string;
 }
 
+/** Returns the index of the first code line at or after `start`, skipping comments. */
+function nextCodeLine(lines: string[], start: number): number {
+  let index = start;
+  let inBlockComment = false;
+  while (index < lines.length) {
+    const line = lines[index];
+    if (inBlockComment) {
+      if (!line.includes('*/')) {
+        index++;
+        continue;
+      }
+      inBlockComment = false;
+      const rest = line.slice(line.indexOf('*/') + 2).trim();
+      // `*/}` closes a JSX comment; anything else after it is code on the same line.
+      if (rest === '' || rest === '}') {
+        index++;
+        continue;
+      }
+      break;
+    }
+    const trimmed = line.trim();
+    if (trimmed === '' || trimmed.startsWith('//') || trimmed.startsWith('*')) {
+      index++;
+      continue;
+    }
+    if (trimmed.startsWith('/*') || trimmed.startsWith('{/*')) {
+      if (!trimmed.includes('*/')) inBlockComment = true;
+      index++;
+      continue;
+    }
+    break;
+  }
+  return index;
+}
+
 export function parseMarkers(file: string, source: string): Finding[] {
   const findings: Finding[] = [];
   const lines = source.split('\n');
@@ -20,9 +55,7 @@ export function parseMarkers(file: string, source: string): Finding[] {
       continue;
     }
     // 1. Stacked markers and intervening comments refer to the same code line.
-    nextCode = Math.max(nextCode, index + 1);
-    while (nextCode < lines.length && /^\s*(?:$|\/\/|\/\*|\*|\{\/\*)/u.test(lines[nextCode]))
-      nextCode++;
+    nextCode = nextCodeLine(lines, Math.max(nextCode, index + 1));
     if (nextCode === lines.length)
       throw new Error(`expect marker without a following code line: ${file}:${index + 1}`);
     let severity: Finding['severity'] = 'warning';

@@ -107,7 +107,7 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
     [selected.xstate, () => xstate],
     [selected.stylex, stylex],
     [selected.vitest, () => vitest],
-    [selected.nestjs, () => nestjs],
+    [selected.nestjs, () => nestjs(selected.typeAware)],
   ];
   const extendsConfigs: OxlintConfig[] = [
     base,

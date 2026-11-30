@@ -5,14 +5,6 @@ export interface Finding {
   code: string;
 }
 
-/** Removes the braces that wrap a `{/* ... *\/}` JSX comment. */
-function commentLine(text: string): string {
-  let opened = text;
-  if (opened.startsWith('{/*')) opened = opened.slice(1);
-  if (opened.endsWith('}')) return opened.slice(0, -1);
-  return opened;
-}
-
 /** Classifies a comment line: it opens a block, holds only comments, or holds code. */
 function scanComment(text: string): 'open' | 'closed' | 'code' {
   let inBlock = false;
@@ -21,10 +13,16 @@ function scanComment(text: string): 'open' | 'closed' | 'code' {
       if (text.startsWith('*/', index)) {
         inBlock = false;
         index++;
+        if (text[index + 1] === '}') index++;
       }
       continue;
     }
     if (text.startsWith('//', index)) return 'closed';
+    if (text.startsWith('{/*', index)) {
+      inBlock = true;
+      index += 2;
+      continue;
+    }
     if (text.startsWith('/*', index)) {
       inBlock = true;
       index++;
@@ -52,7 +50,7 @@ function nextCodeLine(lines: string[], start: number, inBlockComment = false): n
         .slice(close + 2)
         .trim()
         .replace(/^\}\s*/u, '');
-      const scan = scanComment(commentLine(rest));
+      const scan = scanComment(rest);
       if (scan === 'code') break;
       inBlockComment = scan === 'open';
       index++;
@@ -63,7 +61,7 @@ function nextCodeLine(lines: string[], start: number, inBlockComment = false): n
       continue;
     }
     if (trimmed.startsWith('/*') || trimmed.startsWith('{/*')) {
-      const scan = scanComment(commentLine(trimmed));
+      const scan = scanComment(trimmed);
       if (scan === 'code') break;
       inBlockComment = scan === 'open';
       index++;
@@ -92,7 +90,7 @@ export function parseMarkers(file: string, source: string): Finding[] {
     const start = index + 1;
     if (start > nextCode) {
       const trimmed = line.trim();
-      const opens = scanComment(commentLine(trimmed)) === 'open';
+      const opens = scanComment(trimmed) === 'open';
       nextCode = nextCodeLine(lines, start, opens);
     }
     if (nextCode === lines.length)

@@ -62,6 +62,7 @@ export const noUncheckedFetch: Rule = {
       if (seen.has(expression)) return;
       seen.add(expression);
       if (expression.type === 'MemberExpression') {
+        // A response check compares or tests a member of the response itself.
         const checkedProperty =
           (!expression.computed &&
             expression.property.type === 'Identifier' &&
@@ -76,12 +77,28 @@ export const noUncheckedFetch: Rule = {
             checked.add(binding);
           }
         }
+        markChecked(expression.object, seen);
+        return;
       }
-      for (const key of Object.keys(expression)) {
-        if (key === 'parent') continue;
-        const child = expression[key] as ESTree.Node | null;
-        if (child && typeof child === 'object' && typeof child.type === 'string')
-          markChecked(child);
+      switch (expression.type) {
+        case 'UnaryExpression':
+          markChecked(expression.argument, seen);
+          return;
+        case 'LogicalExpression':
+        case 'BinaryExpression':
+          markChecked(expression.left, seen);
+          markChecked(expression.right, seen);
+          return;
+        case 'ConditionalExpression':
+          markChecked(expression.test, seen);
+          markChecked(expression.consequent, seen);
+          markChecked(expression.alternate, seen);
+          return;
+        case 'ChainExpression':
+          markChecked(expression.expression, seen);
+          return;
+        default:
+          return;
       }
     }
 

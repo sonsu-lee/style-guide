@@ -52,12 +52,12 @@ pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
 
 ## 診断結果の読み方
 
-| 重要度 | 対応                                                                     |
-| ------ | ------------------------------------------------------------------------ |
-| エラー | マージする前に修正します。                                               |
-| 警告   | コードを確認し、書き換えても分かりやすくならない場合はそのままにします。 |
+| 重要度 | 対応 |
+| --- | --- |
+| エラー | マージする前に修正します。無効化コメントは、承認された例外と理由を同じ行に書く場合だけ使います。 |
+| 警告 | コードを確認し、書き換えても分かりやすくならない場合はそのままにします。 |
 
-警告だけなら、lint コマンドは正常終了します。判断基準は [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md) を参照してください。
+警告だけなら、lint コマンドは正常終了します。エラーには欠陥だけでなく固定した規約も含まれ、承認された例外は [lint 例外](docs/reference/lint-exceptions.md) にあります。判断基準は [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md) と [ADR 0010](docs/decisions/0010-lint-severity-and-conventions.md) を参照してください。
 
 ## サポート
 

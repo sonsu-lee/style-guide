@@ -52,12 +52,12 @@ How the packages fit together: [ARCHITECTURE.md](ARCHITECTURE.md). Why they are 
 
 ## What a diagnostic means
 
-| Severity | Action                                                     |
-| -------- | ---------------------------------------------------------- |
-| Error    | Fix the violation before merging.                          |
-| Warning  | Review the code; keep it if the alternative is no clearer. |
+| Severity | Action |
+| --- | --- |
+| Error | Fix the violation before merging. A disable comment needs an approved exception and a reason on the same line. |
+| Warning | Review the code; keep it if the alternative is no clearer. |
 
-Warnings alone do not fail the lint command. See [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md).
+Warnings alone do not fail the lint command. Error rules include fixed conventions as well as defects; approved suppressions are in [lint exceptions](docs/reference/lint-exceptions.md). See [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md) and [ADR 0010](docs/decisions/0010-lint-severity-and-conventions.md).
 
 ## Getting help
 

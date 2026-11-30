@@ -21,6 +21,16 @@ export function tanstackQuery(): OxlintConfig {
       '@tanstack/query/exhaustive-deps': 'error',
       // A client created during render replaces the cache on every render.
       '@tanstack/query/stable-query-client': 'error',
+      // A query result is not referentially stable; put its fields in a hook dependency array.
+      '@tanstack/query/no-unstable-deps': 'error',
+      // Object rest destructuring observes every field. The rule warns until #12419 fixes the
+      // copied useQueries array false positive.
+      '@tanstack/query/no-rest-destructuring': 'warn',
+      // The Query Options API keeps queryKey and queryFn together.
+      '@tanstack/query/prefer-query-options': 'error',
+      // Property order drives TypeScript inference for the page and mutation callbacks.
+      '@tanstack/query/infinite-query-property-order': 'error',
+      '@tanstack/query/mutation-property-order': 'error',
       // TanStack Query rules find a hook or client by its imported name. An alias, a namespace,
       // or a re-export hides the call, so the profile keeps the imports under their own names.
       'sonsu-lee/no-query-import-alias': 'error',

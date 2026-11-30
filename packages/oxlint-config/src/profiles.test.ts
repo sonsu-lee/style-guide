@@ -209,6 +209,7 @@ const cases: { options: Options; expected: string[] }[] = [
       'src/component.tsx react(jsx-no-target-blank)',
       'src/component.tsx react-hooks(rules-of-hooks)',
       'src/orders-query.jsx @tanstack/query(exhaustive-deps)',
+      'src/orders-query.jsx @tanstack/query(prefer-query-options)',
       'src/stub.test.ts sonsu-lee(no-double-assertion)',
     ],
   },

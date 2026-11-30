@@ -1,4 +1,4 @@
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 
 type OrderStatus = 'pending' | 'shipped';
 
@@ -31,16 +31,28 @@ export function filteredOrderOptions(status: OrderStatus) {
 }
 
 export function useFilteredOrders(status: OrderStatus) {
-  // expect: error @tanstack/query(exhaustive-deps) -- Changing the filter can keep showing the previous results.
-  return useSuspenseQuery({
-    queryKey: ['orders'],
-    queryFn: () => fetchOrders(status),
-  });
+  return useSuspenseQuery(
+    // expect: error @tanstack/query(exhaustive-deps) -- Changing the filter can keep showing the previous results.
+    queryOptions({
+      queryKey: ['orders'],
+      queryFn: () => fetchOrders(status),
+    }),
+  );
 }
 
 export function orderDetailOptions(id: string) {
   return queryOptions({
     queryKey: orderKeys.detail(id),
     queryFn: () => fetchOrder(id),
+  });
+}
+
+export function brokenInfiniteOptions() {
+  // expect: error @tanstack/query(infinite-query-property-order) -- queryFn must come before the page-param getters.
+  return infiniteQueryOptions({
+    getNextPageParam: () => 2,
+    queryFn: () => fetchOrders('pending'),
+    queryKey: ['orders'],
+    initialPageParam: 1,
   });
 }

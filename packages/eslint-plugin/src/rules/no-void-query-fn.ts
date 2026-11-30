@@ -3,12 +3,28 @@ import {
   ESLintUtils,
   type ParserServicesWithTypeInformation,
   type TSESLint,
+  type TSESTree,
 } from '@typescript-eslint/utils';
 
 type MessageIds = 'voidReturn';
 type Program = ParserServicesWithTypeInformation['program'];
 type Checker = ReturnType<Program['getTypeChecker']>;
 type Type = ReturnType<Checker['getTypeAtLocation']>;
+
+function isQueryFnProperty(node: TSESTree.Property): boolean {
+  if (node.key.type === AST_NODE_TYPES.Identifier) {
+    return !node.computed && node.key.name === 'queryFn';
+  }
+  return node.key.type === AST_NODE_TYPES.Literal && node.key.value === 'queryFn';
+}
+
+function returnTypes(type: Type): Type[] {
+  // skipToken is a non-callable union member; check the callable members beside it.
+  if (type.isUnion()) return type.types.flatMap((member) => returnTypes(member));
+  const signature = type.getCallSignatures().at(0);
+  if (signature === undefined) return [];
+  return [signature.getReturnType()];
+}
 
 function isIllegalReturn(checker: Checker, type: Type): boolean {
   const awaited = checker.getAwaitedType(type);
@@ -53,14 +69,13 @@ export const noVoidQueryFn: TSESLint.RuleModule<MessageIds> = createRule({
       },
       Property(node) {
         if (!tanstackQuery || node.parent.type !== AST_NODE_TYPES.ObjectExpression) return;
-        if (node.key.type !== AST_NODE_TYPES.Identifier || node.key.name !== 'queryFn') return;
+        // 2. Match static keys only; a computed identifier does not name a runtime property.
+        if (!isQueryFnProperty(node)) return;
         if (node.value.type === AST_NODE_TYPES.AssignmentPattern) return;
 
-        // 2. Read the function's return type only after the property matches.
-        const type = services.getTypeAtLocation(node.value);
-        const signature = type.getCallSignatures().at(0);
-        if (signature === undefined) return;
-        if (!isIllegalReturn(checker, signature.getReturnType())) return;
+        // 3. Read every callable union member; skipToken is not callable.
+        const types = returnTypes(services.getTypeAtLocation(node.value));
+        if (!types.some((type) => isIllegalReturn(checker, type))) return;
 
         context.report({ node: node.value, messageId: 'voidReturn' });
       },

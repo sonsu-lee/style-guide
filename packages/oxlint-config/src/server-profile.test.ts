@@ -147,8 +147,12 @@ function lintWith(config: ReturnType<typeof preset>, path: string): string[] {
   if (!stdout.startsWith('{')) {
     throw new Error(`Oxlint printed no report. Run \`pnpm build\` first.\n${stdout}${stderr}`);
   }
-  const report = JSON.parse(stdout) as { diagnostics: { filename: string; code: string }[] };
-  return report.diagnostics.map(({ filename, code }) => `${filename} ${code}`).toSorted();
+  const report = JSON.parse(stdout) as {
+    diagnostics: { filename: string; code: string; severity: 'error' | 'warning' }[];
+  };
+  return report.diagnostics
+    .map(({ filename, code, severity }) => `${filename} ${code} ${severity}`)
+    .toSorted();
 }
 
 function lintServer(): string[] {
@@ -161,15 +165,15 @@ function lintNode(): string[] {
 
 it('relaxes require-await and warns on sequential loops in the server profile', () => {
   expect(lintServer()).toEqual([
-    'server/always-return.ts promise(always-return)',
-    'server/callback-in-promise.ts promise(no-callback-in-promise)',
-    'server/double-resolve.ts promise(no-multiple-resolved)',
-    'server/process-exit.ts unicorn(no-process-exit)',
-    'server/promise-in-callback.ts promise(no-promise-in-callback)',
-    'server/sequential-await.ts eslint(no-await-in-loop)',
+    'server/always-return.ts promise(always-return) warning',
+    'server/callback-in-promise.ts promise(no-callback-in-promise) error',
+    'server/double-resolve.ts promise(no-multiple-resolved) warning',
+    'server/process-exit.ts unicorn(no-process-exit) warning',
+    'server/promise-in-callback.ts promise(no-promise-in-callback) error',
+    'server/sequential-await.ts eslint(no-await-in-loop) warning',
   ]);
 });
 
 it('warns on synchronous I/O in the node profile', () => {
-  expect(lintNode()).toEqual(['node/sync-read.ts node(no-sync)']);
+  expect(lintNode()).toEqual(['node/sync-read.ts node(no-sync) warning']);
 });

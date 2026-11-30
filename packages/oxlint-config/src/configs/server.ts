@@ -16,9 +16,10 @@ export function server(typeAware: boolean): OxlintConfig {
     plugins: ['promise'],
     rules: {
       ...rules,
-      // The promise plugin's categories make the other rules errors. Double resolution is a
-      // real bug, but the upstream rule carries a false-positive history, so it starts as a
-      // warning and can be promoted after the scenario and consumer projects confirm it.
+      // The promise plugin's categories make the remaining rules errors except those below.
+      // Double resolution is a real bug, but the upstream rule carries a false-positive
+      // history, so it starts as a warning and can be promoted after the scenario and consumer
+      // projects confirm it.
       'promise/no-multiple-resolved': 'warn',
       // The rule cannot tell whether the chain value is read, so it is context-dependent.
       // ADR 0010: "A context-dependent rule stays a warning"; lint-exceptions.md lists it.

@@ -154,7 +154,7 @@ for (const id of ids) {
 app.get('/health', async (context) => context.json({ status: 'ok' }));
 ```
 
-**Profile and severity.** `server` turns off `require-await`, and `typescript/require-await` when type-aware, so an `async` route handler can return a value without awaiting. It warns on `no-await-in-loop`; some loops must await in order, so the rule is a review warning, not an error. It also enables the promise plugin and warns on `unicorn/no-process-exit` and `sonsu-lee/no-unchecked-fetch`. `nestjs: true` turns on `server`.
+**Profile and severity.** `server` turns off `require-await`, and `typescript/require-await` when type-aware, so an `async` route handler can return a value without awaiting. It warns on `no-await-in-loop`; some loops must await in order, so the rule is a review warning, not an error. It also enables the promise plugin and warns on `promise/always-return`, `unicorn/no-process-exit`, and `sonsu-lee/no-unchecked-fetch`. `nestjs: true` turns on `server`.
 
 **What it cannot see.** The rule reports an `await` directly in the loop body. An `await` inside a nested function in the loop is not an `await` in the loop.
 
@@ -186,7 +186,7 @@ if (error) {
 resolve(value);
 ```
 
-**Profile and severity.** `server` loads the promise plugin. The plugin's rules are errors except `promise/no-multiple-resolved`, which is a warning while its upstream false-positive history is reviewed.
+**Profile and severity.** `server` loads the promise plugin. The plugin's rules are errors except `promise/no-multiple-resolved` and `promise/always-return`, which are warnings: the first while its upstream false-positive history is reviewed, the second because it cannot tell whether the chain value is read.
 
 **What it cannot see.** A callback passed by reference, a promise handed to an external scheduler, or a reject path that only a runtime branch reaches.
 

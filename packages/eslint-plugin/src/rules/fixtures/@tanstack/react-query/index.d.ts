@@ -18,9 +18,9 @@ declare module '@tanstack/react-query' {
     isSuccess: true;
   }
   export function queryOptions(options: { queryFn: () => unknown }): unknown;
-  export function useQuery<T>(
-    options: { queryFn: (() => T) | typeof skipToken },
-  ): UseQueryResult<Awaited<T>>;
+  export function useQuery<T>(options: {
+    queryFn: (() => T) | typeof skipToken;
+  }): UseQueryResult<Awaited<T>>;
   export function useMutation<T>(options: {
     mutationFn: () => T;
   }): MutationObserverSuccessResult<Awaited<T>>;

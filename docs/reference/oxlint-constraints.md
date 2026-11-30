@@ -112,3 +112,11 @@ The `ts` and `ts-esm` templates of the NestJS CLI 12 (`@nestjs/schematics` 12.0.
 | `class-methods-use-this` | Reports controller and service methods that do not use `this` |
 
 (experiment)
+
+## Rules that conflict with server frameworks
+
+Nest and Hono documentation declare route handlers `async` even when the handler returns a value without awaiting. A TypeScript AST scan of the Nest documentation found 121 async functions without an `await` across 48 files, and the Hono documentation 19 across 11 files; code blocks are parsed without a full project, so the counts are approximate. The server profile turns `require-await` off for both the core and type-aware rules. (experiment: documentation sources; docs: Nest controllers, Hono context)
+
+`no-await-in-loop` reports an `await` in a regular loop body, a `while` condition, and a `for` condition. It does not report `for await...of` or an `await` inside a nested function. The server profile keeps it as a warning because a transaction, rate limit, or ordering can require sequential awaits. (experiment)
+
+Large Nest or Hono code can still need an exception for a handler that is `async` for an interface reason outside the documented pattern; the server profile's off decision covers the documented code, not every handler. (inference)

@@ -5,6 +5,7 @@ import { nestjs } from './configs/nestjs.ts';
 import { nextjs } from './configs/nextjs.ts';
 import { node } from './configs/node.ts';
 import { react } from './configs/react.ts';
+import { server } from './configs/server.ts';
 import { stylex } from './configs/stylex.ts';
 import { tanstackQuery } from './configs/tanstack-query.ts';
 import { typeAware } from './configs/type-aware.ts';
@@ -25,6 +26,8 @@ export interface Options {
   typeAware?: boolean;
   /** Node.js globals and rules. */
   node?: boolean;
+  /** Long-running server rules for async handlers and sequential awaits. */
+  server?: boolean;
   /** Browser globals. */
   browser?: boolean;
   /** React and React Hooks rules. Turned on by nextjs and tanstackQuery. */
@@ -39,7 +42,7 @@ export interface Options {
   stylex?: boolean;
   /** Vitest rules for test files. */
   vitest?: boolean;
-  /** Adjusts the TypeScript rules for NestJS. Needs `typescript` and turns on `node`. */
+  /** Adjusts the TypeScript rules for NestJS. Needs `typescript` and turns on `node` and `server`. */
   nestjs?: boolean;
 }
 
@@ -56,6 +59,7 @@ function selectProfiles(
     typescript: isTypeScript,
     typeAware: typeAwareOverride ?? options.typeAware ?? isTypeScript,
     node: options.node ?? options.nestjs ?? false,
+    server: options.server ?? options.nestjs ?? false,
     browser: options.browser ?? false,
     react: options.react ?? needsReact,
     nextjs: options.nextjs ?? false,
@@ -73,6 +77,9 @@ function selectProfiles(
   }
   if (!selected.node && selected.nestjs) {
     throw new Error('nestjs needs the node profile, but node is false.');
+  }
+  if (!selected.server && selected.nestjs) {
+    throw new Error('nestjs needs the server profile, but server is false.');
   }
   return selected;
 }
@@ -93,6 +100,7 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
     [selected.typescript, () => typescript],
     [selected.typeAware, () => typeAware],
     [selected.node, () => node],
+    [selected.server, () => server(selected.typeAware)],
     [selected.react, () => react],
     [selected.nextjs, () => nextjs],
     [selected.tanstackQuery, tanstackQuery],

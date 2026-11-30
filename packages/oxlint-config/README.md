@@ -136,6 +136,38 @@ return cached ?? loadFromDatabase(key);
 
 **What it cannot see.** The rule does not follow a handler passed by reference or decide whether a log message provides adequate recovery.
 
+### Promise misuse on servers
+
+**Failure it prevents.** A callback resolves a promise twice, or a callback API and a promise are mixed, so a caller hangs or observes a late value.
+
+**Reported**
+
+```ts
+resolve(value);
+resolve(other);
+```
+
+```ts
+readFile(path, (error, data) => {
+  if (error) return;
+  void Promise.resolve(data);
+});
+```
+
+**Allowed**
+
+```ts
+if (error) {
+  reject(error);
+  return;
+}
+resolve(value);
+```
+
+**Profile and severity.** `server` loads the promise plugin. The plugin's rules are errors except `promise/no-multiple-resolved`, which is a warning while its upstream false-positive history is reviewed.
+
+**What it cannot see.** A callback passed by reference, a promise handed to an external scheduler, or a reject path that only a runtime branch reaches.
+
 ### Ternaries
 
 **Failure it prevents.** A second shipping threshold can be added to the wrong arm of a nested fee calculation.

@@ -132,8 +132,8 @@ Add a term to this table before using a new one.
 
 The published packages version together: one version, one tag. To release:
 
-1. Set the same `version` in `packages/*/package.json`, run `pnpm install`, commit it, and push or merge that commit to `origin/main`.
-2. Tag that commit on `main` as `v<version>` and push the tag. Push `main` first, so the tagged commit is already on `origin/main`.
+1. Set the same `version` in `packages/*/package.json`, run `pnpm install`, commit it on a branch, and merge it to `main` through a pull request. The repository squash-merges pull requests.
+2. After the merge, pull `main` and tag the squashed commit as `v<version>` (`git tag v<version> origin/main`), then push the tag.
 3. The `Publish` workflow builds, tests, and publishes every package that is not private, with `--provenance`. It stops when the tag and a package version disagree, when the version is still `0.0.0`, or when the tagged commit is not on `main`.
 
 Publishing needs an `NPM_TOKEN` repository secret with rights for the `@sonsu-lee` scope; the workflow fails before the registry is touched when it is missing. `--provenance` signs each tarball with the run's OIDC identity, which is why the job asks for `id-token: write`. npm's trusted publishing would remove the token, but pnpm 12 documents `--provenance` and not that exchange, so switching to it means publishing with the npm CLI. The published packages set `publishConfig.access` to `public`, so a publish by hand does not default a scoped package to restricted.

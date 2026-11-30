@@ -19,7 +19,14 @@ if [ "$BASE" = "$null_sha" ]; then
   echo 'docs-only=false'
   exit 0
 fi
-if ! changed=$(git diff --name-only --no-renames "$BASE...$HEAD" 2>/dev/null); then
+if [ "${MERGE_BASE:-false}" = "true" ]; then
+  # A pull request compares from the merge base, as GitHub shows it.
+  range="$BASE...$HEAD"
+else
+  # A push compares the two tips: a force-push can remove code that the previous tip added.
+  range="$BASE..$HEAD"
+fi
+if ! changed=$(git diff --name-only --no-renames "$range" 2>/dev/null); then
   echo 'docs-only=false'
   exit 0
 fi

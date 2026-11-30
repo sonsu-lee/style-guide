@@ -83,5 +83,15 @@ describe('preset', () => {
     expect(() => preset({ typeAware: true, typescript: false })).toThrow(/typescript/u);
     expect(() => preset({ nestjs: true, typescript: false })).toThrow(/typescript/u);
     expect(() => preset({ nestjs: true, node: false })).toThrow(/node/u);
+    expect(() => preset({ nestjs: true, server: false })).toThrow(/server/u);
+  });
+
+  it('loads the server profile with NestJS and without Node when asked', () => {
+    const serverConfig = preset({ nestjs: true }).extends?.find(
+      (config) => config.rules?.['no-await-in-loop'] === 'warn',
+    );
+    expect(serverConfig).not.toBeUndefined();
+    expect(() => preset({ server: true, typescript: false })).not.toThrow();
+    expect(preset({ server: true }).env).toEqual({});
   });
 });

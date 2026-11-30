@@ -63,6 +63,7 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | `typescript` | `true` | TypeScript plugin |
 | `typeAware` | same as `typescript` | Type-aware rules, replacing overlapping rules. Needs `typescript` |
 | `node` | `false` | Node.js plugin and globals |
+| `server` | `false` | Server handler rules: `require-await` off and `no-await-in-loop` warning |
 | `browser` | `false` | Browser globals |
 | `react` | `false` | React and React Hooks plugin |
 | `nextjs` | `false` | Next.js core-web-vitals rules; enables React |
@@ -70,9 +71,9 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | `xstate` | `false` | Five XState v5 machine rules; independent of React |
 | `stylex` | `false` | StyleX rules; install the peer with `pnpm add -D @stylexjs/eslint-plugin` |
 | `vitest` | `false` | Vitest plugin for `*.test.*`, `*.spec.*`, and `*.e2e-spec.*` files |
-| `nestjs` | `false` | Allows code the NestJS CLI generates. Needs `typescript` and turns on `node` |
+| `nestjs` | `false` | Allows code the NestJS CLI generates. Needs `typescript` and turns on `node` and `server` |
 
-Passing `typescript: false` with `typeAware: true` or `nestjs: true`, or `node: false` with `nestjs: true`, throws an error. Why the preset uses these categories, and when a profile changes a rule, is described in [ADR 0005](../../docs/decisions/0005-profile-rule-sources.md).
+Passing `typescript: false` with `typeAware: true` or `nestjs: true`, or `node: false` or `server: false` with `nestjs: true`, throws an error. Why the preset uses these categories, and when a profile changes a rule, is described in [ADR 0005](../../docs/decisions/0005-profile-rule-sources.md).
 
 If both arguments set `typeAware`, `userConfig.options.typeAware` wins. The same TypeScript requirement applies to that value.
 

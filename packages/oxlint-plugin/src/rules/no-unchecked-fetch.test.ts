@@ -100,16 +100,6 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
       `,
     },
     {
-      name: 'drops tracking when the binding is reassigned to a non-response',
-      code: `
-        async function load() {
-          let response = await fetch('/api/orders');
-          response = null as unknown as Response;
-          return response.json();
-        }
-      `,
-    },
-    {
       name: 'does not track a fetch reassigned inside a nested function',
       code: `
         async function load() {
@@ -205,18 +195,6 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
           second = first;
           if (!response.ok) throw new Error('Could not load orders');
           return second.json();
-        }
-      `,
-    },
-    {
-      name: 'clears the original when the alias is checked',
-      code: `
-        async function load() {
-          const response = await fetch('/api/orders');
-          let other;
-          other = response;
-          if (!other.ok) throw new Error('Could not load orders');
-          return response.json();
         }
       `,
     },
@@ -364,30 +342,6 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
           let response;
           response = await fetch('/api/orders');
           return response.json();
-        }
-      `,
-      errors: [{ messageId: 'uncheckedFetch' }],
-    },
-    {
-      name: 'keeps tracking when a conditional may select a new fetch',
-      code: `
-        async function load(retry: boolean) {
-          let response = await fetch('/api/orders');
-          if (!response.ok) throw new Error('Could not load orders');
-          response = retry ? await fetch('/api/orders') : response;
-          return response.json();
-        }
-      `,
-      errors: [{ messageId: 'uncheckedFetch' }],
-    },
-    {
-      name: 'tracks an alias of an unchecked response',
-      code: `
-        async function load() {
-          const response = await fetch('/api/orders');
-          let other;
-          other = response;
-          return other.json();
         }
       `,
       errors: [{ messageId: 'uncheckedFetch' }],

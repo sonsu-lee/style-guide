@@ -43,67 +43,7 @@ export const noUncheckedFetch: Rule = {
   },
   createOnce(context) {
     const unchecked = new Set<Binding>();
-    const aliasSource = new Map<Binding, Binding>();
     const testStack: ESTree.Node[] = [];
-
-    /** True when the value cannot be a fetch response, so tracking can stop. */
-    function isDefinitelyNotResponse(node: ESTree.Node): boolean {
-      const expression = unwrapExpression(node);
-      switch (expression.type) {
-        case 'Literal':
-        case 'ObjectExpression':
-        case 'ArrayExpression':
-        case 'TemplateLiteral':
-        case 'FunctionExpression':
-        case 'ArrowFunctionExpression':
-        case 'ClassExpression':
-        case 'NewExpression':
-        case 'UnaryExpression':
-        case 'BinaryExpression':
-        case 'UpdateExpression':
-          return true;
-        default:
-          return false;
-      }
-    }
-
-    /** True when the value can evaluate to a fetch response. */
-    function mayProduceFetchResponse(node: ESTree.Node): boolean {
-      if (isFetchCall(node)) return true;
-      const expression = unwrapExpression(node);
-      if (expression.type === 'ConditionalExpression')
-        return (
-          mayProduceFetchResponse(expression.consequent) ||
-          mayProduceFetchResponse(expression.alternate)
-        );
-      if (expression.type === 'LogicalExpression')
-        return (
-          mayProduceFetchResponse(expression.left) || mayProduceFetchResponse(expression.right)
-        );
-      return false;
-    }
-
-    /** The unchecked response an identifier aliases, or null. */
-    function uncheckedAlias(node: ESTree.Node): Binding | null {
-      const expression = unwrapExpression(node);
-      if (expression.type !== 'Identifier') return null;
-      const binding = scopeOf(expression)?.set.get(expression.name);
-      if (binding && unchecked.has(binding)) return binding;
-      return null;
-    }
-
-    /** Drops a binding and every alias copied from or into it. */
-    function clearTracking(binding: Binding, seen = new Set<Binding>()): void {
-      if (seen.has(binding)) return;
-      seen.add(binding);
-      unchecked.delete(binding);
-      const source = aliasSource.get(binding);
-      aliasSource.delete(binding);
-      if (source) clearTracking(source, seen);
-      for (const [alias, origin] of aliasSource) {
-        if (origin === binding) clearTracking(alias, seen);
-      }
-    }
 
     /** The scope that declares the identifier, or null when it is unresolved. */
     function scopeOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Scope | null {
@@ -184,13 +124,12 @@ export const noUncheckedFetch: Rule = {
       const receiver = unwrap(member.object);
       if (receiver.type !== 'Identifier') return;
       const binding = variableOf(receiver);
-      if (binding && unchecked.has(binding)) clearTracking(binding);
+      if (binding && unchecked.has(binding)) unchecked.delete(binding);
     }
 
     return {
       Program() {
         unchecked.clear();
-        aliasSource.clear();
         testStack.length = 0;
       },
       VariableDeclarator(node) {
@@ -199,23 +138,12 @@ export const noUncheckedFetch: Rule = {
         if (binding) unchecked.add(binding);
       },
       'AssignmentExpression:exit'(node) {
-        // Only a direct reassignment beside the declaration changes tracking: a nested or
-        // branch-local assignment must not leak into the sibling path.
+        // Only a direct fetch reassignment beside the declaration starts tracking; branch-local
+        // or nested assignments must not leak into sibling paths.
         if (node.operator !== '=' || node.left.type !== 'Identifier') return;
         const binding = scopeOf(node.left)?.set.get(node.left.name);
         if (!binding || !isDirectReassignment(node, binding)) return;
-        const source = uncheckedAlias(node.right);
-        if (mayProduceFetchResponse(node.right)) {
-          aliasSource.delete(binding);
-          unchecked.add(binding);
-        } else if (source) {
-          aliasSource.set(binding, source);
-          unchecked.add(binding);
-        } else if (isDefinitelyNotResponse(node.right)) {
-          clearTracking(binding);
-        } else {
-          aliasSource.delete(binding);
-        }
+        if (isFetchCall(node.right)) unchecked.add(binding);
       },
       IfStatement(node) {
         testStack.push(node.test);

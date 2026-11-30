@@ -64,6 +64,11 @@ export const noQueryImportAlias: Rule = {
       },
       ExportNamedDeclaration(node) {
         if (node.exportKind === 'type' || !isQueryPackage(sourceName(node.source))) return;
+        // An inline `type` specifier is type-only even though the declaration is a value.
+        const hasValue = node.specifiers.some(
+          (specifier) => specifier.type !== 'ExportSpecifier' || specifier.exportKind !== 'type',
+        );
+        if (!hasValue) return;
         context.report({ node, messageId: 'reexport' });
       },
     };

@@ -16,6 +16,7 @@ ruleTester.run('no-query-import-alias', noQueryImportAlias, {
     "import { useQuery } from 'other-package';",
     "export { useQuery } from './query';",
     "export type { QueryClient } from '@tanstack/react-query';",
+    "export { type QueryClient } from '@tanstack/react-query';",
   ],
   invalid: [
     {
@@ -32,6 +33,10 @@ ruleTester.run('no-query-import-alias', noQueryImportAlias, {
     },
     {
       code: "export { useQuery } from '@tanstack/react-query';",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "export { type QueryClient, useQuery } from '@tanstack/react-query';",
       errors: [{ messageId: 'reexport' }],
     },
     {

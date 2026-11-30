@@ -26,6 +26,7 @@ Type-only imports and re-exports are allowed, because they do not create a runti
 ```ts
 import type { QueryClient } from '@tanstack/react-query';
 import { type QueryClient, useQuery } from '@tanstack/react-query';
+export { type QueryClient } from '@tanstack/react-query';
 ```
 
 ## What the rule cannot see

@@ -37,6 +37,7 @@ With Yarn PnP, Oxlint cannot resolve a plugin by package name. Pass the resolved
 | [require-effect-reason](docs/rules/require-effect-reason.md) | Require a synchronization reason on React Effect calls |
 | [no-machine-context-mutation](docs/rules/no-machine-context-mutation.md) | Report writes to machine context and calls by mutator name, regardless of receiver type |
 | [no-machine-in-render](docs/rules/no-machine-in-render.md) | Report machine or actor creation directly during render |
+| [no-query-import-alias](docs/rules/no-query-import-alias.md) | Disallow aliasing, namespace-importing, or re-exporting TanStack Query APIs |
 | [no-unstable-actor-selector](docs/rules/no-unstable-actor-selector.md) | Review object or array selectors without a comparator |
 | [prefer-machine-setup](docs/rules/prefer-machine-setup.md) | Review bare `createMachine` calls |
 | [require-invoke-on-error](docs/rules/require-invoke-on-error.md) | Review invokes with a success transition but no failure transition |

@@ -21,6 +21,9 @@ export function tanstackQuery(): OxlintConfig {
       '@tanstack/query/exhaustive-deps': 'error',
       // A client created during render replaces the cache on every render.
       '@tanstack/query/stable-query-client': 'error',
+      // TanStack Query rules find a hook or client by its imported name. An alias, a namespace,
+      // or a re-export hides the call, so the profile keeps the imports under their own names.
+      'sonsu-lee/no-query-import-alias': 'error',
     },
   };
 }

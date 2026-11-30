@@ -14,6 +14,26 @@ it.each([
     ['// expect: error a', '{/* explanation', 'plain text', '*/}', '<Order />'],
     ['cart.ts:5 error a'],
   ],
+  [
+    ['// expect: error a', '/* explanation', 'plain text', '*/ // end explanation', 'save();'],
+    ['cart.ts:5 error a'],
+  ],
+  [['// expect: error a', '/* a */ /* b', 'text', '*/', 'save();'], ['cart.ts:5 error a']],
+  [
+    ['{/* expect: error a -- long reason', 'continues here */}', '<Order />'],
+    ['cart.ts:3 error a'],
+  ],
+  [
+    [
+      '// expect: error a',
+      '// expect: warning b',
+      '/* explanation',
+      ' * details',
+      ' */ save();',
+      'next();',
+    ],
+    ['cart.ts:5 error a', 'cart.ts:5 warning b'],
+  ],
 ] as const)('resolves markers in %j', (lines, expected) => {
   const findings = parseMarkers('cart.ts', lines.join('\n'));
   expect(findings.map((finding) => formatFinding(finding))).toEqual(expected);

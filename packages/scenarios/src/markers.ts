@@ -5,33 +5,43 @@ export interface Finding {
   code: string;
 }
 
+/** True when a comment line opens a block it does not close. */
+function opensBlockComment(trimmed: string): boolean {
+  return trimmed.lastIndexOf('/*') > trimmed.lastIndexOf('*/');
+}
+
 /** Returns the index of the first code line at or after `start`, skipping comments. */
-function nextCodeLine(lines: string[], start: number): number {
+function nextCodeLine(lines: string[], start: number, inBlockComment = false): number {
   let index = start;
-  let inBlockComment = false;
   while (index < lines.length) {
     const line = lines[index];
+    const trimmed = line.trim();
     if (inBlockComment) {
-      if (!line.includes('*/')) {
+      const close = line.lastIndexOf('*/');
+      if (close === -1) {
         index++;
         continue;
       }
       inBlockComment = false;
-      const rest = line.slice(line.indexOf('*/') + 2).trim();
-      // `*/}` closes a JSX comment; anything else after it is code on the same line.
-      if (rest === '' || rest === '}') {
+      const rest = line.slice(close + 2).trim();
+      if (rest === '' || rest === '}' || rest.startsWith('//') || rest.startsWith('*')) {
+        // A trailing comment or the JSX `}` keeps the closing line out of the code.
+        index++;
+        continue;
+      }
+      if (rest.startsWith('/*') || rest.startsWith('{/*')) {
+        inBlockComment = opensBlockComment(rest);
         index++;
         continue;
       }
       break;
     }
-    const trimmed = line.trim();
     if (trimmed === '' || trimmed.startsWith('//') || trimmed.startsWith('*')) {
       index++;
       continue;
     }
     if (trimmed.startsWith('/*') || trimmed.startsWith('{/*')) {
-      if (!trimmed.includes('*/')) inBlockComment = true;
+      inBlockComment = opensBlockComment(trimmed);
       index++;
       continue;
     }
@@ -55,7 +65,13 @@ export function parseMarkers(file: string, source: string): Finding[] {
       continue;
     }
     // 1. Stacked markers and intervening comments refer to the same code line.
-    nextCode = nextCodeLine(lines, Math.max(nextCode, index + 1));
+    const start = index + 1;
+    if (start > nextCode) {
+      const trimmed = line.trim();
+      const opens =
+        (trimmed.startsWith('/*') || trimmed.startsWith('{/*')) && opensBlockComment(trimmed);
+      nextCode = nextCodeLine(lines, start, opens);
+    }
     if (nextCode === lines.length)
       throw new Error(`expect marker without a following code line: ${file}:${index + 1}`);
     let severity: Finding['severity'] = 'warning';

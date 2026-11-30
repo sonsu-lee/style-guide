@@ -31,6 +31,6 @@ The rule has no options or autofix. Destructure only the fields the component re
 
 ## What the rule cannot see
 
-- It reports object patterns with a rest element whose initializer type has a query result name and a `data` property. A query result cast to `unknown`, `object`, or a project type without that name is not reported.
+- It reports object patterns with a rest element whose initializer type has a query observer declaration in the TanStack Query packages and a `data` property. A wrapper type, a mutation result, an unrelated `*QueryResult` type, or a query result cast to `unknown` is not reported.
 - It does not inspect rest destructuring in a function parameter or an assignment target.
 - It does not report array rest destructuring, such as `const [first, ...rest] = queries`.

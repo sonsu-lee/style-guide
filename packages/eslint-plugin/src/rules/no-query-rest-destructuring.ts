@@ -2,7 +2,9 @@ import { AST_NODE_TYPES, ESLintUtils, type TSESLint } from '@typescript-eslint/u
 
 type MessageIds = 'restDestructuring';
 
-const queryResultNames = /(?:QueryResult|QueryObserverResult)/u;
+const tanstackPackage = /@tanstack[+/](?:query-core|react-query)(?:[@/]|$)/u;
+const queryResultName =
+  /^(?:Defined)?(?:Use(?:Suspense)?(?:Infinite)?QueryResult|(?:Infinite)?QueryObserver(?:Success|Loading|LoadingError|RefetchError|Error|Pending)?Result)$/u;
 
 const createRule = ESLintUtils.RuleCreator(
   (name) =>
@@ -24,6 +26,29 @@ export const noQueryRestDestructuring: TSESLint.RuleModule<MessageIds> = createR
     const services = ESLintUtils.getParserServices(context);
     const checker = services.program.getTypeChecker();
 
+    function isTanStackSymbol(
+      symbol: ReturnType<typeof checker.getTypeAtLocation>['symbol'] | undefined,
+    ): boolean {
+      if (symbol === undefined) return false;
+      const declarations = symbol.declarations ?? [];
+      return declarations.some((declaration) =>
+        tanstackPackage.test(declaration.getSourceFile().fileName),
+      );
+    }
+
+    function isQueryResultSymbol(
+      symbol: ReturnType<typeof checker.getTypeAtLocation>['symbol'] | undefined,
+    ): boolean {
+      // Mutation results come from the same package but do not track query fields.
+      return symbol !== undefined && isTanStackSymbol(symbol) && queryResultName.test(symbol.name);
+    }
+
+    function isQueryResultType(type: ReturnType<typeof checker.getTypeAtLocation>): boolean {
+      // 1. A narrowed result is a constituent type; a wrapper is not the result itself.
+      if (type.isUnion()) return type.types.some((member) => isQueryResultType(member));
+      return [type.aliasSymbol, type.symbol].some((symbol) => isQueryResultSymbol(symbol));
+    }
+
     return {
       VariableDeclarator(node) {
         // 1. Object rest destructuring is the shape that observes every result field.
@@ -33,10 +58,10 @@ export const noQueryRestDestructuring: TSESLint.RuleModule<MessageIds> = createR
         }
         if (!node.init) return;
 
-        // 2. Read the initializer type; a query result has a data field and a result type name.
+        // 2. Read the initializer type; a query result has a data field and a TanStack declaration.
         const type = services.getTypeAtLocation(node.init);
         if (type.getProperty('data') === undefined) return;
-        if (!queryResultNames.test(checker.typeToString(type))) return;
+        if (!isQueryResultType(type)) return;
 
         context.report({ node, messageId: 'restDestructuring' });
       },

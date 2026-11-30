@@ -41,6 +41,47 @@ tester.run('no-query-rest-destructuring', noQueryRestDestructuring, {
       const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
       const [first, ...rest] = [order];
     `),
+    {
+      code: `
+        interface DatabaseQueryResult {
+          data: number;
+          rows: number;
+        }
+        const result = {} as DatabaseQueryResult;
+        const { data, ...rest } = result;
+      `,
+      filename,
+    },
+    {
+      code: `
+        interface UseQueryResult {
+          data: number;
+          extra: number;
+        }
+        const local = {} as UseQueryResult;
+        const { data, ...rest } = local;
+      `,
+      filename,
+    },
+    {
+      code: `
+        import type { UseQueryResult } from '@tanstack/react-query';
+        interface Container<T> {
+          data: T;
+          value: T;
+        }
+        const container = {} as Container<UseQueryResult<string>>;
+        const { data, ...rest } = container;
+      `,
+      filename,
+    },
+    {
+      ...withQuery(`
+        import { useMutation } from '@tanstack/react-query';
+        const mutation = useMutation({ mutationFn: () => fetchOrder(id) });
+        const { data, ...rest } = mutation;
+      `),
+    },
   ],
   invalid: [
     {
@@ -56,6 +97,15 @@ tester.run('no-query-rest-destructuring', noQueryRestDestructuring, {
           queryKey: ['order', id],
           queryFn: () => fetchOrder(id),
         });
+      `),
+      errors: [{ messageId: 'restDestructuring' }],
+    },
+    {
+      ...withQuery(`
+        const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+        if (order.isSuccess) {
+          const { data, ...rest } = order;
+        }
       `),
       errors: [{ messageId: 'restDestructuring' }],
     },

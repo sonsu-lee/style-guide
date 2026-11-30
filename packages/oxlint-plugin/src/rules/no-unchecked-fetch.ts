@@ -66,6 +66,30 @@ export const noUncheckedFetch: Rule = {
       }
     }
 
+    /** True when the value can evaluate to a fetch response. */
+    function mayProduceFetchResponse(node: ESTree.Node): boolean {
+      if (isFetchCall(node)) return true;
+      const expression = unwrapExpression(node);
+      if (expression.type === 'ConditionalExpression')
+        return (
+          mayProduceFetchResponse(expression.consequent) ||
+          mayProduceFetchResponse(expression.alternate)
+        );
+      if (expression.type === 'LogicalExpression')
+        return (
+          mayProduceFetchResponse(expression.left) || mayProduceFetchResponse(expression.right)
+        );
+      return false;
+    }
+
+    /** True when the value is an identifier that is still an unchecked response. */
+    function isUncheckedAlias(node: ESTree.Node): boolean {
+      const expression = unwrapExpression(node);
+      if (expression.type !== 'Identifier') return false;
+      const binding = scopeOf(expression)?.set.get(expression.name);
+      return binding !== undefined && unchecked.has(binding);
+    }
+
     /** The scope that declares the identifier, or null when it is unresolved. */
     function scopeOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Scope | null {
       let scope: Scope | null = context.sourceCode.getScope(identifier);
@@ -164,10 +188,11 @@ export const noUncheckedFetch: Rule = {
         if (node.operator !== '=' || node.left.type !== 'Identifier') return;
         const binding = scopeOf(node.left)?.set.get(node.left.name);
         if (!binding || !isDirectReassignment(node, binding)) return;
-        // Anything but a definite non-response may still hold an unchecked response.
-        if (isFetchCall(node.right) || !isDefinitelyNotResponse(node.right)) {
+        // Only a fetch result, its conditional, or an unchecked alias adds tracking. Any other
+        // value keeps the binding's current state, and a definite non-response drops it.
+        if (mayProduceFetchResponse(node.right) || isUncheckedAlias(node.right)) {
           unchecked.add(binding);
-        } else {
+        } else if (isDefinitelyNotResponse(node.right)) {
           unchecked.delete(binding);
         }
       },

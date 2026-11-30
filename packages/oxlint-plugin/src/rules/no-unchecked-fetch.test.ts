@@ -147,6 +147,41 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
     },
+    {
+      name: 'does not track a body value assigned from a response',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          let blob;
+          blob = await response.blob();
+          return blob.text();
+        }
+      `,
+    },
+    {
+      name: 'keeps a checked response when it is reassigned to a clone',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          response = response.clone();
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'does not track an alias of a checked response',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          let other;
+          other = response;
+          return other.json();
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -303,6 +338,18 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
           if (!response.ok) throw new Error('Could not load orders');
           response = retry ? await fetch('/api/orders') : response;
           return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'tracks an alias of an unchecked response',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          let other;
+          other = response;
+          return other.json();
         }
       `,
       errors: [{ messageId: 'uncheckedFetch' }],

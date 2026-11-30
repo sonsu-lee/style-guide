@@ -182,6 +182,44 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
     },
+    {
+      name: 'clears an alias when the original response is checked',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          let other;
+          other = response;
+          if (!response.ok) throw new Error('Could not load orders');
+          return other.json();
+        }
+      `,
+    },
+    {
+      name: 'clears a chain of aliases when the original is checked',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          let first;
+          let second;
+          first = response;
+          second = first;
+          if (!response.ok) throw new Error('Could not load orders');
+          return second.json();
+        }
+      `,
+    },
+    {
+      name: 'clears the original when the alias is checked',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          let other;
+          other = response;
+          if (!other.ok) throw new Error('Could not load orders');
+          return response.json();
+        }
+      `,
+    },
   ],
   invalid: [
     {

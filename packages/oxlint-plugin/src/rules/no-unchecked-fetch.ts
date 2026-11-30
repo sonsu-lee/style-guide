@@ -43,6 +43,7 @@ export const noUncheckedFetch: Rule = {
   },
   createOnce(context) {
     const unchecked = new Set<Binding>();
+    const aliasSource = new Map<Binding, Binding>();
     const testStack: ESTree.Node[] = [];
 
     /** True when the value cannot be a fetch response, so tracking can stop. */
@@ -82,12 +83,26 @@ export const noUncheckedFetch: Rule = {
       return false;
     }
 
-    /** True when the value is an identifier that is still an unchecked response. */
-    function isUncheckedAlias(node: ESTree.Node): boolean {
+    /** The unchecked response an identifier aliases, or null. */
+    function uncheckedAlias(node: ESTree.Node): Binding | null {
       const expression = unwrapExpression(node);
-      if (expression.type !== 'Identifier') return false;
+      if (expression.type !== 'Identifier') return null;
       const binding = scopeOf(expression)?.set.get(expression.name);
-      return binding !== undefined && unchecked.has(binding);
+      if (binding && unchecked.has(binding)) return binding;
+      return null;
+    }
+
+    /** Drops a binding and every alias copied from or into it. */
+    function clearTracking(binding: Binding, seen = new Set<Binding>()): void {
+      if (seen.has(binding)) return;
+      seen.add(binding);
+      unchecked.delete(binding);
+      const source = aliasSource.get(binding);
+      aliasSource.delete(binding);
+      if (source) clearTracking(source, seen);
+      for (const [alias, origin] of aliasSource) {
+        if (origin === binding) clearTracking(alias, seen);
+      }
     }
 
     /** The scope that declares the identifier, or null when it is unresolved. */
@@ -169,12 +184,13 @@ export const noUncheckedFetch: Rule = {
       const receiver = unwrap(member.object);
       if (receiver.type !== 'Identifier') return;
       const binding = variableOf(receiver);
-      if (binding && unchecked.has(binding)) unchecked.delete(binding);
+      if (binding && unchecked.has(binding)) clearTracking(binding);
     }
 
     return {
       Program() {
         unchecked.clear();
+        aliasSource.clear();
         testStack.length = 0;
       },
       VariableDeclarator(node) {
@@ -188,12 +204,17 @@ export const noUncheckedFetch: Rule = {
         if (node.operator !== '=' || node.left.type !== 'Identifier') return;
         const binding = scopeOf(node.left)?.set.get(node.left.name);
         if (!binding || !isDirectReassignment(node, binding)) return;
-        // Only a fetch result, its conditional, or an unchecked alias adds tracking. Any other
-        // value keeps the binding's current state, and a definite non-response drops it.
-        if (mayProduceFetchResponse(node.right) || isUncheckedAlias(node.right)) {
+        const source = uncheckedAlias(node.right);
+        if (mayProduceFetchResponse(node.right)) {
+          aliasSource.delete(binding);
+          unchecked.add(binding);
+        } else if (source) {
+          aliasSource.set(binding, source);
           unchecked.add(binding);
         } else if (isDefinitelyNotResponse(node.right)) {
-          unchecked.delete(binding);
+          clearTracking(binding);
+        } else {
+          aliasSource.delete(binding);
         }
       },
       IfStatement(node) {

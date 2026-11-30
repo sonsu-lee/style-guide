@@ -5,26 +5,40 @@ export interface Finding {
   code: string;
 }
 
+/** Consumes whitespace and a JSX `}` after a block close, when present. */
+function jsxClose(text: string, index: number): number {
+  let next = index + 1;
+  while (next < text.length && /\s/u.test(text[next])) next++;
+  if (text[next] === '}') return next;
+  return index;
+}
+
 /** Classifies a comment line: it opens a block, holds only comments, or holds code. */
 function scanComment(text: string): 'open' | 'closed' | 'code' {
   let inBlock = false;
+  let jsx = false;
   for (let index = 0; index < text.length; index++) {
     if (inBlock) {
       if (text.startsWith('*/', index)) {
         inBlock = false;
         index++;
-        if (text[index + 1] === '}') index++;
+        if (jsx) {
+          index = jsxClose(text, index);
+          jsx = false;
+        }
       }
       continue;
     }
     if (text.startsWith('//', index)) return 'closed';
     if (text.startsWith('{/*', index)) {
       inBlock = true;
+      jsx = true;
       index += 2;
       continue;
     }
     if (text.startsWith('/*', index)) {
       inBlock = true;
+      jsx = false;
       index++;
       continue;
     }

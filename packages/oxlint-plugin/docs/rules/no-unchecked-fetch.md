@@ -40,7 +40,8 @@ The rule has no options or autofix. Check `response.ok` or `response.status` bef
 ## What the rule cannot see
 
 - It follows responses assigned directly from `fetch` in the same scope. It does not follow a response passed to a helper, stored on an object, or returned before the body read.
-- It recognizes checks in an `if` test. A check in a logical expression, a variable, or a custom predicate does not count.
+- It recognizes checks in an `if` test. A check inside a callback or lambda in the condition does not count, because the callback may not run.
+- A check in a variable or a custom predicate does not count.
 - It does not report a response that is returned or passed on without a body read; the caller may check it.
 - It reports by body-reader method name. A custom object with a `json` method is not reported unless it comes from a tracked `fetch` response.
 - It does not verify that the check handles the failure branch. `if (response.ok) { ... }` with no `else` is treated as checked.

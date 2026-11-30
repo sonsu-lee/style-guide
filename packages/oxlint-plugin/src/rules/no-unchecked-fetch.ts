@@ -2,6 +2,12 @@ import type { ESTree, Rule, Scope } from '@oxlint/plugins';
 
 import { unwrapExpression } from '../utils/expression-wrappers.ts';
 
+const functionBoundaries: Readonly<Record<string, true>> = {
+  ArrowFunctionExpression: true,
+  FunctionExpression: true,
+  FunctionDeclaration: true,
+};
+
 const bodyReaders: Readonly<Record<string, true>> = {
   json: true,
   text: true,
@@ -69,6 +75,8 @@ export const noUncheckedFetch: Rule = {
       if (!test) return false;
       let current: ESTree.Node | null = node;
       while (current) {
+        // A deferred callback does not evaluate its body while the condition runs.
+        if (Object.hasOwn(functionBoundaries, current.type)) return false;
         if (current === test) return true;
         current = current.parent;
       }

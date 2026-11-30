@@ -144,6 +144,17 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
       errors: [{ messageId: 'uncheckedFetch' }],
     },
     {
+      name: 'reports a status access inside a deferred condition callback',
+      code: `
+        async function load(items: unknown[]) {
+          const response = await fetch('/api/orders');
+          if (items.some(() => response.ok)) return;
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
       name: 'reports when fetch is a configured global',
       code: `
         async function load() {

@@ -5,24 +5,35 @@ export interface Finding {
   code: string;
 }
 
-/** True when a comment line opens a block it does not close, ignoring line comments. */
-function opensBlockComment(trimmed: string): boolean {
+/** Removes the braces that wrap a `{/* ... *\/}` JSX comment. */
+function commentLine(text: string): string {
+  let opened = text;
+  if (opened.startsWith('{/*')) opened = opened.slice(1);
+  if (opened.endsWith('}')) return opened.slice(0, -1);
+  return opened;
+}
+
+/** Classifies a comment line: it opens a block, holds only comments, or holds code. */
+function scanComment(text: string): 'open' | 'closed' | 'code' {
   let inBlock = false;
-  for (let index = 0; index < trimmed.length; index++) {
+  for (let index = 0; index < text.length; index++) {
     if (inBlock) {
-      if (trimmed.startsWith('*/', index)) {
+      if (text.startsWith('*/', index)) {
         inBlock = false;
         index++;
       }
       continue;
     }
-    if (trimmed.startsWith('//', index)) return false;
-    if (trimmed.startsWith('/*', index)) {
+    if (text.startsWith('//', index)) return 'closed';
+    if (text.startsWith('/*', index)) {
       inBlock = true;
       index++;
+      continue;
     }
+    if (!/\s/u.test(text[index])) return 'code';
   }
-  return inBlock;
+  if (inBlock) return 'open';
+  return 'closed';
 }
 
 /** Returns the index of the first code line at or after `start`, skipping comments. */
@@ -37,29 +48,24 @@ function nextCodeLine(lines: string[], start: number, inBlockComment = false): n
         index++;
         continue;
       }
-      inBlockComment = false;
       const rest = line
         .slice(close + 2)
         .trim()
         .replace(/^\}\s*/u, '');
-      if (rest === '' || rest.startsWith('//') || rest.startsWith('*')) {
-        // A trailing comment or the JSX `}` keeps the closing line out of the code.
-        index++;
-        continue;
-      }
-      if (rest.startsWith('/*') || rest.startsWith('{/*')) {
-        inBlockComment = opensBlockComment(rest);
-        index++;
-        continue;
-      }
-      break;
+      const scan = scanComment(commentLine(rest));
+      if (scan === 'code') break;
+      inBlockComment = scan === 'open';
+      index++;
+      continue;
     }
     if (trimmed === '' || trimmed.startsWith('//') || trimmed.startsWith('*')) {
       index++;
       continue;
     }
     if (trimmed.startsWith('/*') || trimmed.startsWith('{/*')) {
-      inBlockComment = opensBlockComment(trimmed);
+      const scan = scanComment(commentLine(trimmed));
+      if (scan === 'code') break;
+      inBlockComment = scan === 'open';
       index++;
       continue;
     }
@@ -86,8 +92,7 @@ export function parseMarkers(file: string, source: string): Finding[] {
     const start = index + 1;
     if (start > nextCode) {
       const trimmed = line.trim();
-      const opens =
-        (trimmed.startsWith('/*') || trimmed.startsWith('{/*')) && opensBlockComment(trimmed);
+      const opens = scanComment(commentLine(trimmed)) === 'open';
       nextCode = nextCodeLine(lines, start, opens);
     }
     if (nextCode === lines.length)

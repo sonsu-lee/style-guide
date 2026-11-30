@@ -40,6 +40,12 @@ it.each([
     ['// expect: error a', '/* explanation */ // mention /* here', 'save();'],
     ['cart.ts:3 error a'],
   ],
+  [['// expect: error a', '/* a', 'b */ /* c */ save();', 'next();'], ['cart.ts:3 error a']],
+  [
+    ['// expect: error a', "/* default */ const pattern = 'src/*';", 'save();', 'next();'],
+    ['cart.ts:2 error a'],
+  ],
+  [['// expect: error a', '{/* a', 'b */} {/* c */} <A />', 'next();'], ['cart.ts:3 error a']],
 ] as const)('resolves markers in %j', (lines, expected) => {
   const findings = parseMarkers('cart.ts', lines.join('\n'));
   expect(findings.map((finding) => formatFinding(finding))).toEqual(expected);

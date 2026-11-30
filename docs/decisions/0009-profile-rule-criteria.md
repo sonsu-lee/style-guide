@@ -1,6 +1,6 @@
 # 0009: Choose profile rules against written criteria
 
-- Status: accepted
+- Status: accepted; the severity and convention boundary is extended by [0010](0010-lint-severity-and-conventions.md)
 - Date: 2026-11-29
 
 ## Context and problem statement

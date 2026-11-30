@@ -52,12 +52,12 @@ pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
 
 ## 린트 결과 읽기
 
-| 심각도 | 대응                                                        |
-| ------ | ----------------------------------------------------------- |
-| 오류   | 머지하기 전에 고칩니다.                                     |
-| 경고   | 코드를 검토하고, 고쳐도 더 명확해지지 않으면 그대로 둡니다. |
+| 심각도 | 대응 |
+| --- | --- |
+| 오류 | 머지하기 전에 고칩니다. 비활성화 주석은 승인된 예외와 같은 줄의 이유가 있을 때만 씁니다. |
+| 경고 | 코드를 검토하고, 고쳐도 더 명확해지지 않으면 그대로 둡니다. |
 
-경고만 있으면 린트 명령은 성공합니다. 판단 기준은 [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md)을 참고하세요.
+경고만 있으면 린트 명령은 성공합니다. 오류에는 결함뿐 아니라 고정한 규칙도 포함되며, 승인된 예외는 [린트 예외](docs/reference/lint-exceptions.md)에 있습니다. 판단 기준은 [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md)과 [ADR 0010](docs/decisions/0010-lint-severity-and-conventions.md)을 참고하세요.
 
 ## 문의
 

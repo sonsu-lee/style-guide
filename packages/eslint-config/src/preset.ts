@@ -38,9 +38,11 @@ export function preset(...userConfigs: Linter.Config[]): Linter.Config[] {
 
       // A severity override should not extend a typed rule to files without type information.
       const rules = { ...config.rules };
-      const typedRulesConfig: Record<string, unknown> = {};
+      const typedRulesConfig: NonNullable<Linter.Config['rules']> = {};
       for (const rule of overridden) {
-        typedRulesConfig[rule] = rules[rule];
+        const severity = rules[rule];
+        if (severity === undefined) continue;
+        typedRulesConfig[rule] = severity;
         delete rules[rule];
       }
       return [

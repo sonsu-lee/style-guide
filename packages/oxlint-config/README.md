@@ -136,6 +136,28 @@ return cached ?? loadFromDatabase(key);
 
 **What it cannot see.** The rule does not follow a handler passed by reference or decide whether a log message provides adequate recovery.
 
+### Server handlers
+
+**Failure it prevents.** A loop serializes calls that could run concurrently.
+
+**Reported**
+
+```ts
+for (const id of ids) {
+  await notify(id);
+}
+```
+
+**Allowed**
+
+```ts
+app.get('/health', async (context) => context.json({ status: 'ok' }));
+```
+
+**Profile and severity.** `server` turns off `require-await`, and `typescript/require-await` when type-aware, so an `async` route handler can return a value without awaiting. It warns on `no-await-in-loop`; some loops must await in order, so the rule is a review warning, not an error. It also enables the promise plugin and warns on `unicorn/no-process-exit` and `sonsu-lee/no-unchecked-fetch`. `nestjs: true` turns on `server`.
+
+**What it cannot see.** The rule reports an `await` directly in the loop body. An `await` inside a nested function in the loop is not an `await` in the loop.
+
 ### Promise misuse on servers
 
 **Failure it prevents.** A callback resolves a promise twice, or a callback API and a promise are mixed, so a caller hangs or observes a late value.
@@ -167,6 +189,38 @@ resolve(value);
 **Profile and severity.** `server` loads the promise plugin. The plugin's rules are errors except `promise/no-multiple-resolved`, which is a warning while its upstream false-positive history is reviewed.
 
 **What it cannot see.** A callback passed by reference, a promise handed to an external scheduler, or a reject path that only a runtime branch reaches.
+
+### Blocking and process exit
+
+**Failure it prevents.** A request path calls `readFileSync` and blocks every request; a request handler calls `process.exit()` and truncates in-flight work.
+
+**Reported**
+
+```ts
+import { readFileSync } from 'node:fs';
+const config = readFileSync('/etc/app/config.json', 'utf8');
+```
+
+```ts
+process.exit(1);
+```
+
+**Allowed**
+
+```ts
+process.on('SIGTERM', () => process.exit(0));
+```
+
+Startup reads still warn. Suppress the warning on the line before the read and give the reason on the same comment line; see [lint exceptions](../../docs/reference/lint-exceptions.md).
+
+```ts
+// oxlint-disable-next-line node/no-sync -- Startup reads config before the server accepts requests.
+const config = readFileSync('/etc/app/config.json', 'utf8');
+```
+
+**Profile and severity.** `node` warns on `node/no-sync`; test files are exempt because they set up fixtures before the test body. `server` warns on `unicorn/no-process-exit`.
+
+**What it cannot see.** The rule cannot tell startup code from a request path, which is why both stay warnings.
 
 ### Ternaries
 

@@ -20,6 +20,9 @@ export function server(typeAware: boolean): OxlintConfig {
       // real bug, but the upstream rule carries a false-positive history, so it starts as a
       // warning and can be promoted after the scenario and consumer projects confirm it.
       'promise/no-multiple-resolved': 'warn',
+      // A direct process.exit() in a request path can truncate in-flight work. The rule already
+      // allows process.on handlers, where a graceful shutdown may exit.
+      'unicorn/no-process-exit': 'warn',
     },
   };
 }

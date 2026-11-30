@@ -105,8 +105,27 @@ beforeAll(() => {
     ].join('\n'),
   );
   writeFileSync(
-    join(projectDir, 'oxlint.config.ts'),
-    `export default ${JSON.stringify(preset({ typeAware: false, server: true }))};\n`,
+    join(projectDir, 'server/process-exit.ts'),
+    ['export function stop(): void {', '  process.exit(1);', '}', ''].join('\n'),
+  );
+  mkdirSync(join(projectDir, 'node'), { recursive: true });
+  writeFileSync(
+    join(projectDir, 'node/sync-read.ts'),
+    [
+      "import { existsSync } from 'node:fs';",
+      '',
+      "export const hasConfig = existsSync('/etc/app/config.json');",
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(projectDir, 'node/sync-read.test.ts'),
+    [
+      "import { readFileSync } from 'node:fs';",
+      '',
+      "export const config = readFileSync('/etc/app/config.json', 'utf8');",
+      '',
+    ].join('\n'),
   );
 });
 
@@ -114,15 +133,15 @@ afterAll(() => {
   rmSync(projectDir, { recursive: true, force: true });
 });
 
-function lintServer(): string[] {
-  const { stdout, stderr } = spawnSync(
-    process.execPath,
-    [oxlintBin, '--format', 'json', 'server'],
-    {
-      cwd: projectDir,
-      encoding: 'utf8',
-    },
+function lintWith(config: ReturnType<typeof preset>, path: string): string[] {
+  writeFileSync(
+    join(projectDir, 'oxlint.config.ts'),
+    `export default ${JSON.stringify(config)};\n`,
   );
+  const { stdout, stderr } = spawnSync(process.execPath, [oxlintBin, '--format', 'json', path], {
+    cwd: projectDir,
+    encoding: 'utf8',
+  });
   // Oxlint prints a plain-text error instead of a report when the config fails to load, for
   // example when @sonsu-lee/oxlint-plugin has not been built.
   if (!stdout.startsWith('{')) {
@@ -132,12 +151,25 @@ function lintServer(): string[] {
   return report.diagnostics.map(({ filename, code }) => `${filename} ${code}`).toSorted();
 }
 
+function lintServer(): string[] {
+  return lintWith(preset({ typeAware: false, server: true }), 'server');
+}
+
+function lintNode(): string[] {
+  return lintWith(preset({ typeAware: false, node: true }), 'node');
+}
+
 it('relaxes require-await and warns on sequential loops in the server profile', () => {
   expect(lintServer()).toEqual([
     'server/always-return.ts promise(always-return)',
     'server/callback-in-promise.ts promise(no-callback-in-promise)',
     'server/double-resolve.ts promise(no-multiple-resolved)',
+    'server/process-exit.ts unicorn(no-process-exit)',
     'server/promise-in-callback.ts promise(no-promise-in-callback)',
     'server/sequential-await.ts eslint(no-await-in-loop)',
   ]);
+});
+
+it('warns on synchronous I/O in the node profile', () => {
+  expect(lintNode()).toEqual(['node/sync-read.ts node(no-sync)']);
 });

@@ -2,6 +2,12 @@ import type { ESTree, Rule, Scope } from '@oxlint/plugins';
 
 import { unwrapExpression } from '../utils/expression-wrappers.ts';
 
+const functionBoundaries: Readonly<Record<string, true>> = {
+  ArrowFunctionExpression: true,
+  FunctionExpression: true,
+  FunctionDeclaration: true,
+};
+
 const bodyReaders: Readonly<Record<string, true>> = {
   json: true,
   text: true,
@@ -37,7 +43,7 @@ export const noUncheckedFetch: Rule = {
   },
   createOnce(context) {
     const unchecked = new Set<Binding>();
-    const checked = new Set<Binding>();
+    const testStack: ESTree.Node[] = [];
 
     function variableOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Binding | null {
       let scope: Scope | null = context.sourceCode.getScope(identifier);
@@ -49,67 +55,74 @@ export const noUncheckedFetch: Rule = {
       return null;
     }
 
+    function hasLocalDefinition(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): boolean {
+      const binding = variableOf(identifier);
+      if (binding === null) return false;
+      // A configured global such as fetch has no local definition; a declaration shadows it.
+      return binding.defs.some((definition) => definition.type !== 'ImplicitGlobalVariable');
+    }
+
     function isFetchCall(node: ESTree.Node): boolean {
       const expression = unwrap(node);
       if (expression.type !== 'CallExpression') return false;
       const { callee } = expression;
       if (callee.type !== 'Identifier' || callee.name !== 'fetch') return false;
-      return variableOf(callee) === null;
+      return !hasLocalDefinition(callee);
     }
 
-    function markChecked(node: ESTree.Node, seen = new Set<ESTree.Node>()): void {
-      const expression = unwrap(node);
-      if (seen.has(expression)) return;
-      seen.add(expression);
-      if (expression.type === 'MemberExpression') {
-        // A response check compares or tests a member of the response itself.
-        const checkedProperty =
-          (!expression.computed &&
-            expression.property.type === 'Identifier' &&
-            (expression.property.name === 'ok' || expression.property.name === 'status')) ||
-          (expression.computed &&
-            expression.property.type === 'Literal' &&
-            (expression.property.value === 'ok' || expression.property.value === 'status'));
-        if (checkedProperty && expression.object.type === 'Identifier') {
-          const binding = variableOf(expression.object);
-          if (binding && unchecked.has(binding)) {
-            unchecked.delete(binding);
-            checked.add(binding);
-          }
-        }
-        markChecked(expression.object, seen);
-        return;
+    function isInsideTest(node: ESTree.Node): boolean {
+      const test = testStack.at(-1);
+      if (!test) return false;
+      let current: ESTree.Node | null = node;
+      while (current) {
+        // A deferred callback does not evaluate its body while the condition runs.
+        if (Object.hasOwn(functionBoundaries, current.type)) return false;
+        if (current === test) return true;
+        current = current.parent;
       }
-      switch (expression.type) {
-        case 'UnaryExpression':
-          markChecked(expression.argument, seen);
-          return;
-        case 'LogicalExpression':
-        case 'BinaryExpression':
-          markChecked(expression.left, seen);
-          markChecked(expression.right, seen);
-          return;
-        case 'ConditionalExpression':
-          markChecked(expression.test, seen);
-          markChecked(expression.consequent, seen);
-          markChecked(expression.alternate, seen);
-          return;
-        case 'ChainExpression':
-          markChecked(expression.expression, seen);
-          return;
-        default:
-          return;
+      return false;
+    }
+
+    function isCheckedProperty(
+      member: Extract<ESTree.Node, { type: 'MemberExpression' }>,
+    ): boolean {
+      if (!member.computed) {
+        if (member.property.type !== 'Identifier') return false;
+        return member.property.name === 'ok' || member.property.name === 'status';
       }
+      if (member.property.type !== 'Literal') return false;
+      const name = member.property.value;
+      if (typeof name !== 'string') return false;
+      return name === 'ok' || name === 'status';
+    }
+
+    function markStatusCheck(member: Extract<ESTree.Node, { type: 'MemberExpression' }>): void {
+      // 1. Only a status access evaluated as part of the condition counts as a check.
+      if (!isInsideTest(member) || !isCheckedProperty(member)) return;
+      const receiver = unwrap(member.object);
+      if (receiver.type !== 'Identifier') return;
+      const binding = variableOf(receiver);
+      if (binding && unchecked.has(binding)) unchecked.delete(binding);
     }
 
     return {
+      Program() {
+        unchecked.clear();
+        testStack.length = 0;
+      },
       VariableDeclarator(node) {
         if (!node.init || node.id.type !== 'Identifier' || !isFetchCall(node.init)) return;
         const binding = variableOf(node.id);
         if (binding) unchecked.add(binding);
       },
       IfStatement(node) {
-        markChecked(node.test);
+        testStack.push(node.test);
+      },
+      'IfStatement:exit'() {
+        testStack.pop();
+      },
+      MemberExpression(node) {
+        markStatusCheck(node);
       },
       CallExpression(node) {
         const callee = unwrap(node.callee);

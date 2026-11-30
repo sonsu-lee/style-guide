@@ -69,6 +69,25 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
     },
+    {
+      name: 'checks status through an allowlist',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if (![200, 201].includes(response.status)) throw new Error('Could not load orders');
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'checks status before reading the body in the same condition',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if (response.ok && (await response.json())) return;
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -112,6 +131,38 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
           return body;
         }
       `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a body read before a later status check in the same condition',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if ((await response.json()) && response.ok) return;
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a status access inside a deferred condition callback',
+      code: `
+        async function load(items: unknown[]) {
+          const response = await fetch('/api/orders');
+          if (items.some(() => response.ok)) return;
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports when fetch is a configured global',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          return response.json();
+        }
+      `,
+      languageOptions: { globals: { fetch: 'readonly' } },
       errors: [{ messageId: 'uncheckedFetch' }],
     },
   ],

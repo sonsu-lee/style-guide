@@ -314,11 +314,11 @@ useEffect(() => connect(roomId), [roomId]);
 
 **Failure it prevents.** Orders with different IDs share a cache entry if the query key omits the ID. Creating a new client on render discards that cache. A query result in a dependency array makes every render a dependency change.
 
-**Reported:** inline `useQuery({ queryKey: ['order'], queryFn: () => fetchOrder(orderId) })`; `useMemo(() => query.data, [query])`; `const { data, ...rest } = useQuery(...)`.
+**Reported:** inline `useQuery({ queryKey: ['order'], queryFn: () => fetchOrder(orderId) })`; `useMemo(() => query.data, [query])`. The typed `sonsu-lee-eslint/no-query-rest-destructuring` reports `const { data, ...rest } = useQuery(...)` in TypeScript files when the project runs ESLint with `@sonsu-lee/eslint-config`.
 
 **Allowed:** `useQuery(queryOptions({ queryKey: ['order', orderId], queryFn: () => fetchOrder(orderId) }))`; `useMemo(() => query.data, [query.data])`; destructure only the fields the component reads.
 
-**Profile and severity.** `tanstackQuery` reports `exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, the two property-order rules, and `sonsu-lee/no-query-data-mutation` as errors. The upstream `no-rest-destructuring` is off; the typed `sonsu-lee-eslint/no-query-rest-destructuring` reports object rest without the `useQueries` array false positive (#12419). `sonsu-lee/no-query-import-alias` is an error, because an alias or re-export hides the call from these rules.
+**Profile and severity.** `tanstackQuery` reports `exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, the two property-order rules, and `sonsu-lee/no-query-data-mutation` as errors. The upstream `no-rest-destructuring` is off; the typed `sonsu-lee-eslint/no-query-rest-destructuring` reports object rest without the `useQueries` array false positive (#12419) in TypeScript files when the project runs ESLint with `@sonsu-lee/eslint-config`. `sonsu-lee/no-query-import-alias` is an error, because an alias or re-export hides the call from these rules.
 
 **What it cannot see.** `no-void-query-fn` needs types; Oxlint does not supply them to JS plugins, so the profile does not enable it. A query result returned from a custom hook is covered by the typed rest rule when the project runs ESLint.
 

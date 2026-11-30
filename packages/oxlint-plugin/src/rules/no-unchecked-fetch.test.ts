@@ -110,6 +110,19 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
     },
+    {
+      name: 'does not track a fetch reassigned inside a nested function',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          const reload = async () => {
+            response = await fetch('/api/orders');
+          };
+          return response.json();
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -205,6 +218,44 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         async function load() {
           const response = await fetch('/api/orders');
           return response['json']();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a body read on the right side of a reassignment',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          response = await response.json();
+          return response;
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'keeps tracking after a conditional non-fetch reassignment',
+      code: `
+        declare function request(): Promise<{ json: () => Promise<unknown> }>;
+        async function load(useCache: boolean) {
+          let response = await fetch('/api/orders');
+          if (useCache) {
+            response = await request();
+          }
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'keeps tracking when a nested function resets the binding',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          const reset = () => {
+            response = null as unknown as Response;
+          };
+          return response.json();
         }
       `,
       errors: [{ messageId: 'uncheckedFetch' }],

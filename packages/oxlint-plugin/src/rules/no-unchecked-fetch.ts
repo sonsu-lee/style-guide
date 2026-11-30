@@ -45,14 +45,30 @@ export const noUncheckedFetch: Rule = {
     const unchecked = new Set<Binding>();
     const testStack: ESTree.Node[] = [];
 
-    function variableOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Binding | null {
+    /** The scope that declares the identifier, or null when it is unresolved. */
+    function scopeOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Scope | null {
       let scope: Scope | null = context.sourceCode.getScope(identifier);
-      while (scope) {
-        const binding = scope.set.get(identifier.name);
-        if (binding) return binding;
-        scope = scope.upper;
-      }
-      return null;
+      while (scope && !scope.set.has(identifier.name)) scope = scope.upper;
+      return scope;
+    }
+
+    function variableOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Binding | null {
+      return scopeOf(identifier)?.set.get(identifier.name) ?? null;
+    }
+
+    /** True for an unconditional assignment beside the declaration that introduced the binding. */
+    function isDirectReassignment(
+      node: Extract<ESTree.Node, { type: 'AssignmentExpression' }>,
+      binding: Binding,
+    ): boolean {
+      const definition = binding.defs[0];
+      if (definition?.type !== 'Variable' || definition.node.type !== 'VariableDeclarator')
+        return false;
+      const declaration = definition.node.parent;
+      if (declaration?.type !== 'VariableDeclaration') return false;
+      const container = declaration.parent;
+      if (container?.type !== 'BlockStatement' && container?.type !== 'Program') return false;
+      return node.parent?.type === 'ExpressionStatement' && node.parent.parent === container;
     }
 
     function hasLocalDefinition(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): boolean {
@@ -121,13 +137,20 @@ export const noUncheckedFetch: Rule = {
         const binding = variableOf(node.id);
         if (binding) unchecked.add(binding);
       },
-      AssignmentExpression(node) {
-        // Reassigning from fetch starts a new unchecked response; any other value drops tracking.
+      'AssignmentExpression:exit'(node) {
+        // Reassigning from fetch starts a new unchecked response. A nested function can run
+        // later, so only an assignment in the binding's own variable scope changes tracking.
         if (node.operator !== '=' || node.left.type !== 'Identifier') return;
-        const binding = variableOf(node.left);
-        if (!binding) return;
-        if (isFetchCall(node.right)) unchecked.add(binding);
-        else unchecked.delete(binding);
+        const scope = scopeOf(node.left);
+        const binding = scope?.set.get(node.left.name);
+        if (!scope || !binding) return;
+        if (context.sourceCode.getScope(node).variableScope !== scope.variableScope) return;
+        if (isFetchCall(node.right)) {
+          unchecked.add(binding);
+        } else if (isDirectReassignment(node, binding)) {
+          // An unconditional reassignment beside the declaration drops the fetch response.
+          unchecked.delete(binding);
+        }
       },
       IfStatement(node) {
         testStack.push(node.test);

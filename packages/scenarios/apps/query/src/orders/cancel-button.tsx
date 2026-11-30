@@ -41,3 +41,12 @@ export function CancelButton({ orderId }: { orderId: string }) {
     </>
   );
 }
+
+export function WrongMutationOrder({ orderId }: { orderId: string }) {
+  // expect: error @tanstack/query(mutation-property-order) -- onMutate must come before onError and onSettled.
+  return useMutation({
+    onError: () => {},
+    onMutate: () => ({}),
+    mutationFn: () => cancelOrder(orderId),
+  });
+}

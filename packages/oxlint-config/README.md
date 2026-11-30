@@ -312,15 +312,15 @@ useEffect(() => connect(roomId), [roomId]);
 
 ### TanStack Query
 
-**Failure it prevents.** Orders with different IDs share a cache entry if the query key omits the ID. Creating a new client on render discards that cache.
+**Failure it prevents.** Orders with different IDs share a cache entry if the query key omits the ID. Creating a new client on render discards that cache. A query result in a dependency array makes every render a dependency change.
 
-**Reported:** `useQuery({ queryKey: ['order'], queryFn: () => fetchOrder(orderId) })`.
+**Reported:** inline `useQuery({ queryKey: ['order'], queryFn: () => fetchOrder(orderId) })`; `useMemo(() => query.data, [query])`; `const { data, ...rest } = useQuery(...)`.
 
-**Allowed:** add `orderId` to the key and keep the `QueryClient` at module scope or in a lazy state initializer.
+**Allowed:** `useQuery(queryOptions({ queryKey: ['order', orderId], queryFn: () => fetchOrder(orderId) }))`; `useMemo(() => query.data, [query.data])`; destructure only the fields the component reads.
 
-**Profile and severity.** `tanstackQuery`, error for `exhaustive-deps` and `stable-query-client`.
+**Profile and severity.** `tanstackQuery` reports `exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, and the two property-order rules as errors. `no-rest-destructuring` is a warning until the copied `useQueries` array false positive is fixed (#12419). `sonsu-lee/no-query-import-alias` is an error, because an alias or re-export hides the call from these rules.
 
-**What it cannot see.** `no-void-query-fn` needs types; Oxlint does not supply them to JS plugins, so the profile does not enable it.
+**What it cannot see.** `no-void-query-fn` needs types; Oxlint does not supply them to JS plugins, so the profile does not enable it. A query result returned from a custom hook is not rest-destructured by the Oxlint rule; the typed ESLint rule covers that case when the project runs ESLint.
 
 ### XState
 

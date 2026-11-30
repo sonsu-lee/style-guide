@@ -168,6 +168,36 @@ resolve(value);
 
 **What it cannot see.** A callback passed by reference, a promise handed to an external scheduler, or a reject path that only a runtime branch reaches.
 
+### Blocking and process exit
+
+**Failure it prevents.** A request path calls `readFileSync` and blocks every request; a request handler calls `process.exit()` and truncates in-flight work.
+
+**Reported**
+
+```ts
+import { readFileSync } from 'node:fs';
+const config = readFileSync('/etc/app/config.json', 'utf8');
+```
+
+```ts
+process.exit(1);
+```
+
+**Allowed**
+
+```ts
+const config = readFileSync('/etc/app/config.json', 'utf8');
+app.listen(port);
+```
+
+```ts
+process.on('SIGTERM', () => process.exit(0));
+```
+
+**Profile and severity.** `node` warns on `node/no-sync`; test files are exempt because they set up fixtures before the test body. `server` warns on `unicorn/no-process-exit`.
+
+**What it cannot see.** The rule cannot tell startup code from a request path, which is why both stay warnings.
+
 ### Ternaries
 
 **Failure it prevents.** A second shipping threshold can be added to the wrong arm of a nested fee calculation.

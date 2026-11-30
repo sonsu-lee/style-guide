@@ -318,7 +318,7 @@ useEffect(() => connect(roomId), [roomId]);
 
 **Allowed:** `useQuery(queryOptions({ queryKey: ['order', orderId], queryFn: () => fetchOrder(orderId) }))`; `useMemo(() => query.data, [query.data])`; destructure only the fields the component reads.
 
-**Profile and severity.** `tanstackQuery` reports `exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, and the two property-order rules as errors. `no-rest-destructuring` is a warning until the copied `useQueries` array false positive is fixed (#12419). `sonsu-lee/no-query-import-alias` is an error, because an alias or re-export hides the call from these rules.
+**Profile and severity.** `tanstackQuery` reports `exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, the two property-order rules, and `sonsu-lee/no-query-data-mutation` as errors. `no-rest-destructuring` is a warning until the copied `useQueries` array false positive is fixed (#12419). `sonsu-lee/no-query-import-alias` is an error, because an alias or re-export hides the call from these rules.
 
 **What it cannot see.** `no-void-query-fn` needs types; Oxlint does not supply them to JS plugins, so the profile does not enable it. A query result returned from a custom hook is not rest-destructured by the Oxlint rule; the typed ESLint rule covers that case when the project runs ESLint.
 

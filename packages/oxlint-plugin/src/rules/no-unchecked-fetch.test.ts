@@ -1,0 +1,118 @@
+import { RuleTester } from 'oxlint/plugins-dev';
+import { describe, it } from 'vitest';
+
+import { noUncheckedFetch } from './no-unchecked-fetch.ts';
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } });
+
+ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
+  valid: [
+    {
+      name: 'checks ok before reading the body',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'checks status before reading the body',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if (response.status !== 200) throw new Error('Could not load orders');
+          return response.text();
+        }
+      `,
+    },
+    {
+      name: 'returns the response for the caller to check',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          return response;
+        }
+      `,
+    },
+    {
+      name: 'ignores a response that does not come from fetch',
+      code: `
+        declare function request(): Promise<{ json: () => Promise<unknown> }>;
+        async function load() {
+          const response = await request();
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'ignores a local fetch binding',
+      code: `
+        declare function fetch(): Promise<{ json: () => Promise<unknown> }>;
+        async function load() {
+          const response = await fetch();
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'allows a truthy response check only when no body is read',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if (!response) throw new Error('No response');
+          return response;
+        }
+      `,
+    },
+  ],
+  invalid: [
+    {
+      name: 'reports json without a status check',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports text without a status check',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          return response.text();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a truthy response check',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if (response) return response.json();
+          throw new Error('No response');
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a body read before the check',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          const body = await response.json();
+          if (!response.ok) throw new Error('Could not load orders');
+          return body;
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+  ],
+});

@@ -5,6 +5,7 @@ import { noMachineContextMutation } from './rules/no-machine-context-mutation.ts
 import { noMachineInRender } from './rules/no-machine-in-render.ts';
 import { noQueryDataMutation } from './rules/no-query-data-mutation.ts';
 import { noQueryImportAlias } from './rules/no-query-import-alias.ts';
+import { noUncheckedFetch } from './rules/no-unchecked-fetch.ts';
 import { noUnstableActorSelector } from './rules/no-unstable-actor-selector.ts';
 import { preferMachineSetup } from './rules/prefer-machine-setup.ts';
 import { preferNamedConditions } from './rules/prefer-named-conditions.ts';
@@ -20,6 +21,7 @@ const plugin: Plugin = eslintCompatPlugin({
     'no-query-data-mutation': noQueryDataMutation,
     'no-query-import-alias': noQueryImportAlias,
     'no-machine-in-render': noMachineInRender,
+    'no-unchecked-fetch': noUncheckedFetch,
     'no-unstable-actor-selector': noUnstableActorSelector,
     'prefer-machine-setup': preferMachineSetup,
     'require-invoke-on-error': requireInvokeOnError,

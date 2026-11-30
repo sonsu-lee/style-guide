@@ -23,6 +23,9 @@ export function server(typeAware: boolean): OxlintConfig {
       // A direct process.exit() in a request path can truncate in-flight work. The rule already
       // allows process.on handlers, where a graceful shutdown may exit.
       'unicorn/no-process-exit': 'warn',
+      // A fetch response resolves for error statuses; reading its body without `ok` hides the
+      // failure. The check can live in a helper, so this stays a review signal.
+      'sonsu-lee/no-unchecked-fetch': 'warn',
     },
   };
 }

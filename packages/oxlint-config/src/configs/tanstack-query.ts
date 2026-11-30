@@ -24,7 +24,8 @@ export function tanstackQuery(): OxlintConfig {
       // A query result is not referentially stable; put its fields in a hook dependency array.
       '@tanstack/query/no-unstable-deps': 'error',
       // The upstream rule treats a copied useQueries array as one result (#12419). The typed
-      // sonsu-lee-eslint/no-query-rest-destructuring covers object rest without that false positive.
+      // sonsu-lee-eslint/no-query-rest-destructuring covers object rest when the ESLint preset is
+      // installed.
       '@tanstack/query/no-rest-destructuring': 'off',
       // The Query Options API keeps queryKey and queryFn together.
       '@tanstack/query/prefer-query-options': 'error',

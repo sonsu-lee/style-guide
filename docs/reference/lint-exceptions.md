@@ -35,4 +35,4 @@ These are not suppressions. The profile turns the rule off because the stack's o
 | Rule | Profile | Reason |
 | --- | --- | --- |
 | `require-await` (core and typescript) | `server` | Nest and Hono documentation declare route handlers `async` even when they return a value without an `await`. |
-| `@tanstack/query/no-rest-destructuring` | `tanstackQuery` | The typed `sonsu-lee-eslint/no-query-rest-destructuring` reports object rest without the copied `useQueries` array false positive (#12419). |
+| `@tanstack/query/no-rest-destructuring` | `tanstackQuery` | The upstream rule reports a copied `useQueries` array (#12419), so the profile turns it off. The typed `sonsu-lee-eslint/no-query-rest-destructuring` covers object rest when the separate ESLint preset is installed. |

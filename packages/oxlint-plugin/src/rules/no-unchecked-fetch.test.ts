@@ -100,12 +100,11 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
       `,
     },
     {
-      name: 'drops tracking when the binding is reassigned from elsewhere',
+      name: 'drops tracking when the binding is reassigned to a non-response',
       code: `
-        declare function request(): Promise<{ json: () => Promise<unknown> }>;
         async function load() {
           let response = await fetch('/api/orders');
-          response = await request();
+          response = null as unknown as Response;
           return response.json();
         }
       `,
@@ -130,6 +129,21 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
           let response;
           if (!(response = await fetch('/api/orders')).ok) throw new Error('Could not load orders');
           return response.json();
+        }
+      `,
+    },
+    {
+      name: 'does not leak a branch-local fetch into the sibling path',
+      code: `
+        async function load(retry: boolean) {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          if (retry) {
+            response = await fetch('/api/orders');
+          } else {
+            return response.json();
+          }
+          return null;
         }
       `,
     },
@@ -276,6 +290,18 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         async function load() {
           let response;
           response = await fetch('/api/orders');
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'keeps tracking when a conditional may select a new fetch',
+      code: `
+        async function load(retry: boolean) {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          response = retry ? await fetch('/api/orders') : response;
           return response.json();
         }
       `,

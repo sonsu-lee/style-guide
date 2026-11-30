@@ -1,6 +1,6 @@
 import type { ESTree, Rule, Scope } from '@oxlint/plugins';
 
-import { outerExpression, unwrapExpression } from '../utils/expression-wrappers.ts';
+import { unwrapExpression } from '../utils/expression-wrappers.ts';
 
 const functionBoundaries: Readonly<Record<string, true>> = {
   ArrowFunctionExpression: true,
@@ -44,6 +44,27 @@ export const noUncheckedFetch: Rule = {
   createOnce(context) {
     const unchecked = new Set<Binding>();
     const testStack: ESTree.Node[] = [];
+
+    /** True when the value cannot be a fetch response, so tracking can stop. */
+    function isDefinitelyNotResponse(node: ESTree.Node): boolean {
+      const expression = unwrapExpression(node);
+      switch (expression.type) {
+        case 'Literal':
+        case 'ObjectExpression':
+        case 'ArrayExpression':
+        case 'TemplateLiteral':
+        case 'FunctionExpression':
+        case 'ArrowFunctionExpression':
+        case 'ClassExpression':
+        case 'NewExpression':
+        case 'UnaryExpression':
+        case 'BinaryExpression':
+        case 'UpdateExpression':
+          return true;
+        default:
+          return false;
+      }
+    }
 
     /** The scope that declares the identifier, or null when it is unresolved. */
     function scopeOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Scope | null {
@@ -118,20 +139,6 @@ export const noUncheckedFetch: Rule = {
       return name === 'ok' || name === 'status';
     }
 
-    /** True when the assignment itself is checked by `ok` or `status` in the current test. */
-    function isCheckedAssignment(
-      node: Extract<ESTree.Node, { type: 'AssignmentExpression' }>,
-    ): boolean {
-      const outer = outerExpression(node);
-      const member = outer.parent;
-      return (
-        member?.type === 'MemberExpression' &&
-        member.object === outer &&
-        isInsideTest(member) &&
-        isCheckedProperty(member)
-      );
-    }
-
     function markStatusCheck(member: Extract<ESTree.Node, { type: 'MemberExpression' }>): void {
       // 1. Only a status access evaluated as part of the condition counts as a check.
       if (!isInsideTest(member) || !isCheckedProperty(member)) return;
@@ -152,19 +159,15 @@ export const noUncheckedFetch: Rule = {
         if (binding) unchecked.add(binding);
       },
       'AssignmentExpression:exit'(node) {
-        // Reassigning from fetch starts a new unchecked response. A nested function can run
-        // later, so only an assignment in the binding's own variable scope changes tracking.
+        // Only a direct reassignment beside the declaration changes tracking: a nested or
+        // branch-local assignment must not leak into the sibling path.
         if (node.operator !== '=' || node.left.type !== 'Identifier') return;
-        const scope = scopeOf(node.left);
-        const binding = scope?.set.get(node.left.name);
-        if (!scope || !binding) return;
-        if (context.sourceCode.getScope(node).variableScope !== scope.variableScope) return;
-        if (isFetchCall(node.right)) {
-          // A fetch assigned inside the checked condition is already checked.
-          if (isCheckedAssignment(node)) return;
+        const binding = scopeOf(node.left)?.set.get(node.left.name);
+        if (!binding || !isDirectReassignment(node, binding)) return;
+        // Anything but a definite non-response may still hold an unchecked response.
+        if (isFetchCall(node.right) || !isDefinitelyNotResponse(node.right)) {
           unchecked.add(binding);
-        } else if (isDirectReassignment(node, binding)) {
-          // An unconditional reassignment beside the declaration drops the fetch response.
+        } else {
           unchecked.delete(binding);
         }
       },

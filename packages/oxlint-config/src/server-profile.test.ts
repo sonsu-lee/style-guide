@@ -35,6 +35,76 @@ beforeAll(() => {
     ].join('\n'),
   );
   writeFileSync(
+    join(projectDir, 'server/double-resolve.ts'),
+    [
+      'export function doubleResolve(): Promise<number> {',
+      '  return new Promise((resolve) => {',
+      '    resolve(1);',
+      '    resolve(2);',
+      '  });',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(projectDir, 'server/callback-in-promise.ts'),
+    [
+      'export function callbackInPromise(callback: (value: number) => void): Promise<number> {',
+      '  return Promise.resolve(1).then((value) => {',
+      '    callback(value);',
+      '    return value;',
+      '  });',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(projectDir, 'server/promise-in-callback.ts'),
+    [
+      'declare function readFile(',
+      '  path: string,',
+      '  callback: (error: Error | null, data?: string) => void,',
+      '): void;',
+      '',
+      'export function promiseInCallback(path: string): void {',
+      '  readFile(path, (error, data) => {',
+      '    if (error) return;',
+      '    void Promise.resolve(data);',
+      '  });',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(projectDir, 'server/always-return.ts'),
+    [
+      'export function fireAndForget(): Promise<void> {',
+      '  return Promise.resolve(1).then((value) => {',
+      '    console.log(value);',
+      '  });',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(projectDir, 'server/try-catch.ts'),
+    [
+      'export function readWithFallback(read: () => Promise<string>): Promise<string> {',
+      '  return new Promise((resolve, reject) => {',
+      '    void (async () => {',
+      '      try {',
+      '        const value = await read();',
+      '        resolve(value);',
+      '      } catch (error) {',
+      '        reject(error);',
+      '      }',
+      '    })();',
+      '  });',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
     join(projectDir, 'oxlint.config.ts'),
     `export default ${JSON.stringify(preset({ typeAware: false, server: true }))};\n`,
   );
@@ -63,5 +133,11 @@ function lintServer(): string[] {
 }
 
 it('relaxes require-await and warns on sequential loops in the server profile', () => {
-  expect(lintServer()).toEqual(['server/sequential-await.ts eslint(no-await-in-loop)']);
+  expect(lintServer()).toEqual([
+    'server/always-return.ts promise(always-return)',
+    'server/callback-in-promise.ts promise(no-callback-in-promise)',
+    'server/double-resolve.ts promise(no-multiple-resolved)',
+    'server/promise-in-callback.ts promise(no-promise-in-callback)',
+    'server/sequential-await.ts eslint(no-await-in-loop)',
+  ]);
 });

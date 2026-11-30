@@ -12,5 +12,14 @@ export function server(typeAware: boolean): OxlintConfig {
   // `typescript/require-await` is type-aware. Only set it when tsgolint runs; when the TypeScript
   // plugin is off, the rule name is inert but the config should not promise a check it skips.
   if (typeAware) rules['typescript/require-await'] = 'off';
-  return { plugins: [], rules };
+  return {
+    plugins: ['promise'],
+    rules: {
+      ...rules,
+      // The promise plugin's categories make the other rules errors. Double resolution is a
+      // real bug, but the upstream rule carries a false-positive history, so it starts as a
+      // warning and can be promoted after the scenario and consumer projects confirm it.
+      'promise/no-multiple-resolved': 'warn',
+    },
+  };
 }

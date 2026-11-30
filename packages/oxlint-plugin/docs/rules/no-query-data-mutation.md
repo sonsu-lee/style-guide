@@ -1,0 +1,48 @@
+# no-query-data-mutation
+
+Report writes to data returned by a TanStack Query hook.
+
+## Rule details
+
+The query cache shares one object with every component that reads the same key. Mutating that object changes what later renders observe without notifying React Query, so the cache and the rendered UI can disagree and a refetch can discard the change.
+
+The rule follows bindings created in the same file:
+
+- `const order = useQuery(...)` marks `order` as a query result.
+- `const { data } = useQuery(...)`, `const orders = useQuery(...).data`, and `const items = order.data.items` mark the cached value or one of its members.
+- An assignment, update, `delete`, mutating method call (`push`, `splice`, `sort`, and similar), or `Object.assign` on that value is reported. String-literal computed methods such as `items['push']` are included.
+- Destructuring cached data propagates the cached classification to its members, including nested destructuring.
+
+Examples of code that this rule reports:
+
+```ts
+const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+
+order.data.items.push(item);
+order.data.items = [];
+order.data.items.sort();
+delete order.data.items[0];
+Object.assign(order.data, { total: 0 });
+```
+
+Examples of code that this rule allows:
+
+```ts
+const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+
+return [...(order.data?.items ?? []), item];
+
+const copy = structuredClone(order.data);
+copy.items.push(item);
+
+queryClient.setQueryData(orderKeys.detail(id), nextOrder);
+```
+
+The rule has no options or autofix. Create a new value and write it through `setQueryData`, or refetch the query.
+
+## What the rule cannot see
+
+- It recognizes hooks imported from the TanStack Query packages and follows bindings declared directly from those hooks or from their `data` property. It does not follow a query result passed as a function argument, returned from another function, or stored on an object.
+- It does not re-track a binding reassigned to a new cache value; reassigning a local binding stops following it.
+- It does not report custom wrappers that return cached data without calling a TanStack Query hook in the same file.
+- It reports mutating method names by receiver, like [`no-machine-context-mutation`](no-machine-context-mutation.md); a non-mutating method with the same name is also reported.

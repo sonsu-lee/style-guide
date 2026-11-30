@@ -5,9 +5,24 @@ export interface Finding {
   code: string;
 }
 
-/** True when a comment line opens a block it does not close. */
+/** True when a comment line opens a block it does not close, ignoring line comments. */
 function opensBlockComment(trimmed: string): boolean {
-  return trimmed.lastIndexOf('/*') > trimmed.lastIndexOf('*/');
+  let inBlock = false;
+  for (let index = 0; index < trimmed.length; index++) {
+    if (inBlock) {
+      if (trimmed.startsWith('*/', index)) {
+        inBlock = false;
+        index++;
+      }
+      continue;
+    }
+    if (trimmed.startsWith('//', index)) return false;
+    if (trimmed.startsWith('/*', index)) {
+      inBlock = true;
+      index++;
+    }
+  }
+  return inBlock;
 }
 
 /** Returns the index of the first code line at or after `start`, skipping comments. */

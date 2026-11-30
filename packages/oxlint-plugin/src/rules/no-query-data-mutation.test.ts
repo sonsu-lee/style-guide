@@ -203,6 +203,17 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
       errors: [{ messageId: 'dataMutation' }],
     },
     {
+      name: 'reports a mutation before the local binding is replaced',
+      code: withQuery(`
+        function useOrder() {
+          let { data } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          data.items.push(item);
+          data = structuredClone(data);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
       name: 'reports a computed literal mutator',
       code: withQuery(`
         function useOrder() {

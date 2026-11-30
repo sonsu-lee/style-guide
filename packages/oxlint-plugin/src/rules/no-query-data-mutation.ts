@@ -185,6 +185,11 @@ export const noQueryDataMutation: Rule = {
     function check(node: ESTree.Node, target: ESTree.Node, memberOnly = false): void {
       // 4. Replacing a local binding does not mutate the cached object it used to reference.
       if (memberOnly && unwrap(target).type !== 'MemberExpression') return;
+      // 5. Report a known mutation now; only a forward callback waits for Program:exit.
+      if (isQueryData(target)) {
+        context.report({ node, messageId: 'dataMutation' });
+        return;
+      }
       mutations.push({ node, target });
     }
 

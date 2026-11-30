@@ -57,15 +57,16 @@ export const noVoidQueryFn: TSESLint.RuleModule<MessageIds> = createRule({
     const checker = services.program.getTypeChecker();
 
     return {
-      ImportDeclaration(node) {
-        // 1. The rule applies only to files that import TanStack Query.
-        if (
-          node.specifiers.length > 0 &&
-          node.source.value.startsWith('@tanstack/') &&
-          node.source.value.endsWith('-query')
-        ) {
-          tanstackQuery = true;
-        }
+      Program(node) {
+        // 1. The rule applies only to files that import TanStack Query. Imports can follow other
+        //    statements, so collect them before visiting the module body.
+        tanstackQuery = node.body.some(
+          (statement) =>
+            statement.type === AST_NODE_TYPES.ImportDeclaration &&
+            statement.specifiers.length > 0 &&
+            statement.source.value.startsWith('@tanstack/') &&
+            statement.source.value.endsWith('-query'),
+        );
       },
       Property(node) {
         if (!tanstackQuery || node.parent.type !== AST_NODE_TYPES.ObjectExpression) return;

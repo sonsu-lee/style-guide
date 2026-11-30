@@ -1,0 +1,46 @@
+# no-unchecked-fetch
+
+Report reading a `fetch` response body after a response that was never checked for an error status.
+
+## Rule details
+
+`fetch` resolves for HTTP error responses. A 404 or 500 response still has a body, so `response.json()` can succeed with an error payload and the caller cannot tell that the request failed. The rule tracks responses assigned from `await fetch(...)` and reports a body read (`json`, `text`, `arrayBuffer`, `blob`, `formData`) when an `if` test did not check `ok` or `status` first.
+
+Examples of code that this rule reports:
+
+```ts
+async function load() {
+  const response = await fetch('/api/orders');
+  return response.json();
+}
+
+async function load() {
+  const response = await fetch('/api/orders');
+  if (response) return response.json();
+  throw new Error('No response');
+}
+```
+
+Examples of code that this rule allows:
+
+```ts
+const response = await fetch('/api/orders');
+if (!response.ok) throw new Error('Could not load orders');
+return response.json();
+```
+
+```ts
+const response = await fetch('/api/orders');
+if (response.status !== 200) throw new Error('Could not load orders');
+return response.text();
+```
+
+The rule has no options or autofix. Check `response.ok` or `response.status` before consuming the body.
+
+## What the rule cannot see
+
+- It follows responses assigned directly from `fetch` in the same scope. It does not follow a response passed to a helper, stored on an object, or returned before the body read.
+- It recognizes checks in an `if` test. A check in a logical expression, a variable, or a custom predicate does not count.
+- It does not report a response that is returned or passed on without a body read; the caller may check it.
+- It reports by body-reader method name. A custom object with a `json` method is not reported unless it comes from a tracked `fetch` response.
+- It does not verify that the check handles the failure branch. `if (response.ok) { ... }` with no `else` is treated as checked.

@@ -63,7 +63,7 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | `typescript` | `true` | TypeScript plugin |
 | `typeAware` | same as `typescript` | Type-aware rules, replacing overlapping rules. Needs `typescript` |
 | `node` | `false` | Node.js plugin and globals |
-| `server` | `false` | Server handler rules: `require-await` off and `no-await-in-loop` warning |
+| `server` | `false` | Server handler rules: `require-await` off, `no-await-in-loop` and `no-unchecked-fetch` warnings |
 | `browser` | `false` | Browser globals |
 | `react` | `false` | React and React Hooks plugin |
 | `nextjs` | `false` | Next.js core-web-vitals rules; enables React |
@@ -218,7 +218,7 @@ Startup reads still warn. Suppress the warning on the line before the read and g
 const config = readFileSync('/etc/app/config.json', 'utf8');
 ```
 
-**Profile and severity.** `node` warns on `node/no-sync`; test files are exempt because they set up fixtures before the test body. `server` warns on `unicorn/no-process-exit`.
+**Profile and severity.** `node` warns on `node/no-sync`; test files are exempt because they set up fixtures before the test body. `server` warns on `unicorn/no-process-exit` and `sonsu-lee/no-unchecked-fetch`.
 
 **What it cannot see.** The rule cannot tell startup code from a request path, which is why both stay warnings.
 

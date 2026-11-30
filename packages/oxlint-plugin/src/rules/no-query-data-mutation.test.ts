@@ -82,6 +82,34 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
         }
       `),
     },
+    {
+      name: 'does not report replacing a local data binding',
+      code: withQuery(`
+        function useOrder() {
+          let { data } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          data = structuredClone(data);
+          data.items.push(item);
+        }
+      `),
+    },
+    {
+      name: 'does not report updating a local value',
+      code: withQuery(`
+        function useOrder() {
+          let { data } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          data++;
+        }
+      `),
+    },
+    {
+      name: 'ignores a dynamic mutator name',
+      code: withQuery(`
+        function useOrder(method: 'push') {
+          const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          order.data.items[method](item);
+        }
+      `),
+    },
   ],
   invalid: [
     {
@@ -170,6 +198,48 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
         function useOrder() {
           const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
           Object.assign(order.data, { total: 0 });
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports a computed literal mutator',
+      code: withQuery(`
+        function useOrder() {
+          const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          order.data.items['push'](item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports a destructured member of cached data',
+      code: withQuery(`
+        function useOrder() {
+          const { data } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          const { items } = data;
+          items.push(item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports a nested destructured member',
+      code: withQuery(`
+        function useOrder() {
+          const { data: { items } } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          items.push(item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports a callback declared before the query',
+      code: withQuery(`
+        function useOrder() {
+          const update = () => query.data.items.push(item);
+          const query = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          update();
         }
       `),
       errors: [{ messageId: 'dataMutation' }],

@@ -37,6 +37,11 @@ const mutators: Readonly<Record<string, true>> = {
 type Binding = NonNullable<ReturnType<Scope['set']['get']>>;
 type Kind = 'data' | 'result';
 
+interface Mutation {
+  node: ESTree.Node;
+  target: ESTree.Node;
+}
+
 function unwrap(node: ESTree.Node): ESTree.Node {
   let current = unwrapExpression(node);
   while (current.type === 'ChainExpression') current = unwrapExpression(current.expression);
@@ -48,6 +53,17 @@ function isDataProperty(member: Extract<ESTree.Node, { type: 'MemberExpression' 
     return member.property.type === 'Literal' && member.property.value === 'data';
   }
   return member.property.type === 'Identifier' && member.property.name === 'data';
+}
+
+function mutatorName(member: Extract<ESTree.Node, { type: 'MemberExpression' }>): string | null {
+  if (!member.computed) {
+    if (member.property.type === 'Identifier') return member.property.name;
+    return null;
+  }
+  if (member.property.type === 'Literal' && typeof member.property.value === 'string') {
+    return member.property.value;
+  }
+  return null;
 }
 
 function isObjectAssign(callee: ESTree.Node): boolean {
@@ -84,6 +100,7 @@ export const noQueryDataMutation: Rule = {
   },
   createOnce(context) {
     const kinds = new Map<Binding, Kind>();
+    const mutations: Mutation[] = [];
 
     function variableOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Binding | null {
       let scope: Scope | null = context.sourceCode.getScope(identifier);
@@ -105,10 +122,29 @@ export const noQueryDataMutation: Rule = {
         mark(pattern.left, kind);
         return;
       }
+      if (pattern.type === 'RestElement') {
+        mark(pattern.argument, kind);
+        return;
+      }
+      if (pattern.type === 'ArrayPattern') {
+        for (const element of pattern.elements) {
+          if (element) mark(element, kind);
+        }
+        return;
+      }
       if (pattern.type !== 'ObjectPattern') return;
-      // 1. `const { data } = useQuery(...)` binds the cached value directly.
+      // 1. Destructuring a query result yields its data; destructuring cached data keeps the
+      //    cached classification for every member.
       for (const property of pattern.properties) {
+        if (property.type === 'RestElement') {
+          mark(property.argument, kind);
+          continue;
+        }
         if (property.type !== 'Property' || property.computed) continue;
+        if (kind === 'data') {
+          mark(property.value, 'data');
+          continue;
+        }
         const isData =
           (property.key.type === 'Identifier' && property.key.name === 'data') ||
           (property.key.type === 'Literal' && property.key.value === 'data');
@@ -139,11 +175,24 @@ export const noQueryDataMutation: Rule = {
       return isQueryData(expression.object);
     }
 
-    function check(node: ESTree.Node, target: ESTree.Node): void {
-      if (isQueryData(target)) context.report({ node, messageId: 'dataMutation' });
+    function forget(target: ESTree.Node): void {
+      const expression = unwrap(target);
+      if (expression.type !== 'Identifier') return;
+      const binding = variableOf(expression);
+      if (binding) kinds.delete(binding);
+    }
+
+    function check(node: ESTree.Node, target: ESTree.Node, memberOnly = false): void {
+      // 4. Replacing a local binding does not mutate the cached object it used to reference.
+      if (memberOnly && unwrap(target).type !== 'MemberExpression') return;
+      mutations.push({ node, target });
     }
 
     return {
+      Program() {
+        kinds.clear();
+        mutations.length = 0;
+      },
       VariableDeclarator(node) {
         if (!node.init) return;
         const value = unwrap(node.init);
@@ -155,31 +204,39 @@ export const noQueryDataMutation: Rule = {
         }
       },
       AssignmentExpression(node) {
-        check(node, node.left);
+        forget(node.left);
+        check(node, node.left, true);
       },
       UpdateExpression(node) {
-        check(node, node.argument);
+        forget(node.argument);
+        check(node, node.argument, true);
       },
       UnaryExpression(node) {
-        if (node.operator === 'delete') check(node, node.argument);
+        if (node.operator !== 'delete') return;
+        forget(node.argument);
+        check(node, node.argument, true);
       },
       CallExpression(node) {
         const callee = unwrap(node.callee);
         if (callee.type === 'CallExpression') return;
-        // 4. A mutating method on cached data changes the shared object in place.
-        if (callee.type === 'MemberExpression' && !callee.computed) {
-          if (
-            callee.property.type === 'Identifier' &&
-            Object.hasOwn(mutators, callee.property.name)
-          ) {
+        // 5. A mutating method on cached data changes the shared object in place.
+        if (callee.type === 'MemberExpression') {
+          const name = mutatorName(callee);
+          if (name !== null && Object.hasOwn(mutators, name)) {
             check(node, callee.object);
             return;
           }
         }
-        // 5. Object.assign writes its own properties into the cached object.
+        // 6. Object.assign writes its own properties into the cached object.
         if (isObjectAssign(callee)) {
           const [target] = node.arguments;
           if (target) check(node, target);
+        }
+      },
+      'Program:exit'() {
+        // 7. Resolve candidates after every binding in the file has been collected.
+        for (const { node, target } of mutations) {
+          if (isQueryData(target)) context.report({ node, messageId: 'dataMutation' });
         }
       },
     };

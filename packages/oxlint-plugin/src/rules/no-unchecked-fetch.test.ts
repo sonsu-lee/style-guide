@@ -88,6 +88,28 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
     },
+    {
+      name: 'checks the response assigned last',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'drops tracking when the binding is reassigned from elsewhere',
+      code: `
+        declare function request(): Promise<{ json: () => Promise<unknown> }>;
+        async function load() {
+          let response = await fetch('/api/orders');
+          response = await request();
+          return response.json();
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -163,6 +185,28 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
       languageOptions: { globals: { fetch: 'readonly' } },
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a body read on a response reassigned from fetch',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          response = await fetch('/api/orders');
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a string-literal computed body reader',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          return response['json']();
+        }
+      `,
       errors: [{ messageId: 'uncheckedFetch' }],
     },
   ],

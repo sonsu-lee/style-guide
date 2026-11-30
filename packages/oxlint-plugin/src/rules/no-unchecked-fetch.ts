@@ -83,16 +83,22 @@ export const noUncheckedFetch: Rule = {
       return false;
     }
 
+    /** The static property name, including a string-literal computed key. */
+    function staticPropertyName(
+      member: Extract<ESTree.Node, { type: 'MemberExpression' }>,
+    ): string | null {
+      if (!member.computed) {
+        return member.property.type === 'Identifier' ? member.property.name : null;
+      }
+      return member.property.type === 'Literal' && typeof member.property.value === 'string'
+        ? member.property.value
+        : null;
+    }
+
     function isCheckedProperty(
       member: Extract<ESTree.Node, { type: 'MemberExpression' }>,
     ): boolean {
-      if (!member.computed) {
-        if (member.property.type !== 'Identifier') return false;
-        return member.property.name === 'ok' || member.property.name === 'status';
-      }
-      if (member.property.type !== 'Literal') return false;
-      const name = member.property.value;
-      if (typeof name !== 'string') return false;
+      const name = staticPropertyName(member);
       return name === 'ok' || name === 'status';
     }
 
@@ -115,6 +121,14 @@ export const noUncheckedFetch: Rule = {
         const binding = variableOf(node.id);
         if (binding) unchecked.add(binding);
       },
+      AssignmentExpression(node) {
+        // Reassigning from fetch starts a new unchecked response; any other value drops tracking.
+        if (node.operator !== '=' || node.left.type !== 'Identifier') return;
+        const binding = variableOf(node.left);
+        if (!binding) return;
+        if (isFetchCall(node.right)) unchecked.add(binding);
+        else unchecked.delete(binding);
+      },
       IfStatement(node) {
         testStack.push(node.test);
       },
@@ -126,9 +140,9 @@ export const noUncheckedFetch: Rule = {
       },
       CallExpression(node) {
         const callee = unwrap(node.callee);
-        if (callee.type !== 'MemberExpression' || callee.computed) return;
-        if (callee.property.type !== 'Identifier') return;
-        if (!Object.hasOwn(bodyReaders, callee.property.name)) return;
+        if (callee.type !== 'MemberExpression') return;
+        const name = staticPropertyName(callee);
+        if (name === null || !Object.hasOwn(bodyReaders, name)) return;
         const receiver = unwrap(callee.object);
         if (receiver.type !== 'Identifier') return;
         const binding = variableOf(receiver);

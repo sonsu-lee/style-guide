@@ -17,14 +17,17 @@ function nextCodeLine(lines: string[], start: number, inBlockComment = false): n
     const line = lines[index];
     const trimmed = line.trim();
     if (inBlockComment) {
-      const close = line.lastIndexOf('*/');
+      const close = line.indexOf('*/');
       if (close === -1) {
         index++;
         continue;
       }
       inBlockComment = false;
-      const rest = line.slice(close + 2).trim();
-      if (rest === '' || rest === '}' || rest.startsWith('//') || rest.startsWith('*')) {
+      const rest = line
+        .slice(close + 2)
+        .trim()
+        .replace(/^\}\s*/u, '');
+      if (rest === '' || rest.startsWith('//') || rest.startsWith('*')) {
         // A trailing comment or the JSX `}` keeps the closing line out of the code.
         index++;
         continue;

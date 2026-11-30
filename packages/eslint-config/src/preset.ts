@@ -5,6 +5,7 @@ import type { Linter } from 'eslint';
 const typedFiles = ['**/*.{ts,tsx,mts,cts}'];
 const typedRules = new Set([
   'sonsu-lee-eslint/no-ignored-rejection',
+  'sonsu-lee-eslint/no-query-rest-destructuring',
   'sonsu-lee-eslint/no-void-query-fn',
 ]);
 
@@ -28,6 +29,7 @@ export function preset(...userConfigs: Linter.Config[]): Linter.Config[] {
       languageOptions: { parser, parserOptions: { projectService: true } },
       rules: {
         'sonsu-lee-eslint/no-ignored-rejection': 'error',
+        'sonsu-lee-eslint/no-query-rest-destructuring': 'error',
         'sonsu-lee-eslint/no-void-query-fn': 'error',
       },
     },

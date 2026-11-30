@@ -26,7 +26,7 @@ import { defineConfig } from 'oxlint';
 export default defineConfig(preset({ node: true }, { rules: { 'no-console': 'off' } }));
 ```
 
-TypeScript with type-aware rules is on by default, which needs `oxlint-tsgolint`. Pass `typescript: false` for a JavaScript project.
+TypeScript with type-aware rules is on by default, which needs `oxlint-tsgolint`. Upgrade `oxlint` and `oxlint-tsgolint` together: Oxlint 1.95.0 and newer require `oxlint-tsgolint` 7.0.2008 or newer, and 1.90.0 accepts 7.0.2005; a stale tsgolint panics and Oxlint prints no report. Pass `typescript: false` for a JavaScript project.
 
 | Package | Description |
 | --- | --- |

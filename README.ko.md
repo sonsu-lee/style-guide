@@ -26,7 +26,7 @@ import { defineConfig } from 'oxlint';
 export default defineConfig(preset({ node: true }, { rules: { 'no-console': 'off' } }));
 ```
 
-TypeScript와 타입 정보가 필요한 규칙이 기본으로 켜지며, 이 규칙에는 `oxlint-tsgolint`가 필요합니다. JavaScript 프로젝트에서는 `typescript: false`를 넘깁니다.
+TypeScript와 타입 정보가 필요한 규칙이 기본으로 켜지며, 이 규칙에는 `oxlint-tsgolint`가 필요합니다. `oxlint`와 `oxlint-tsgolint`는 함께 올리세요. Oxlint 1.95.0 이상은 `oxlint-tsgolint` 7.0.2008 이상이 필요하고, 1.90.0은 7.0.2005를 허용합니다. tsgolint가 낡으면 panic이 나고 Oxlint는 보고서를 출력하지 않습니다. JavaScript 프로젝트에서는 `typescript: false`를 넘깁니다.
 
 | 패키지 | 설명 |
 | --- | --- |

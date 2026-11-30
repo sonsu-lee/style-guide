@@ -1,6 +1,6 @@
 import type { ESTree, Rule, Scope } from '@oxlint/plugins';
 
-import { unwrapExpression } from '../utils/expression-wrappers.ts';
+import { outerExpression, unwrapExpression } from '../utils/expression-wrappers.ts';
 
 const functionBoundaries: Readonly<Record<string, true>> = {
   ArrowFunctionExpression: true,
@@ -118,6 +118,20 @@ export const noUncheckedFetch: Rule = {
       return name === 'ok' || name === 'status';
     }
 
+    /** True when the assignment itself is checked by `ok` or `status` in the current test. */
+    function isCheckedAssignment(
+      node: Extract<ESTree.Node, { type: 'AssignmentExpression' }>,
+    ): boolean {
+      const outer = outerExpression(node);
+      const member = outer.parent;
+      return (
+        member?.type === 'MemberExpression' &&
+        member.object === outer &&
+        isInsideTest(member) &&
+        isCheckedProperty(member)
+      );
+    }
+
     function markStatusCheck(member: Extract<ESTree.Node, { type: 'MemberExpression' }>): void {
       // 1. Only a status access evaluated as part of the condition counts as a check.
       if (!isInsideTest(member) || !isCheckedProperty(member)) return;
@@ -146,6 +160,8 @@ export const noUncheckedFetch: Rule = {
         if (!scope || !binding) return;
         if (context.sourceCode.getScope(node).variableScope !== scope.variableScope) return;
         if (isFetchCall(node.right)) {
+          // A fetch assigned inside the checked condition is already checked.
+          if (isCheckedAssignment(node)) return;
           unchecked.add(binding);
         } else if (isDirectReassignment(node, binding)) {
           // An unconditional reassignment beside the declaration drops the fetch response.

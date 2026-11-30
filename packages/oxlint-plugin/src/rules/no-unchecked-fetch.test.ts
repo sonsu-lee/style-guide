@@ -123,6 +123,16 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
     },
+    {
+      name: 'checks a fetch assigned inside the condition',
+      code: `
+        async function load() {
+          let response;
+          if (!(response = await fetch('/api/orders')).ok) throw new Error('Could not load orders');
+          return response.json();
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -255,6 +265,17 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
           const reset = () => {
             response = null as unknown as Response;
           };
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a fetch assigned after the declaration',
+      code: `
+        async function load() {
+          let response;
+          response = await fetch('/api/orders');
           return response.json();
         }
       `,

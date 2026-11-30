@@ -28,6 +28,8 @@ export function tanstackQuery(): OxlintConfig {
       '@tanstack/query/no-rest-destructuring': 'warn',
       // The Query Options API keeps queryKey and queryFn together.
       '@tanstack/query/prefer-query-options': 'error',
+      // Cached data is shared with every reader; an in-place write skips the cache notification.
+      'sonsu-lee/no-query-data-mutation': 'error',
       // Property order drives TypeScript inference for the page and mutation callbacks.
       '@tanstack/query/infinite-query-property-order': 'error',
       '@tanstack/query/mutation-property-order': 'error',

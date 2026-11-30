@@ -3,7 +3,8 @@
   "description": [
     "Branches start with chore/renovate- to pass scripts/check-branch-name.sh. Renovate owns every branch with this prefix and may delete it or rename its pull request, so do not use it for other branches.",
     "branchNameStrict turns dots, underscores, and other special characters after the prefix into hyphens.",
-    "commitMessageTopic drops Renovate's \"dependency\" and \"pre-commit hook\" words: the title becomes the squash subject with \" (#<number>)\" appended, so it must stay within 72 characters (#47)."
+    "commitMessageTopic drops Renovate's \"dependency\" and \"pre-commit hook\" words: the title becomes the squash subject with \" (#<number>)\" appended, so it must stay within 72 characters (#47).",
+    "The Node.js pins follow the LTS line through Renovate's node versioning, which treats a major as stable only after it reaches LTS. No allowedVersions cap is needed."
   ],
   "extends": ["config:best-practices", ":semanticCommits", ":enablePreCommit"],
   "branchPrefix": "chore/renovate-",
@@ -18,6 +19,11 @@
     {
       "description": "The peer range is the oxlint support promised to users (#11), not a pinned tool version.",
       "matchDepTypes": ["peerDependencies"],
+      "enabled": false
+    },
+    {
+      "description": "The published engines range is the Node.js support promised to consumers (#79), not the development runtime.",
+      "matchDepTypes": ["engines"],
       "enabled": false
     },
     {
@@ -36,14 +42,9 @@
       "rangeStrategy": "bump"
     },
     {
-      "description": "Stay on the Node.js 24 LTS line; moving to a newer LTS is a deliberate change made by hand.",
-      "matchDatasources": ["node-version"],
-      "allowedVersions": "<25"
-    },
-    {
-      "description": "@types/node follows the Node.js 24 line in .node-version.",
+      "description": "npm's datasource has no Node.js LTS awareness, so this line is raised by hand with the development runtime.",
       "matchPackageNames": ["@types/node"],
-      "allowedVersions": "<25"
+      "allowedVersions": "<27"
     }
   ]
 }

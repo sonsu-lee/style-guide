@@ -3,7 +3,10 @@ import * as parser from '@typescript-eslint/parser';
 import type { Linter } from 'eslint';
 
 const typedFiles = ['**/*.{ts,tsx,mts,cts}'];
-const noIgnoredRejection = 'sonsu-lee-eslint/no-ignored-rejection';
+const typedRules = new Set([
+  'sonsu-lee-eslint/no-ignored-rejection',
+  'sonsu-lee-eslint/no-void-query-fn',
+]);
 
 export function preset(...userConfigs: Linter.Config[]): Linter.Config[] {
   return [
@@ -23,16 +26,28 @@ export function preset(...userConfigs: Linter.Config[]): Linter.Config[] {
       name: 'sonsu-lee/typed',
       files: typedFiles,
       languageOptions: { parser, parserOptions: { projectService: true } },
-      rules: { [noIgnoredRejection]: 'error' },
+      rules: {
+        'sonsu-lee-eslint/no-ignored-rejection': 'error',
+        'sonsu-lee-eslint/no-void-query-fn': 'error',
+      },
     },
     ...userConfigs.flatMap((config) => {
-      if (config.files || !config.rules || !(noIgnoredRejection in config.rules)) return [config];
+      if (config.files || !config.rules) return [config];
+      const overridden = Object.keys(config.rules).filter((rule) => typedRules.has(rule));
+      if (overridden.length === 0) return [config];
 
       // A severity override should not extend a typed rule to files without type information.
-      const { [noIgnoredRejection]: severity, ...rules } = config.rules;
+      const rules = { ...config.rules };
+      const typedRulesConfig: NonNullable<Linter.Config['rules']> = {};
+      for (const rule of overridden) {
+        const severity = rules[rule];
+        if (severity === undefined) continue;
+        typedRulesConfig[rule] = severity;
+        delete rules[rule];
+      }
       return [
         { ...config, rules },
-        { ...config, files: typedFiles, rules: { [noIgnoredRejection]: severity } },
+        { ...config, files: typedFiles, rules: typedRulesConfig },
       ];
     }),
   ];

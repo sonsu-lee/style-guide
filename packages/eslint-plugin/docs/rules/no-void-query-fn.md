@@ -1,0 +1,35 @@
+# no-void-query-fn
+
+Report TanStack Query `queryFn` functions that resolve with `void` or `undefined`.
+
+## Rule details
+
+The query cache treats a missing value as a successful result. A function that logs, saves, or otherwise finishes without returning data leaves the component with `undefined` and no error. The rule checks the return type through TypeScript, including the awaited type of a Promise and every member of a union.
+
+Examples of code that this rule reports:
+
+```ts
+useQuery({ queryKey: ['order', id], queryFn: async () => {} });
+useQuery({ queryKey: ['order', id], queryFn: () => undefined });
+useQuery({ queryKey: ['order', id], queryFn: async () => (id ? 'order' : undefined) });
+
+const load = async () => {};
+useQuery({ queryKey: ['order', id], queryFn: load });
+```
+
+Examples of code that this rule allows:
+
+```ts
+useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+useQuery({ queryKey: ['order', id], queryFn: async () => 'order' });
+queryOptions({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+```
+
+The rule has no options or autofix. Return the fetched value or throw; a query function that must perform a side effect should still return the data the cache stores.
+
+## What the rule cannot see
+
+- It runs only in files that import from an `@tanstack/*-query` package.
+- It checks object properties named `queryFn`, not arguments or references passed through custom wrappers.
+- It does not resolve a function whose return type is `any` or `unknown`.
+- It does not report a `queryFn` that returns a thenable resolving to `never`; that function throws and the query fails instead of caching `undefined`.

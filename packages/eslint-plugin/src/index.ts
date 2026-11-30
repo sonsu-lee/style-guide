@@ -3,10 +3,14 @@ import type { ESLint } from 'eslint';
 
 import { version } from '../package.json';
 import { noIgnoredRejection } from './rules/no-ignored-rejection.ts';
+import { noVoidQueryFn } from './rules/no-void-query-fn.ts';
 
 const typedPlugin: TSESLint.FlatConfig.Plugin = {
   meta: { name: '@sonsu-lee/eslint-plugin', version },
-  rules: { 'no-ignored-rejection': noIgnoredRejection },
+  rules: {
+    'no-ignored-rejection': noIgnoredRejection,
+    'no-void-query-fn': noVoidQueryFn,
+  },
 };
 
 // ESLint and typescript-eslint declare incompatible RuleContext types. The rule uses only

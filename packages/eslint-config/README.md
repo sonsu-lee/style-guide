@@ -22,9 +22,9 @@ export default preset();
 
 From the directory containing `tsconfig.json`, run `oxlint && eslint src`. Replace `src` with the source paths included in your TypeScript project. Running `eslint` without a path also picks up files like `oxlint.config.ts`, which the project service cannot lint unless a `tsconfig.json` includes them.
 
-The preset enables the typed ESLint rule only for `.ts`, `.tsx`, `.mts`, and `.cts` files. It also parses JSX in JavaScript files and ignores `dist` and `coverage` directories.
+The preset enables the typed ESLint rules only for `.ts`, `.tsx`, `.mts`, and `.cts` files. It also parses JSX in JavaScript files and ignores `dist` and `coverage` directories.
 
-Pass project-specific ESLint config objects to `preset()` to apply them last. A severity override for `sonsu-lee-eslint/no-ignored-rejection` without `files` keeps the rule scoped to TypeScript files.
+Pass project-specific ESLint config objects to `preset()` to apply them last. A severity override for a typed rule without `files` keeps the rule scoped to TypeScript files.
 
 Use `// oxlint-disable-next-line <rule> -- <reason>` for rules that run only in Oxlint. ESLint reports an unknown rule ID if you name an Oxlint-only rule in an `eslint-disable` comment, even though the preset turns off unused-disable reporting.
 

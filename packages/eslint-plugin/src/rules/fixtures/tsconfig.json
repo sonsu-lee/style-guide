@@ -4,5 +4,5 @@
     "lib": ["ES2023"],
     "types": []
   },
-  "include": ["file.ts"]
+  "include": ["file.ts", "*.d.ts"]
 }

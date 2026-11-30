@@ -22,7 +22,10 @@ export default [
     files: ['**/*.{ts,tsx,mts,cts}'],
     languageOptions: { parser, parserOptions: { projectService: true } },
     plugins: { 'sonsu-lee-eslint': plugin },
-    rules: { 'sonsu-lee-eslint/no-ignored-rejection': 'error' },
+    rules: {
+      'sonsu-lee-eslint/no-ignored-rejection': 'error',
+      'sonsu-lee-eslint/no-void-query-fn': 'error',
+    },
   },
 ];
 ```
@@ -32,3 +35,4 @@ export default [
 | Rule | Reports |
 | --- | --- |
 | [`sonsu-lee-eslint/no-ignored-rejection`](docs/rules/no-ignored-rejection.md) | Empty rejection handlers and discarded `undefined` or `null` fallbacks. |
+| [`sonsu-lee-eslint/no-void-query-fn`](docs/rules/no-void-query-fn.md) | TanStack Query functions that resolve with `void` or `undefined`. |

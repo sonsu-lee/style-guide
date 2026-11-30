@@ -11,8 +11,9 @@ const tester = new RuleTester({
 });
 
 const filename = `${import.meta.dirname}/fixtures/file.ts`;
-const query = `import { queryOptions, useQuery } from '@tanstack/react-query';
+const query = `import { queryOptions, skipToken, useQuery } from '@tanstack/react-query';
 declare const id: string;
+declare const enabled: boolean;
 declare function fetchOrder(id: string): Promise<string>;
 `;
 
@@ -26,6 +27,12 @@ tester.run('no-void-query-fn', noVoidQueryFn, {
     withQuery('useQuery({ queryFn: () => fetchOrder(id) });'),
     withQuery('queryOptions({ queryFn: () => 42 });'),
     withQuery('useQuery({ queryKey: [id], queryFn: () => fetchOrder(id) });'),
+    withQuery("useQuery({ queryFn: enabled ? async () => 'order' : skipToken });"),
+    withQuery("useQuery({ 'queryFn': async () => 'order' });"),
+    withQuery(`
+      const callbackName = 'onSuccess';
+      useQuery({ [callbackName]: async () => {} });
+    `),
     {
       code: "import { useQuery } from 'other-query';\nuseQuery({ queryFn: async () => {} });",
       filename,
@@ -53,6 +60,18 @@ tester.run('no-void-query-fn', noVoidQueryFn, {
     },
     {
       ...withQuery('useQuery({ queryFn: async () => (id ? "order" : undefined) });'),
+      errors: [{ messageId: 'voidReturn' }],
+    },
+    {
+      ...withQuery('useQuery({ queryFn: enabled ? async () => {} : skipToken });'),
+      errors: [{ messageId: 'voidReturn' }],
+    },
+    {
+      ...withQuery("useQuery({ 'queryFn': async () => {} });"),
+      errors: [{ messageId: 'voidReturn' }],
+    },
+    {
+      ...withQuery("useQuery({ ['queryFn']: async () => {} });"),
       errors: [{ messageId: 'voidReturn' }],
     },
   ],

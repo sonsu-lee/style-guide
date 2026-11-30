@@ -35,7 +35,7 @@ export function OrderDetailWithKeyFactory({ orderId }: { orderId: string }) {
 }
 
 export function RestOrderDetail({ orderId }: { orderId: string }) {
-  // expect: warning @tanstack/query(no-rest-destructuring) -- The rest object observes every result field.
+  // expect: error sonsu-lee-eslint/no-query-rest-destructuring -- The rest object observes every result field.
   const { data, ...rest } = useQuery(
     queryOptions({
       queryKey: orderKeys.detail(orderId),

@@ -5,6 +5,7 @@ import { preset } from './preset.ts';
 
 const rule = 'sonsu-lee-eslint/no-ignored-rejection';
 const voidRule = 'sonsu-lee-eslint/no-void-query-fn';
+const restRule = 'sonsu-lee-eslint/no-query-rest-destructuring';
 
 describe('preset', () => {
   it('enables the rejection rule for TypeScript only', async () => {
@@ -12,20 +13,21 @@ describe('preset', () => {
 
     const typescript: unknown = await eslint.calculateConfigForFile('src/order.ts');
     const javascript: unknown = await eslint.calculateConfigForFile('src/order.js');
-    expect(typescript).toMatchObject({ rules: { [rule]: [2], [voidRule]: [2] } });
+    expect(typescript).toMatchObject({ rules: { [rule]: [2], [restRule]: [2], [voidRule]: [2] } });
     expect(typescript).toMatchObject({ linterOptions: { reportUnusedDisableDirectives: 0 } });
     expect(javascript).not.toHaveProperty(['rules', rule]);
     expect(javascript).not.toHaveProperty(['rules', voidRule]);
+    expect(javascript).not.toHaveProperty(['rules', restRule]);
   });
 
   it('lets later user configs override its rules', async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
-      overrideConfig: preset({ rules: { [rule]: 'warn', [voidRule]: 'off' } }),
+      overrideConfig: preset({ rules: { [rule]: 'warn', [restRule]: 'off', [voidRule]: 'off' } }),
     });
 
     const typescript: unknown = await eslint.calculateConfigForFile('src/order.ts');
-    expect(typescript).toMatchObject({ rules: { [rule]: [1], [voidRule]: [0] } });
+    expect(typescript).toMatchObject({ rules: { [rule]: [1], [restRule]: [0], [voidRule]: [0] } });
   });
 
   it('lints JavaScript with an unscoped override of the typed rule', async () => {

@@ -35,4 +35,5 @@ export default [
 | Rule | Reports |
 | --- | --- |
 | [`sonsu-lee-eslint/no-ignored-rejection`](docs/rules/no-ignored-rejection.md) | Empty rejection handlers and discarded `undefined` or `null` fallbacks. |
+| [`sonsu-lee-eslint/no-query-rest-destructuring`](docs/rules/no-query-rest-destructuring.md) | Object rest destructuring of a TanStack Query result. |
 | [`sonsu-lee-eslint/no-void-query-fn`](docs/rules/no-void-query-fn.md) | TanStack Query functions that resolve with `void` or `undefined`. |

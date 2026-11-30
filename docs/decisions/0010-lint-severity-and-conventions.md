@@ -36,7 +36,7 @@ The criteria from 0009 still apply to defect rules:
 A suppression carries the rule name and a reason:
 
 ```ts
-// oxlint-disable-next-line @tanstack/query/no-rest-destructuring -- A copied result array does not read the result fields. See #12419.
+// oxlint-disable-next-line @tanstack/query/exhaustive-deps -- The key intentionally omits a value the query function does not read.
 ```
 
 The exception list records the rule, the approved code shape, why the rule reports it, and when to remove the exception. A suppression without a listed exception is a review finding, not an accepted state.

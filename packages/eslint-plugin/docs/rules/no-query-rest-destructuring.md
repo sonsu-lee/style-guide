@@ -1,0 +1,36 @@
+# no-query-rest-destructuring
+
+Report object rest destructuring of a TanStack Query result.
+
+## Rule details
+
+A query result object carries every state field: `data`, `error`, `isPending`, `isFetching`, `isSuccess`, and others. Rest destructuring copies all of them, so the component subscribes to changes it does not read. It also makes the fields that the component does use harder to find.
+
+The rule uses the TypeScript type of the initializer, so it covers both a direct hook call and a result returned from a custom hook.
+
+Examples of code that this rule reports:
+
+```ts
+const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+const { data, ...rest } = order;
+
+const { data, ...rest } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+```
+
+Examples of code that this rule allows:
+
+```ts
+const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+const { data, isPending } = order;
+
+const value = { data: 1, extra: 2 };
+const { data, ...rest } = value;
+```
+
+The rule has no options or autofix. Destructure only the fields the component reads.
+
+## What the rule cannot see
+
+- It reports object patterns with a rest element whose initializer type has a query result name and a `data` property. A query result cast to `unknown`, `object`, or a project type without that name is not reported.
+- It does not inspect rest destructuring in a function parameter or an assignment target.
+- It does not report array rest destructuring, such as `const [first, ...rest] = queries`.

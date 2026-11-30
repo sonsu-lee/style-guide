@@ -4,7 +4,11 @@ import { importedName } from '../utils/imported-name.ts';
 
 function createsCollection(node: ESTree.Node): boolean {
   let current = node;
-  while (current.type === 'TSAsExpression' || current.type === 'TSSatisfiesExpression') {
+  while (
+    current.type === 'TSAsExpression' ||
+    current.type === 'TSSatisfiesExpression' ||
+    current.type === 'TSNonNullExpression'
+  ) {
     current = current.expression;
   }
   switch (current.type) {

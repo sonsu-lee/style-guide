@@ -45,14 +45,30 @@ export const noUncheckedFetch: Rule = {
     const unchecked = new Set<Binding>();
     const testStack: ESTree.Node[] = [];
 
-    function variableOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Binding | null {
+    /** The scope that declares the identifier, or null when it is unresolved. */
+    function scopeOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Scope | null {
       let scope: Scope | null = context.sourceCode.getScope(identifier);
-      while (scope) {
-        const binding = scope.set.get(identifier.name);
-        if (binding) return binding;
-        scope = scope.upper;
-      }
-      return null;
+      while (scope && !scope.set.has(identifier.name)) scope = scope.upper;
+      return scope;
+    }
+
+    function variableOf(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): Binding | null {
+      return scopeOf(identifier)?.set.get(identifier.name) ?? null;
+    }
+
+    /** True for an unconditional assignment beside the declaration that introduced the binding. */
+    function isDirectReassignment(
+      node: Extract<ESTree.Node, { type: 'AssignmentExpression' }>,
+      binding: Binding,
+    ): boolean {
+      const definition = binding.defs[0];
+      if (definition?.type !== 'Variable' || definition.node.type !== 'VariableDeclarator')
+        return false;
+      const declaration = definition.node.parent;
+      if (declaration?.type !== 'VariableDeclaration') return false;
+      const container = declaration.parent;
+      if (container?.type !== 'BlockStatement' && container?.type !== 'Program') return false;
+      return node.parent?.type === 'ExpressionStatement' && node.parent.parent === container;
     }
 
     function hasLocalDefinition(identifier: Extract<ESTree.Node, { type: 'Identifier' }>): boolean {
@@ -83,16 +99,22 @@ export const noUncheckedFetch: Rule = {
       return false;
     }
 
+    /** The static property name, including a string-literal computed key. */
+    function staticPropertyName(
+      member: Extract<ESTree.Node, { type: 'MemberExpression' }>,
+    ): string | null {
+      if (!member.computed) {
+        return member.property.type === 'Identifier' ? member.property.name : null;
+      }
+      return member.property.type === 'Literal' && typeof member.property.value === 'string'
+        ? member.property.value
+        : null;
+    }
+
     function isCheckedProperty(
       member: Extract<ESTree.Node, { type: 'MemberExpression' }>,
     ): boolean {
-      if (!member.computed) {
-        if (member.property.type !== 'Identifier') return false;
-        return member.property.name === 'ok' || member.property.name === 'status';
-      }
-      if (member.property.type !== 'Literal') return false;
-      const name = member.property.value;
-      if (typeof name !== 'string') return false;
+      const name = staticPropertyName(member);
       return name === 'ok' || name === 'status';
     }
 
@@ -115,6 +137,14 @@ export const noUncheckedFetch: Rule = {
         const binding = variableOf(node.id);
         if (binding) unchecked.add(binding);
       },
+      'AssignmentExpression:exit'(node) {
+        // Only a direct fetch reassignment beside the declaration starts tracking; branch-local
+        // or nested assignments must not leak into sibling paths.
+        if (node.operator !== '=' || node.left.type !== 'Identifier') return;
+        const binding = scopeOf(node.left)?.set.get(node.left.name);
+        if (!binding || !isDirectReassignment(node, binding)) return;
+        if (isFetchCall(node.right)) unchecked.add(binding);
+      },
       IfStatement(node) {
         testStack.push(node.test);
       },
@@ -126,9 +156,9 @@ export const noUncheckedFetch: Rule = {
       },
       CallExpression(node) {
         const callee = unwrap(node.callee);
-        if (callee.type !== 'MemberExpression' || callee.computed) return;
-        if (callee.property.type !== 'Identifier') return;
-        if (!Object.hasOwn(bodyReaders, callee.property.name)) return;
+        if (callee.type !== 'MemberExpression') return;
+        const name = staticPropertyName(callee);
+        if (name === null || !Object.hasOwn(bodyReaders, name)) return;
         const receiver = unwrap(callee.object);
         if (receiver.type !== 'Identifier') return;
         const binding = variableOf(receiver);

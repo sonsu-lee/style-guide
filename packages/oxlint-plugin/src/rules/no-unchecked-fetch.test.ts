@@ -88,6 +88,116 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
     },
+    {
+      name: 'checks the response assigned last',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'does not track a fetch reassigned inside a nested function',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          const reload = async () => {
+            response = await fetch('/api/orders');
+          };
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'checks a fetch assigned inside the condition',
+      code: `
+        async function load() {
+          let response;
+          if (!(response = await fetch('/api/orders')).ok) throw new Error('Could not load orders');
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'does not leak a branch-local fetch into the sibling path',
+      code: `
+        async function load(retry: boolean) {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          if (retry) {
+            response = await fetch('/api/orders');
+          } else {
+            return response.json();
+          }
+          return null;
+        }
+      `,
+    },
+    {
+      name: 'does not track a body value assigned from a response',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          let blob;
+          blob = await response.blob();
+          return blob.text();
+        }
+      `,
+    },
+    {
+      name: 'keeps a checked response when it is reassigned to a clone',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          response = response.clone();
+          return response.json();
+        }
+      `,
+    },
+    {
+      name: 'does not track an alias of a checked response',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          let other;
+          other = response;
+          return other.json();
+        }
+      `,
+    },
+    {
+      name: 'clears an alias when the original response is checked',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          let other;
+          other = response;
+          if (!response.ok) throw new Error('Could not load orders');
+          return other.json();
+        }
+      `,
+    },
+    {
+      name: 'clears a chain of aliases when the original is checked',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          let first;
+          let second;
+          first = response;
+          second = first;
+          if (!response.ok) throw new Error('Could not load orders');
+          return second.json();
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -163,6 +273,77 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
       languageOptions: { globals: { fetch: 'readonly' } },
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a body read on a response reassigned from fetch',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          response = await fetch('/api/orders');
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a string-literal computed body reader',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          return response['json']();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a body read on the right side of a reassignment',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          response = await response.json();
+          return response;
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'keeps tracking after a conditional non-fetch reassignment',
+      code: `
+        declare function request(): Promise<{ json: () => Promise<unknown> }>;
+        async function load(useCache: boolean) {
+          let response = await fetch('/api/orders');
+          if (useCache) {
+            response = await request();
+          }
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'keeps tracking when a nested function resets the binding',
+      code: `
+        async function load() {
+          let response = await fetch('/api/orders');
+          const reset = () => {
+            response = null as unknown as Response;
+          };
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a fetch assigned after the declaration',
+      code: `
+        async function load() {
+          let response;
+          response = await fetch('/api/orders');
+          return response.json();
+        }
+      `,
       errors: [{ messageId: 'uncheckedFetch' }],
     },
   ],

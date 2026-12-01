@@ -40,6 +40,8 @@ The rule has no options or autofix. Check `response.ok` or `response.status` bef
 ## What the rule cannot see
 
 - It follows responses assigned directly from `fetch` in the same scope. It does not follow a response passed to a helper, stored on an object, or returned before the body read.
+- It tracks a `=` reassignment beside the declaration. A reassignment inside a branch or a nested function, a conditional that may select a new response, and an alias of the response are not tracked.
+- Checking an alias does not clear the original binding, and checking the original does not clear an alias. Check the binding whose body is read.
 - It recognizes checks in an `if` test. A check inside a callback or lambda in the condition does not count, because the callback may not run.
 - A check in a variable or a custom predicate does not count.
 - It does not report a response that is returned or passed on without a body read; the caller may check it.

@@ -120,3 +120,10 @@ Nest and Hono documentation declare route handlers `async` even when the handler
 `no-await-in-loop` reports an `await` in a regular loop body, a `while` condition, and a `for` condition. It does not report `for await...of` or an `await` inside a nested function. The server profile keeps it as a warning because a transaction, rate limit, or ordering can require sequential awaits. (experiment)
 
 Large Nest or Hono code can still need an exception for a handler that is `async` for an interface reason outside the documented pattern; the server profile's off decision covers the documented code, not every handler. (inference)
+
+## Router and Astro checks
+
+Checked on 2026-12-02 with oxlint 1.90.0, `@tanstack/eslint-plugin-router` 1.162.0, `eslint-plugin-astro` 3.2.3, `astro-eslint-parser` 3.2.0, eslint 10.15.0, TypeScript 6.0.3, and oxfmt 0.75.0. (experiment)
+
+- `@tanstack/eslint-plugin-router` loads as a JS plugin. `create-route-property-order` reports at the configured severity, fixes under `--fix`, and `route-param-names` reports through the same import detection. An aliased import such as `createFileRoute as route` hides both rules, which is why `sonsu-lee/no-router-import-alias` exists.
+- A JS plugin receives its options after `createOnce` runs: read `context.options` inside a visitor. In Oxlint's JS `RuleTester`, `context.options` stays `null` even when a test case sets options; the CLI passes them. Test option behavior through a config file and the CLI, not the JS `RuleTester`.

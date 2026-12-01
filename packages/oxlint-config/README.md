@@ -68,6 +68,10 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | `react` | `false` | React and React Hooks plugin |
 | `nextjs` | `false` | Next.js core-web-vitals rules; enables React |
 | `tanstackQuery` | `false` | Enables React and two cache rules. Install the peer with `pnpm add -D @tanstack/eslint-plugin-query` |
+| `tanstackRouter` | `false` | TanStack Router rules; install the peer with `pnpm add -D @tanstack/eslint-plugin-router` |
+| `reactRouter` | `false` | React Router route-module rules for `app/routes`; bans `react-router-dom` |
+| `tanstackRouter` | `false` | TanStack Router rules; install the peer with `pnpm add -D @tanstack/eslint-plugin-router` |
+| `reactRouter` | `false` | React Router route-module rules for `app/routes`; bans `react-router-dom` |
 | `xstate` | `false` | Five XState v5 machine rules; independent of React |
 | `stylex` | `false` | StyleX rules; install the peer with `pnpm add -D @stylexjs/eslint-plugin` |
 | `vitest` | `false` | Vitest plugin for `*.test.*`, `*.spec.*`, and `*.e2e-spec.*` files |
@@ -321,6 +325,54 @@ useEffect(() => connect(roomId), [roomId]);
 **Profile and severity.** `tanstackQuery` reports `exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, the two property-order rules, and `sonsu-lee/no-query-data-mutation` as errors. The upstream `no-rest-destructuring` is off; the typed `sonsu-lee-eslint/no-query-rest-destructuring` reports object rest without the `useQueries` array false positive (#12419) in TypeScript files when the project runs ESLint with `@sonsu-lee/eslint-config`. `sonsu-lee/no-query-import-alias` is an error, because an alias or re-export hides the call from these rules.
 
 **What it cannot see.** `no-void-query-fn` needs types; Oxlint does not supply them to JS plugins, so the profile does not enable it. A query result returned from a custom hook is covered by the typed rest rule when the project runs ESLint.
+
+### TanStack Router
+
+**Failure it prevents.** Route properties that read inferred types must come before the ones that provide them; reversing the order changes what `loader`, `context`, and search parameters resolve to. A path parameter that is not a JavaScript identifier cannot be read from `params`.
+
+**Reported:** `createFileRoute('/path')({ loader, beforeLoad })`; `createFileRoute('/posts/$post-id')`; an aliased or re-exported `createFileRoute`.
+
+**Allowed:** `beforeLoad` before `loader`; `$postId`; importing each router API under its own name from `@tanstack/*-router`.
+
+**Profile and severity.** `tanstackRouter` warns about `create-route-property-order` (the upstream severity; the rule is fixable) and reports `route-param-names` and `sonsu-lee/no-router-import-alias` as errors. The alias rule exists because the upstream rules find a route creator by its imported name; an alias, a namespace import, or a re-export makes them miss the call.
+
+**What it cannot see.** A wrapper or barrel file that re-exports the router package, and a route creator reached through a variable.
+
+### React Router
+
+**Failure it prevents.** A route module with only an `action` cannot answer a `GET`, so a refresh or a history navigation fails. A typo such as `Loader` or `ErrorBoundry` is an unknown export React Router silently ignores. v8 removed `react-router-dom`, the v6-to-v7 mirror.
+
+**Reported:** a route module that exports `action` or `clientAction` and no loader and no default component; `Loader` or another near miss for a route export; `import { Link } from 'react-router-dom'`.
+
+**Allowed:** an action with a loader or a default component; the documented route exports and helper exports such as `formatPrice`; `react-router/dom`.
+
+**Profile and severity.** `reactRouter` reports `sonsu-lee/no-action-only-route` and the `react-router-dom` ban as errors, and warns about `sonsu-lee/no-misnamed-route-export`. The route-module rules apply to `app/routes/**`, the framework's file-routes layout; a project that keeps route modules elsewhere adds its own `overrides` entry with the same files. `no-misnamed-route-export` reports only near misses; a named `Component` export is not reported and does not count as a component for `no-action-only-route`. Its `allow` option silences a deliberate near-miss name.
+
+**What it cannot see.** A resource route that always redirects before the browser sends a `GET`; a named `Component` export, which React Router v8 does not document and the rules do not count; an unknown export that is not close to a route export.
+
+### TanStack Router
+
+**Failure it prevents.** Route properties that read inferred types must come before the ones that provide them; reversing the order changes what `loader`, `context`, and search parameters resolve to. A path parameter that is not a JavaScript identifier cannot be read from `params`.
+
+**Reported:** `createFileRoute('/path')({ loader, beforeLoad })`; `createFileRoute('/posts/$post-id')`; an aliased or re-exported `createFileRoute`.
+
+**Allowed:** `beforeLoad` before `loader`; `$postId`; importing each router API under its own name from `@tanstack/*-router`.
+
+**Profile and severity.** `tanstackRouter` warns about `create-route-property-order` (the upstream severity; the rule is fixable) and reports `route-param-names` and `sonsu-lee/no-router-import-alias` as errors. The alias rule exists because the upstream rules find a route creator by its imported name; an alias, a namespace import, or a re-export makes them miss the call.
+
+**What it cannot see.** A wrapper or barrel file that re-exports the router package, and a route creator reached through a variable.
+
+### React Router
+
+**Failure it prevents.** A route module with only an `action` cannot answer a `GET`, so a refresh or a history navigation fails. A typo such as `Loader` or `ErrorBoundry` is an unknown export React Router silently ignores. v8 removed `react-router-dom`, the v6-to-v7 mirror.
+
+**Reported:** a route module that exports `action` or `clientAction` and no loader and no default component; `Loader` or another near miss for a route export; `import { Link } from 'react-router-dom'`.
+
+**Allowed:** an action with a loader or a default component; the documented route exports and helper exports such as `formatPrice`; `react-router/dom`.
+
+**Profile and severity.** `reactRouter` reports `sonsu-lee/no-action-only-route` and the `react-router-dom` ban as errors, and warns about `sonsu-lee/no-misnamed-route-export`. The route-module rules apply to `app/routes/**`, the framework's file-routes layout; a project that keeps route modules elsewhere adds its own `overrides` entry with the same files. `no-misnamed-route-export` reports only near misses; a named `Component` export is not reported and does not count as a component for `no-action-only-route`. Its `allow` option silences a deliberate near-miss name.
+
+**What it cannot see.** A resource route that always redirects before the browser sends a `GET`; a named `Component` export, which React Router v8 does not document and the rules do not count; an unknown export that is not close to a route export.
 
 ### XState
 

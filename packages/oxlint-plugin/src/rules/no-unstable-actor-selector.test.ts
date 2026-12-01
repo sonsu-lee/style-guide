@@ -145,5 +145,23 @@ const summary = useSelector(actorRef, (snapshot) =>
       `,
       errors: [{ messageId: 'unstableSelector' }],
     },
+    {
+      name: 'allocates an object behind a non-null assertion',
+      code: `
+import { useSelector } from '@xstate/react';
+
+const summary = useSelector(actorRef, (snapshot) => ({ total: snapshot.context.total })!);
+      `,
+      errors: [{ messageId: 'unstableSelector' }],
+    },
+    {
+      name: 'allocates an array behind an angle-bracket assertion',
+      code: `
+import { useSelector } from '@xstate/react';
+
+const items = useSelector(actorRef, (snapshot) => <readonly number[]>[snapshot.context.total]);
+      `,
+      errors: [{ messageId: 'unstableSelector' }],
+    },
   ],
 });

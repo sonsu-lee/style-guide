@@ -1,12 +1,10 @@
 import type { ESTree, Rule, Scope } from '@oxlint/plugins';
 
+import { unwrapExpression } from '../utils/expression-wrappers.ts';
 import { importedName } from '../utils/imported-name.ts';
 
 function createsCollection(node: ESTree.Node): boolean {
-  let current = node;
-  while (current.type === 'TSAsExpression' || current.type === 'TSSatisfiesExpression') {
-    current = current.expression;
-  }
+  const current = unwrapExpression(node);
   switch (current.type) {
     case 'ObjectExpression':
     case 'ArrayExpression':

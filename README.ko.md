@@ -34,7 +34,7 @@ TypeScript와 타입 정보가 필요한 규칙이 기본으로 켜지며, 이 �
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Oxlint가 JS 플러그인으로 실행하는 커스텀 규칙 |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config) | 타입 정보를 읽는 커스텀 규칙용 ESLint flat config |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` 등 타입 기반 규칙 |
-| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS, CSS Modules, Tailwind CSS v4용 Stylelint 설정 |
+| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS, CSS Modules, Tailwind CSS v4, Astro 컴포넌트용 Stylelint 설정 |
 
 타입 정보를 읽는 커스텀 규칙을 쓸 때만 ESLint를 설치하세요. Oxlint의 내장 타입 기반 규칙에는 ESLint가 필요하지 않습니다. 린터마다 설치가 따로 필요하고, 설정 패키지끼리 서로를 끌어오지는 않습니다.
 

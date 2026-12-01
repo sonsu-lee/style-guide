@@ -28,6 +28,8 @@
     "lint": "oxlint"
   },
   "dependencies": {
+    "postcss-html": "2.0.1",
+    "stylelint-config-html": "2.0.0",
     "stylelint-config-recommended": "19.1.0"
   },
   "devDependencies": {

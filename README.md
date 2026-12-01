@@ -34,7 +34,7 @@ TypeScript with type-aware rules is on by default, which needs `oxlint-tsgolint`
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Custom lint rules, run by Oxlint as a JS plugin |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config) | ESLint flat config for custom rules that read types |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | Typed rules, including `no-ignored-rejection` |
-| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | Stylelint config for CSS, CSS Modules, and Tailwind CSS v4 |
+| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | Stylelint config for CSS, CSS Modules, Tailwind CSS v4, and Astro components |
 
 Install ESLint only for custom rules that read types. Oxlint runs its built-in type-aware rules without ESLint. Each linter is a separate install, and the configs do not pull each other in.
 

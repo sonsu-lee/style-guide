@@ -1,6 +1,6 @@
 # @sonsu-lee/stylelint-config
 
-Shared Stylelint config for CSS, CSS Modules, and Tailwind CSS v4. Use oxfmt for formatting.
+Shared Stylelint config for CSS, CSS Modules, Tailwind CSS v4, and Astro components. Use oxfmt, and Prettier for Astro files, for formatting.
 
 ## Install
 
@@ -14,13 +14,21 @@ In `stylelint.config.mjs`:
 export default { extends: ['@sonsu-lee/stylelint-config'] };
 ```
 
-Run `pnpm exec stylelint '**/*.css'`.
+Run `pnpm exec stylelint '**/*.{css,astro}'`.
 
 ## What it catches
 
 - The browser ignores `colr: red` and `padding: 10pixels`. Stylelint reports the unknown property and unit.
 - A later `margin: 0` resets an earlier `margin-top: 8px` in the same block. Stylelint reports the shorthand override.
 - A misspelled `@tailwnd` is reported, while Tailwind CSS v4 directives such as `@theme` and `@apply` are allowed.
+
+## Astro
+
+`.astro` files are linted through `stylelint-config-html/astro`, which parses the `<style>` block with `postcss-html`. The preset installs `postcss-html`; include `.astro` in the glob:
+
+```sh
+pnpm exec stylelint '**/*.{css,astro}'
+```
 
 ## Tailwind CSS v4
 

@@ -15,7 +15,7 @@ const tailwindAtRules = [
 const tailwindNestingAtRules = ['utility', 'custom-variant'];
 
 const config: Config = {
-  extends: ['stylelint-config-recommended'],
+  extends: ['stylelint-config-recommended', 'stylelint-config-html/astro'],
   rules: {
     // Keep recommended's @media exception and skip Tailwind's @import modifiers and @apply utilities.
     'at-rule-prelude-no-invalid': [true, { ignoreAtRules: ['media', 'import', 'apply'] }],

@@ -21,7 +21,7 @@ Packages are split by the linter that runs them, not by rule topic.
 | `@sonsu-lee/eslint-plugin` | `sonsu-lee-eslint` | Reports ignored rejections |
 | `@sonsu-lee/eslint-config` | — | Flat config for TypeScript files, with an Astro subpath |
 | `@sonsu-lee/oxfmt-config` | — | Planned when formatter settings need to be shared |
-| `@sonsu-lee/stylelint-config` | — | Stylelint preset for CSS, CSS Modules, and Tailwind CSS v4 |
+| `@sonsu-lee/stylelint-config` | — | Stylelint preset for CSS, CSS Modules, Tailwind CSS v4, and Astro components |
 
 ```mermaid
 flowchart LR

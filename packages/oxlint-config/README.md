@@ -110,7 +110,7 @@ await pushToWarehouse(order);
 markSynced(order);
 ```
 
-**Profile and severity.** The type-aware profile reports an error. Return the promise, await it, or attach a rejection handler. The NestJS profile allows `void bootstrap()` in `main.ts`.
+**Profile and severity.** The type-aware profile reports an error. Return the promise, await it, or attach a rejection handler. For `main.ts`, the NestJS profile sets `ignoreVoid`, because the CLI's CommonJS template ends with `void bootstrap()`; any voided promise in that file is allowed.
 
 **What it cannot see.** JavaScript-only presets without type-aware linting and calls on `any` do not provide the promise type this check needs.
 

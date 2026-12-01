@@ -59,7 +59,7 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `ignores` | `[]` | Paths to ignore in addition to `**/dist/**` and `**/coverage/**` |
+| `ignores` | `[]` | Paths to ignore in addition to `**/dist/**`, `**/coverage/**`, and `**/*.astro` |
 | `typescript` | `true` | TypeScript plugin |
 | `typeAware` | same as `typescript` | Type-aware rules, replacing overlapping rules. Needs `typescript` |
 | `node` | `false` | Node.js plugin and globals |

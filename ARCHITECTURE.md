@@ -19,7 +19,7 @@ Packages are split by the linter that runs them, not by rule topic.
 | `@sonsu-lee/oxlint-config` | — | Preset with selectable profiles |
 | `@sonsu-lee/oxlint-plugin` | `sonsu-lee` | AST rules for assertions, conditions, Effects, and XState |
 | `@sonsu-lee/eslint-plugin` | `sonsu-lee-eslint` | Reports ignored rejections |
-| `@sonsu-lee/eslint-config` | — | Flat config for TypeScript files |
+| `@sonsu-lee/eslint-config` | — | Flat config for TypeScript files, with an Astro subpath |
 | `@sonsu-lee/oxfmt-config` | — | Planned when formatter settings need to be shared |
 | `@sonsu-lee/stylelint-config` | — | Stylelint preset for CSS, CSS Modules, and Tailwind CSS v4 |
 
@@ -73,7 +73,7 @@ An external ESLint plugin is enabled in exactly one of `oxlint-config` and `esli
 
 ### `packages/eslint-config`
 
-`src/preset.ts` configures the TypeScript parser and enables only the typed custom rules. User configs come last. The preset does not depend on the Oxlint packages at runtime.
+`src/preset.ts` configures the TypeScript parser and enables only the typed custom rules. `src/typed-rules.ts` shares that rule list with `src/astro.ts`, which exports the `@sonsu-lee/eslint-config/astro` subpath: the astro-eslint-parser config, the plugin's recommended rules, and the typed rules for frontmatter. `src/a11y.ts` selects the a11y rules so the base config's unrelated rules do not make a missing peer look installed. User configs come last. The preset does not depend on the Oxlint packages at runtime.
 
 ### `packages/scenarios`
 

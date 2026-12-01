@@ -30,6 +30,8 @@ These rules stay warnings; they do not need a suppression to pass. Record a supp
 | `promise/always-return` | A fire-and-forget `.then` chain whose result is never read. | The rule cannot tell whether the chain value is used. Prefer an async function when the result is ignored. |
 | `sonsu-lee/no-misnamed-route-export` | A deliberate helper whose name is close to a route export, such as `loaders`. | The rule reports near misses so a typo does not disappear. Add the name to the rule's `allow` option. |
 | `@tanstack/router/create-route-property-order` | A route object whose properties are ordered for readability. | Upstream ships the rule as a warning; the rule is fixable and the order changes type inference. |
+| `astro/no-set-html-directive` | Rendering trusted HTML from a CMS or a local template. | `set:html` is an XSS risk only for untrusted content. |
+| `astro/no-unsafe-inline-scripts` | An inline script the project's CSP policy allows. | The rule points at a CSP-safe pattern, not a defect. |
 
 ## Profile relaxations
 

@@ -16,10 +16,15 @@ interface Diagnostic {
   severity: Finding['severity'];
   labels: { span: { line: number } }[];
 }
+/** Source roots a scenario app can keep files in. */
+function targetDirs(appDir: string): string[] {
+  return ['src', 'app'].filter((dir) => existsSync(join(appDir, dir)));
+}
+
 export function runOxlint(appDir: string): { findings: Finding[]; status: number } {
   const { stdout, stderr, status, error } = spawnSync(
     process.execPath,
-    [oxlintBin, '--format', 'json', 'src'],
+    [oxlintBin, '--format', 'json', ...targetDirs(appDir)],
     { cwd: appDir, encoding: 'utf8' },
   );
   if (error) throw error;
@@ -56,7 +61,7 @@ export function runEslint(appDir: string): Finding[] {
   );
   const { stdout, stderr, status, error } = spawnSync(
     process.execPath,
-    [eslintBin, '--format', 'json', 'src'],
+    [eslintBin, '--format', 'json', ...targetDirs(appDir)],
     { cwd: appDir, encoding: 'utf8' },
   );
   if (error) throw error;

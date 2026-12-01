@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc && tsc -p apps/service && tsc -p apps/react && tsc -p apps/nest && tsc -p apps/hono && tsc -p apps/warnings && tsc -p apps/next && tsc -p apps/query && tsc -p apps/machines",
+    "typecheck": "tsc && tsc -p apps/service && tsc -p apps/react && tsc -p apps/nest && tsc -p apps/hono && tsc -p apps/warnings && tsc -p apps/next && tsc -p apps/query && tsc -p apps/machines && tsc -p apps/astro",
     "lint": "oxlint --disable-nested-config"
   },
   "devDependencies": {
@@ -16,6 +16,7 @@
     "@types/node": "catalog:",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@typescript-eslint/parser": "8.74.0",
     "@xstate/react": "6.1.0",
     "eslint": "10.15.0",
     "hono": "4.13.23",

@@ -1,0 +1,19 @@
+---
+// expect: error astro/no-exports-from-components -- A component module does not export values.
+export const value = 1;
+
+interface Props {
+  title: string;
+}
+
+const promise = Promise.reject(new Error('x'));
+// expect: error sonsu-lee-eslint/no-ignored-rejection -- The rejection is discarded.
+promise.catch(() => {});
+---
+
+<div>{value}</div>
+<!-- expect: warning astro/no-unsafe-inline-scripts -- The fixture checks TypeScript inside a client script. -->
+<script>
+  const count: number = 1;
+  void count;
+</script>

@@ -77,7 +77,7 @@ An external ESLint plugin is enabled in exactly one of `oxlint-config` and `esli
 
 ### `packages/scenarios`
 
-Each app under `apps/` runs the preset against a small consumer project. Tests in `src/` compare the file, line, rule, and severity of every diagnostic with fixture markers and check the exit status.
+Each app under `apps/` runs the preset, or the ESLint Astro subpath, against a small consumer project. Tests in `src/` compare the file, line, rule, and severity of every diagnostic with fixture markers, scan both `src/` and `app/`, and check the exit status.
 
 ## Invariants
 

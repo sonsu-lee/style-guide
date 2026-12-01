@@ -70,8 +70,6 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | `tanstackQuery` | `false` | Enables React and two cache rules. Install the peer with `pnpm add -D @tanstack/eslint-plugin-query` |
 | `tanstackRouter` | `false` | TanStack Router rules; install the peer with `pnpm add -D @tanstack/eslint-plugin-router` |
 | `reactRouter` | `false` | React Router route-module rules for `app/routes`; bans `react-router-dom` |
-| `tanstackRouter` | `false` | TanStack Router rules; install the peer with `pnpm add -D @tanstack/eslint-plugin-router` |
-| `reactRouter` | `false` | React Router route-module rules for `app/routes`; bans `react-router-dom` |
 | `xstate` | `false` | Five XState v5 machine rules; independent of React |
 | `stylex` | `false` | StyleX rules; install the peer with `pnpm add -D @stylexjs/eslint-plugin` |
 | `vitest` | `false` | Vitest plugin for `*.test.*`, `*.spec.*`, and `*.e2e-spec.*` files |

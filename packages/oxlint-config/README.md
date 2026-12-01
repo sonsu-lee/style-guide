@@ -10,7 +10,7 @@ pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 
 Type-aware rules are on by default and run through `oxlint-tsgolint`. Your tsconfig must be compatible with TypeScript 7; the installed `typescript` package may be older. For a JavaScript project, pass `typescript: false` and skip `oxlint-tsgolint`.
 
-Upgrade `oxlint-tsgolint` together with `oxlint`. An older tsgolint panics on a rule that a newer Oxlint hands it, and Oxlint then prints no report at all.
+Upgrade `oxlint-tsgolint` together with `oxlint`: each Oxlint release sets the minimum in its peer range (1.90.0–1.93.0: 7.0.2005, 1.94.0: 7.0.2007, 1.95.0 and newer: 7.0.2008). An older tsgolint panics on a rule that a newer Oxlint hands it, and Oxlint then prints no report at all. npm reports the mismatch as a peer conflict; pnpm installs it with only a warning, so check the pair when you upgrade.
 
 The preset requires Node.js 20.6 or newer: it resolves `@sonsu-lee/oxlint-plugin` with `import.meta.resolve`, which works without a CLI flag from that version.
 

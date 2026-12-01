@@ -26,7 +26,7 @@ import { defineConfig } from 'oxlint';
 export default defineConfig(preset({ node: true }, { rules: { 'no-console': 'off' } }));
 ```
 
-TypeScript と型情報を使うルールが標準で有効になり、これらのルールには `oxlint-tsgolint` が必要です。JavaScript のプロジェクトでは `typescript: false` を渡してください。
+TypeScript と型情報を使うルールが標準で有効になり、これらのルールには `oxlint-tsgolint` が必要です。`oxlint` と `oxlint-tsgolint` は一緒に更新してください。各 Oxlint リリースの peer 範囲が最低バージョンを定めています（1.90.0–1.93.0: 7.0.2005、1.94.0: 7.0.2007、1.95.0 以降: 7.0.2008）。古い tsgolint は panic し、Oxlint はレポートを出力しません。JavaScript のプロジェクトでは `typescript: false` を渡してください。
 
 | パッケージ | 説明 |
 | --- | --- |

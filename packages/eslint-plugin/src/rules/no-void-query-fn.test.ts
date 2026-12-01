@@ -74,5 +74,13 @@ tester.run('no-void-query-fn', noVoidQueryFn, {
       ...withQuery("useQuery({ ['queryFn']: async () => {} });"),
       errors: [{ messageId: 'voidReturn' }],
     },
+    {
+      code: `const before = { queryFn: async () => {} };
+import { useQuery } from '@tanstack/react-query';
+useQuery;
+void before;`,
+      filename,
+      errors: [{ messageId: 'voidReturn' }],
+    },
   ],
 });

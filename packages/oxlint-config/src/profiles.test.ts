@@ -181,6 +181,15 @@ describe('React Router route modules', () => {
     ]);
   });
 
+  it('matches app/routes below the config directory', () => {
+    expect(
+      lint(preset({ typescript: false, reactRouter: true }), 'apps/web/app/routes/posts.tsx'),
+    ).toEqual([
+      'apps/web/app/routes/posts.tsx sonsu-lee(no-action-only-route)',
+      'apps/web/app/routes/posts.tsx sonsu-lee(no-misnamed-route-export)',
+    ]);
+  });
+
   it('accepts names listed in the rule options', () => {
     const rule = 'sonsu-lee/no-misnamed-route-export';
     const reports = preset({ typescript: false }, { rules: { [rule]: 'warn' } });

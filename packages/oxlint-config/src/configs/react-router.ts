@@ -1,9 +1,9 @@
 import type { OxlintConfig } from 'oxlint';
 
 // A route module's location comes from `routes.ts`, which a lint rule cannot read. The default
-// glob is the framework's file-routes layout; a project that keeps route modules elsewhere adds
-// its own override with the same rules.
-const routeModules = ['app/routes/**/*.{js,jsx,ts,tsx}'];
+// glob matches the framework's file-routes layout at any depth; a project that keeps route
+// modules elsewhere adds its own override with the same rules.
+const routeModules = ['**/app/routes/**/*.{js,jsx,ts,tsx}'];
 
 export const reactRouter: OxlintConfig = {
   plugins: [],

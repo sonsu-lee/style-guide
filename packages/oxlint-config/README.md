@@ -344,9 +344,11 @@ useEffect(() => connect(roomId), [roomId]);
 
 **Allowed:** an action with a loader or a default component; the documented route exports and helper exports such as `formatPrice`; `react-router/dom`.
 
-**Profile and severity.** `reactRouter` reports `sonsu-lee/no-action-only-route` and the `react-router-dom` ban as errors, and warns about `sonsu-lee/no-misnamed-route-export`. The route-module rules apply to `app/routes/**`, the framework's file-routes layout; a project that keeps route modules elsewhere adds its own `overrides` entry with the same files. `no-misnamed-route-export` reports only near misses; a named `Component` export is not reported and does not count as a component for `no-action-only-route`. Its `allow` option silences a deliberate near-miss name.
+**Profile and severity.** `reactRouter` reports `sonsu-lee/no-action-only-route` and the `react-router-dom` ban as errors, and warns about `sonsu-lee/no-misnamed-route-export`. The route-module rules apply to `**/app/routes/**`, the framework's file-routes layout at any depth; a project that keeps route modules elsewhere adds its own `overrides` entry with the same files. `no-misnamed-route-export` reports only near misses; a named `Component` export is not reported and does not count as a component for `no-action-only-route`. Its `allow` option silences a deliberate near-miss name; set it in an `overrides` entry for `**/app/routes/**`, because the profile's route-module override replaces a root `rules` entry.
 
 **What it cannot see.** A resource route that always redirects before the browser sends a `GET`; a named `Component` export, which React Router v8 does not document and the rules do not count; an unknown export that is not close to a route export.
+
+**Composition limits.** A project root `no-restricted-imports` replaces the profile's entry, including the `react-router-dom` path, so repeat the ban in the project list. The route-module override also matches modules colocated in a route folder; turn the two rules off for that directory with its own `overrides` entry.
 
 ### XState
 
@@ -438,7 +440,7 @@ preset(
 );
 ```
 
-The rule compares import strings: a relative path is not the same as an alias, and a `paths` entry matches the whole specifier, so cover subpaths with `patterns`. Root rules replace the entire inherited entry, including its path list. The example maps `@/*` to `src/boundaries/*`; override `files` are paths relative to the config, not aliases, and disabling the rule there also lifts the feature pattern. For APIs whose declarations you own, `@deprecated` also lets `typescript/no-deprecated` report use of retired symbols.
+The rule compares import strings: a relative path is not the same as an alias, and a `paths` entry matches the whole specifier, so cover subpaths with `patterns`. Root rules replace the entire inherited entry, including its path list. The `reactRouter` profile uses this rule for its `react-router-dom` ban, so a project list must repeat that path while the profile is on. The example maps `@/*` to `src/boundaries/*`; override `files` are paths relative to the config, not aliases, and disabling the rule there also lifts the feature pattern. For APIs whose declarations you own, `@deprecated` also lets `typescript/no-deprecated` report use of retired symbols.
 
 ## Contributing
 

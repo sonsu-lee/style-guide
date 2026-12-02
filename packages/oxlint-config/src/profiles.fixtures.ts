@@ -59,6 +59,8 @@ export const fixtures: Record<string, string> = {
   'app/routes/ok.tsx':
     'export function loader() { return null; }\nexport function action() { return null; }\n',
   'src/route-allowed.tsx': 'export const Loader = () => null;\n',
+  'apps/web/app/routes/posts.tsx':
+    'export function action() { return null; }\nexport const Loader = () => null;\n',
   'src/orders-query.jsx':
     "import { useQuery } from '@tanstack/react-query';\nexport function useOrder(orderId) { return useQuery({ queryKey: ['order'], queryFn: () => fetch(orderId) }); }\n",
   'src/toggle-machine.js':

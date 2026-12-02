@@ -44,9 +44,11 @@ export const noQueryRestDestructuring: TSESLint.RuleModule<MessageIds> = createR
     }
 
     function isQueryResultType(type: ReturnType<typeof checker.getTypeAtLocation>): boolean {
-      // 1. A narrowed result is a constituent type; a wrapper is not the result itself.
+      // 1. A suspense result can have a query result alias only on the union itself.
+      if (isQueryResultSymbol(type.aliasSymbol) || isQueryResultSymbol(type.symbol)) return true;
+      // 2. A narrowed result may retain only its constituent types.
       if (type.isUnion()) return type.types.some((member) => isQueryResultType(member));
-      return [type.aliasSymbol, type.symbol].some((symbol) => isQueryResultSymbol(symbol));
+      return false;
     }
 
     return {

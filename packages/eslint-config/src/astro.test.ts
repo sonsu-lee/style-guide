@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { a11yRuleNames } from './a11y.ts';
 import { astro } from './astro.ts';
+import { preset } from './preset.ts';
 
 function hasTypedConfig(configs: ReturnType<typeof astro>): boolean {
   return configs.some((config) => config.name === 'sonsu-lee/astro/typed');
@@ -15,6 +16,14 @@ function hasTypedConfig(configs: ReturnType<typeof astro>): boolean {
 
 function ruleNames(configs: ReturnType<typeof astro>): string[] {
   return configs.flatMap((config) => Object.keys(config.rules ?? {}));
+}
+
+function enabledRuleNames(configs: ReturnType<typeof astro>): string[] {
+  return configs.flatMap((config) =>
+    Object.entries(config.rules ?? {})
+      .filter(([, value]) => value !== 'off')
+      .map(([rule]) => rule),
+  );
 }
 
 function createEnv(): NodeJS.ProcessEnv {
@@ -46,7 +55,9 @@ describe('astro', () => {
     });
     expect(parser?.languageOptions?.parserOptions).toHaveProperty('parser');
     expect(hasTypedConfig(configs)).toBe(false);
-    expect(ruleNames(configs).some((rule) => rule.startsWith('sonsu-lee-eslint/'))).toBe(false);
+    expect(
+      enabledRuleNames(configs).filter((rule) => rule.startsWith('sonsu-lee-eslint/')),
+    ).toEqual([]);
   });
 
   it('parses TypeScript frontmatter without a tsconfig', async () => {
@@ -61,6 +72,25 @@ describe('astro', () => {
     );
 
     expect(result?.messages).toEqual([]);
+  });
+
+  it('lints script blocks when composed with the preset', async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [
+        ...preset(),
+        ...astro({ typed: false }),
+        { rules: { 'no-debugger': 'error' } },
+      ],
+    });
+
+    const [result] = await eslint.lintText('---\n---\n<script>debugger;</script>\n', {
+      filePath: 'src/page.astro',
+    });
+
+    expect(result?.messages).toContainEqual(
+      expect.objectContaining({ ruleId: 'no-debugger', severity: 2 }),
+    );
   });
 
   it('throws when a11y is enabled without the peer', () => {

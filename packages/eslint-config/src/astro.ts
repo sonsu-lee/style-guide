@@ -5,7 +5,7 @@ import type { Linter } from 'eslint';
 import astroPlugin from 'eslint-plugin-astro';
 
 import { a11yRuleNames } from './a11y.ts';
-import { typedRules } from './typed-rules.ts';
+import { typedRuleNames, typedRules } from './typed-rules.ts';
 
 export interface AstroOptions {
   /** Type-aware rules for frontmatter. Default `true`; needs a tsconfig that includes the component. */
@@ -52,6 +52,8 @@ function parserConfig(typed: boolean, project: string | true): Linter.Config {
   const parserOptions: Linter.ParserOptions = {
     parser: tsParser,
     extraFileExtensions: ['.astro'],
+    // A consumer may pass a projectService object to `preset()`; it must not reach this parser.
+    projectService: false,
   };
   if (typed) parserOptions.project = project;
   return {
@@ -72,6 +74,14 @@ export function astro(options: AstroOptions = {}): Linter.Config[] {
   const own: Linter.Config[] = [
     { name: 'sonsu-lee/astro/rules', files: astroFiles, rules: astroRules },
     parserConfig(typed, project),
+    {
+      // `<script>` blocks become virtual `*.astro/*.ts` files outside the tsconfig. `preset()`'s
+      // typed entry matches them, so turn off its project service and typed rules for them.
+      name: 'sonsu-lee/astro/scripts',
+      files: ['**/*.astro/*.ts'],
+      languageOptions: { parserOptions: { projectService: false } },
+      rules: Object.fromEntries(typedRuleNames.map((rule) => [rule, 'off'])),
+    },
   ];
   if (typed) {
     own.push({

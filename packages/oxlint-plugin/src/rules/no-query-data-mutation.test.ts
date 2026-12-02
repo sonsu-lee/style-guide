@@ -93,6 +93,17 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
       `),
     },
     {
+      name: 'does not report replacing a query result alias',
+      code: withQuery(`
+        function useOrder() {
+          const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          let copy = order;
+          copy = structuredClone(order);
+          copy.data.items.push(item);
+        }
+      `),
+    },
+    {
       name: 'does not report updating a local value',
       code: withQuery(`
         function useOrder() {

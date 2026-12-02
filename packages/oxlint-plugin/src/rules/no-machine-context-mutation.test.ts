@@ -131,6 +131,34 @@ assign((context) => {
 });
       `,
     },
+    {
+      name: 'copies a context member into a new object',
+      code: `
+import { assign } from 'xstate';
+
+assign(({ context }) => ({ user: Object.assign({}, context.user) }));
+      `,
+    },
+    {
+      name: 'allows non-mutating computed methods on context members',
+      code: `
+import { assign } from 'xstate';
+
+assign(({ context }) => ({ items: context.items['map']((item) => item) }));
+      `,
+    },
+    {
+      name: 'ignores Object.assign writes to an unrelated local object',
+      code: `
+import { assign } from 'xstate';
+
+assign(({ event }) => {
+  const local = {};
+  Object.assign(local, event.patch);
+  return { user: local };
+});
+      `,
+    },
   ],
   invalid: [
     {
@@ -233,6 +261,30 @@ setup({
       normalize();
     },
   },
+});
+      `,
+      errors: [{ messageId: 'contextMutation' }],
+    },
+    {
+      name: 'reports Object.assign writes to a context member',
+      code: `
+import { assign } from 'xstate';
+
+assign(({ context, event }) => {
+  Object.assign(context.user, event.patch);
+  return { user: context.user };
+});
+      `,
+      errors: [{ messageId: 'contextMutation' }],
+    },
+    {
+      name: 'reports computed mutator methods on context members',
+      code: `
+import { assign } from 'xstate';
+
+assign(({ context, event }) => {
+  context.items['push'](event.item);
+  return { items: context.items };
 });
       `,
       errors: [{ messageId: 'contextMutation' }],

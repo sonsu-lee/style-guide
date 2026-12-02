@@ -107,7 +107,7 @@ export default [...preset(), ...astro()];
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Oxlint가 JS 플러그인으로 실행하는 커스텀 규칙 |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config) | 타입 정보를 읽는 커스텀 규칙용 ESLint flat config. 0.2.0부터 Astro 컴포넌트도 지원 |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` 등 타입 기반 규칙 |
-| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS, CSS Modules, Tailwind CSS v4, Astro 컴포넌트용 Stylelint 설정 |
+| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS, CSS Modules, Tailwind CSS v4용 Stylelint 설정. 0.2.0부터 Astro 컴포넌트도 지원 |
 
 `@sonsu-lee/oxlint-config`는 `@sonsu-lee/oxlint-plugin`을, `@sonsu-lee/eslint-config`는 `@sonsu-lee/eslint-plugin`을 함께 설치합니다.
 

@@ -107,7 +107,7 @@ Install each linter you use separately. The configs do not install one another. 
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Custom lint rules, run by Oxlint as a JS plugin |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config) | ESLint flat config for custom rules that read types, and Astro components from 0.2.0 |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | Typed rules, including `no-ignored-rejection` |
-| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | Stylelint config for CSS, CSS Modules, Tailwind CSS v4, and Astro components |
+| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | Stylelint config for CSS, CSS Modules, Tailwind CSS v4, and Astro components from 0.2.0 |
 
 `@sonsu-lee/oxlint-config` installs `@sonsu-lee/oxlint-plugin`, and `@sonsu-lee/eslint-config` installs `@sonsu-lee/eslint-plugin`.
 

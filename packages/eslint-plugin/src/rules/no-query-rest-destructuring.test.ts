@@ -82,6 +82,14 @@ tester.run('no-query-rest-destructuring', noQueryRestDestructuring, {
         const { data, ...rest } = mutation;
       `),
     },
+    {
+      ...withQuery(`
+        import type { UseSuspenseQueryResult } from '@tanstack/react-query';
+        type Wrapped = Omit<{ data: UseSuspenseQueryResult<string>; extra: number }, 'extra'>;
+        const wrapped = {} as Wrapped;
+        const { data, ...rest } = wrapped;
+      `),
+    },
   ],
   invalid: [
     {
@@ -125,6 +133,27 @@ tester.run('no-query-rest-destructuring', noQueryRestDestructuring, {
           queryKey: ['order', id],
           queryFn: () => fetchOrder(id),
         });
+      `),
+      errors: [{ messageId: 'restDestructuring' }],
+    },
+    {
+      ...withQuery(`
+        import { useSuspenseQuery } from '@tanstack/react-query';
+        const order = useSuspenseQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+        if (order.isSuccess) {
+          const { data, ...rest } = order;
+        }
+      `),
+      errors: [{ messageId: 'restDestructuring' }],
+    },
+    {
+      ...withQuery(`
+        import { type UseSuspenseQueryResult, useSuspenseQuery } from '@tanstack/react-query';
+        type OrderResult = UseSuspenseQueryResult<{ id: string }>;
+        function useOrder(): OrderResult {
+          return useSuspenseQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+        }
+        const { data, ...rest } = useOrder();
       `),
       errors: [{ messageId: 'restDestructuring' }],
     },

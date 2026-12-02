@@ -47,6 +47,17 @@ export function orderDetailOptions(id: string) {
   });
 }
 
+export function useSuspenseOrderDetail(id: string) {
+  // expect: error sonsu-lee-eslint/no-query-rest-destructuring -- The rest object observes every suspense result field.
+  const { data, ...rest } = useSuspenseQuery(
+    queryOptions({
+      queryKey: orderKeys.detail(id),
+      queryFn: () => fetchOrder(id),
+    }),
+  );
+  return { data, rest };
+}
+
 export function brokenInfiniteOptions() {
   // expect: error @tanstack/query(infinite-query-property-order) -- queryFn must come before the page-param getters.
   return infiniteQueryOptions({

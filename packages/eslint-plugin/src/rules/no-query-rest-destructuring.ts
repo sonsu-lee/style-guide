@@ -48,6 +48,9 @@ export const noQueryRestDestructuring: TSESLint.RuleModule<MessageIds> = createR
       if (isQueryResultSymbol(type.aliasSymbol) || isQueryResultSymbol(type.symbol)) return true;
       // 2. A narrowed result may retain only its constituent types.
       if (type.isUnion()) return type.types.some((member) => isQueryResultType(member));
+      // 3. DistributiveOmit narrows a suspense result to Omit<T, K>, which hides the result alias.
+      if (type.aliasSymbol?.getName() === 'Omit' && type.aliasTypeArguments?.[0] !== undefined)
+        return isQueryResultType(type.aliasTypeArguments[0]);
       return false;
     }
 

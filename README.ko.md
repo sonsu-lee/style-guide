@@ -2,17 +2,19 @@
 
 [English](README.md) | 한국어 | [日本語](README.ja.md)
 
-린트·포매터 공용 설정과 커스텀 린트 규칙을 모아 둔 저장소입니다.
+Oxlint, ESLint, Stylelint에 공통으로 쓸 설정과 커스텀 린트 규칙을 모았습니다.
 
-제가 JavaScript·TypeScript 프로젝트에서 쓰는 Oxlint 프리셋과 커스텀 규칙을 npm 패키지로 배포합니다.
+제가 JavaScript·TypeScript 프로젝트에서 쓰는 Oxlint, ESLint, Stylelint 설정과 커스텀 규칙을 npm 패키지로 배포합니다.
 
 ## 특징
 
 - **빠릅니다.** 내장 규칙은 타입 정보가 필요한 규칙(tsgolint)까지 Oxlint가 실행합니다. ESLint는 Oxlint로 실행할 수 없는 규칙에만 씁니다.
-- **함수 하나로 설정합니다.** `preset()`이 Oxlint 설정 전체를 만들어 줍니다. Oxlint의 `extends`로는 넘어가지 않는 ignore 패턴과 설정도 들어 있습니다.
-- **포매팅은 하지 않습니다.** 포매팅은 oxfmt가 맡기 때문에 린트 프리셋과 포매터가 서로 부딪히지 않습니다.
+- **함수 하나로 설정합니다.** `preset()`은 Oxlint의 루트 설정을 반환합니다. `extends`로는 상속되지 않는 `ignorePatterns`, `env`, `options.typeAware`도 포함합니다.
+- **린트와 포매팅을 나눕니다.** 포매팅은 oxfmt로 하고, `.astro` 파일에는 Prettier를 씁니다.
 
 ## 시작하기
+
+### Oxlint
 
 ```sh
 pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
@@ -23,30 +25,68 @@ pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 import { preset } from '@sonsu-lee/oxlint-config';
 import { defineConfig } from 'oxlint';
 
-export default defineConfig(preset({ node: true }, { rules: { 'no-console': 'off' } }));
+export default defineConfig(preset({ node: true }, { rules: { 'no-ternary': 'off' } }));
 ```
 
-TypeScript와 타입 정보가 필요한 규칙이 기본으로 켜지며, 이 규칙에는 `oxlint-tsgolint`가 필요합니다. `oxlint`와 `oxlint-tsgolint`는 함께 올리세요. 각 Oxlint 릴리스의 peer 범위가 최소 버전을 정합니다(1.90.0–1.93.0: 7.0.2005, 1.94.0: 7.0.2007, 1.95.0 이상: 7.0.2008). tsgolint가 낡으면 panic이 나고 Oxlint는 보고서를 출력하지 않습니다. JavaScript 프로젝트에서는 `typescript: false`를 넘깁니다.
+`oxlint.config.ts`를 쓰려면 Node.js 22.18 이상이 필요합니다. Node.js 20.6 이상에서는 `oxlint.config.mjs`를 쓸 수 있고, 프로젝트에 `"type": "module"`을 설정했다면 `oxlint.config.js`도 쓸 수 있습니다.
+
+타입 정보를 쓰는 규칙은 기본으로 켜져 있으며 `oxlint-tsgolint`가 필요합니다. tsconfig는 TypeScript 7과 호환되어야 합니다. TypeScript 7은 `baseUrl`과 `moduleResolution: node`를 허용하지 않습니다. `baseUrl`은 제거하고, `moduleResolution`에 `node`를 쓰고 있다면 `bundler`로 바꾸세요.
+
+`oxlint`와 `oxlint-tsgolint`는 함께 업데이트하세요. 필요한 tsgolint 최소 버전은 Oxlint 버전마다 다릅니다(1.90.0–1.93.0: 7.0.2005, 1.94.0: 7.0.2007, 1.95.0 이상: 7.0.2008). tsgolint가 너무 오래되면 실행이 중단되어 Oxlint가 결과를 출력하지 못할 수 있습니다. JavaScript 프로젝트에서는 `typescript: false`를 넘기세요.
+
+프로젝트 루트에서 `pnpm exec oxlint`를 실행하세요.
+
+### ESLint
+
+타입 정보를 읽는 커스텀 규칙을 쓰거나 Astro 컴포넌트를 검사하려면 ESLint를 추가하세요. Oxlint의 내장 타입 기반 규칙에는 ESLint가 필요하지 않습니다. ESLint 파서가 TypeScript 7을 지원하지 않으므로 `typescript@6`을 설치하세요.
+
+```sh
+pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
+```
+
+`eslint.config.mjs`를 만드세요.
+
+```js
+import { preset } from '@sonsu-lee/eslint-config';
+
+export default preset();
+```
+
+`tsconfig.json`이 있는 디렉터리에서 `pnpm exec oxlint && pnpm exec eslint src`를 실행하세요. 소스 디렉터리가 다르면 `src` 대신 tsconfig에 포함된 소스 경로를 지정하세요.
+
+### Stylelint
+
+```sh
+pnpm add -D stylelint @sonsu-lee/stylelint-config
+```
+
+`stylelint.config.mjs`를 만드세요.
+
+```js
+export default { extends: ['@sonsu-lee/stylelint-config'] };
+```
+
+`pnpm exec stylelint '**/*.{css,astro}'`를 실행하세요.
+
+### Astro
+
+Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 [ESLint 패키지 README](packages/eslint-config/README.md#astro)를 참고해 `@sonsu-lee/eslint-config/astro`와 필요한 피어 의존성을 설정하세요. `<style>` 블록은 Stylelint로 검사합니다.
+
+### 패키지
+
+린터는 필요한 것만 각각 설치하세요. 설정 패키지는 서로를 설치하지 않습니다. 전체 설정 방법과 옵션은 각 패키지의 README에 나와 있습니다.
 
 | 패키지 | 설명 |
 | --- | --- |
 | [`@sonsu-lee/oxlint-config`](packages/oxlint-config) | Oxlint 프리셋을 만드는 factory 함수 |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Oxlint가 JS 플러그인으로 실행하는 커스텀 규칙 |
-| [`@sonsu-lee/eslint-config`](packages/eslint-config) | 타입 정보를 읽는 커스텀 규칙용 ESLint flat config |
+| [`@sonsu-lee/eslint-config`](packages/eslint-config) | 타입 정보를 읽는 커스텀 규칙과 Astro 컴포넌트용 ESLint flat config |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` 등 타입 기반 규칙 |
 | [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS, CSS Modules, Tailwind CSS v4, Astro 컴포넌트용 Stylelint 설정 |
 
-타입 정보를 읽는 커스텀 규칙을 쓸 때만 ESLint를 설치하세요. Oxlint의 내장 타입 기반 규칙에는 ESLint가 필요하지 않습니다. 린터마다 설치가 따로 필요하고, 설정 패키지끼리 서로를 끌어오지는 않습니다.
-
-```sh
-# CSS, CSS Modules, Tailwind CSS v4
-pnpm add -D stylelint @sonsu-lee/stylelint-config
-
-# Oxlint 위에 얹는, 타입 정보를 읽는 커스텀 규칙
-pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
-```
-
 `@sonsu-lee/oxlint-config`는 `@sonsu-lee/oxlint-plugin`을, `@sonsu-lee/eslint-config`는 `@sonsu-lee/eslint-plugin`을 함께 설치합니다.
+
+AI 에이전트: 별도 변경으로 `skills/`에 린트 설정 안내가 추가되면 그 안내를 따르세요.
 
 패키지 구조는 [ARCHITECTURE.md](ARCHITECTURE.md)(영어)에, 설계를 이렇게 정한 이유는 [docs/decisions](docs/decisions)(영어)에 있습니다.
 

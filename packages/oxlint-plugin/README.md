@@ -31,8 +31,10 @@ With Yarn PnP, Oxlint cannot resolve a plugin by package name. Pass the resolved
 To use the plugin with ESLint, install it with ESLint and the TypeScript parser:
 
 ```sh
-pnpm add -D eslint @typescript-eslint/parser @sonsu-lee/oxlint-plugin
+pnpm add -D eslint typescript@6 @typescript-eslint/parser @sonsu-lee/oxlint-plugin
 ```
+
+Install TypeScript 6 rather than 7: the typescript-eslint parser does not support TypeScript 7.
 
 In `eslint.config.mjs`, register the plugin for JavaScript and TypeScript files, including JSX:
 

@@ -27,7 +27,7 @@ description: >-
 | TypeScript | Keep the defaults: `typescript` and `typeAware` are on. Set `typeAware: false` only to disable type-aware rules while keeping the TypeScript plugin. |
 | Runtime or framework | Select only matching profiles. Read the option table in the installed `node_modules/@sonsu-lee/oxlint-config/README.md`: options missing from the installed version are ignored without an error. |
 | Next.js or TanStack Query | Select `nextjs` or `tanstackQuery`. Both enable and require `react`. |
-| NestJS | Select `nestjs`. It requires `typescript` and enables and requires `node` and `server`. |
+| NestJS | Select `nestjs`. It requires `typescript` and enables and requires `node` (and `server` on 0.2.0+). |
 | TypeScript with `sonsu-lee-eslint` typed rules needed for ignored rejections, TanStack Query rest destructuring, or void `queryFn` | Add `@sonsu-lee/eslint-config` by default when `tanstackQuery` is selected in a TypeScript project; otherwise add the typed layer only on request. |
 | Astro components | Use the ESLint `./astro` export if supported. |
 | CSS, CSS Modules, Tailwind CSS v4, or Astro styles | Add `@sonsu-lee/stylelint-config`. Astro styles require 0.2.0+. |
@@ -57,7 +57,7 @@ When `.astro` files are present and the installed version supports Astro, follow
 
 ## Config skeletons
 
-`oxlint.config.mts` (Node.js 22.18+). On older Node.js versions, use `oxlint.config.mjs` and pass `-c oxlint.config.mjs` in every Oxlint script. Pass the selected profiles as the first argument and project-specific Oxlint config as the second.
+`oxlint.config.mts` (Node.js 22.18+). On older Node.js versions, use `oxlint.config.mjs` and pass `-c oxlint.config.mjs` in every Oxlint script. The `-c` flag disables nested config lookup, so use one root config with this fallback. Pass the selected profiles as the first argument and project-specific Oxlint config as the second.
 
 ```ts
 import { preset } from '@sonsu-lee/oxlint-config';
@@ -102,10 +102,10 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 1. Wire the selected commands into the consumer's lint scripts and CI: `oxlint`, `eslint src` (substitute the actual paths), and Stylelint with the quoted glob `"**/*.{css,astro}"` on 0.2.0+ or `"**/*.css"` before it.
 2. Create temporary canaries inside the paths those scripts lint:
    - Type-aware Oxlint: `Promise.resolve('canary');` in a TypeScript file must trigger `typescript(no-floating-promises)`.
-   - Oxlint without type-aware rules: a ternary such as `flag ? 1 : 0` must trigger `no-ternary`.
+   - Any Oxlint configuration: a ternary such as `flag ? 1 : 0` must trigger `no-ternary`.
    - Typed ESLint: `await Promise.resolve('canary').catch(() => {});` in a TypeScript module or Astro frontmatter must trigger `sonsu-lee-eslint/no-ignored-rejection`.
    - Untyped Astro: `<div set:html={"<b>"} />` must trigger `astro/no-set-html-directive`.
-   - Stylelint: `.lint-canary { colr: red; }` in CSS or an Astro `<style>` block must trigger `property-no-unknown`.
+   - Stylelint: `.lint-canary { colr: red; }` in CSS or (on 0.2.0+) in an Astro `<style>` block must trigger `property-no-unknown`.
 3. Run each linter separately with its intended arguments. Check the expected diagnostic, not just the exit code, and confirm Oxlint ignores Astro components. Delete all canaries even on failure, then run the normal scripts and report project findings separately from setup failures.
 
 ## Read more

@@ -4,7 +4,10 @@ import { defineConfig } from 'oxlint';
 export default defineConfig({
   jsPlugins: [{ name: 'sonsu-lee', specifier: './src/index.ts' }],
   rules: {
+    'sonsu-lee/no-action-only-route': 'error',
     'sonsu-lee/no-double-assertion': 'error',
+    'sonsu-lee/no-misnamed-route-export': 'warn',
+    'sonsu-lee/no-router-import-alias': 'error',
     'sonsu-lee/prefer-named-conditions': 'warn',
     'sonsu-lee/require-effect-reason': 'error',
     'sonsu-lee/no-machine-context-mutation': 'error',

@@ -40,6 +40,9 @@ With Yarn PnP, Oxlint cannot resolve a plugin by package name. Pass the resolved
 | [no-query-data-mutation](docs/rules/no-query-data-mutation.md) | Report writes to data returned by a TanStack Query hook |
 | [no-unchecked-fetch](docs/rules/no-unchecked-fetch.md) | Report reading a fetch response body without checking its status |
 | [no-query-import-alias](docs/rules/no-query-import-alias.md) | Disallow aliasing, namespace-importing, or re-exporting TanStack Query APIs |
+| [no-router-import-alias](docs/rules/no-router-import-alias.md) | Disallow aliasing, namespace-importing, or re-exporting TanStack Router APIs |
+| [no-action-only-route](docs/rules/no-action-only-route.md) | Disallow a route module that exports only an action |
+| [no-misnamed-route-export](docs/rules/no-misnamed-route-export.md) | Report a route export that is a near miss for an export React Router reads |
 | [no-unstable-actor-selector](docs/rules/no-unstable-actor-selector.md) | Review object or array selectors without a comparator |
 | [prefer-machine-setup](docs/rules/prefer-machine-setup.md) | Review bare `createMachine` calls |
 | [require-invoke-on-error](docs/rules/require-invoke-on-error.md) | Review invokes with a success transition but no failure transition |

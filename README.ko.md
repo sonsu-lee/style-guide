@@ -38,7 +38,7 @@ export default defineConfig(preset({ node: true }, { rules: { 'no-ternary': 'off
 
 ### ESLint
 
-타입 정보를 읽는 커스텀 규칙을 쓰거나 Astro 컴포넌트를 검사하려면 ESLint를 추가하세요. Oxlint의 내장 타입 기반 규칙에는 ESLint가 필요하지 않습니다. ESLint 파서가 TypeScript 7을 지원하지 않으므로 `typescript@6`을 설치하세요.
+타입 정보를 읽는 커스텀 규칙을 쓰려면 ESLint를 추가하세요. `@sonsu-lee/eslint-config` 0.2.0부터는 Astro 컴포넌트도 검사할 수 있습니다. 설정 방법은 [Astro](#astro)를 참고하세요. Oxlint의 내장 타입 기반 규칙에는 ESLint가 필요하지 않습니다. ESLint 파서가 TypeScript 7을 지원하지 않으므로 `typescript@6`을 설치하세요.
 
 ```sh
 pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
@@ -72,7 +72,7 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 `@sonsu-lee/oxlint-config` 0.2.0부터 Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 `@sonsu-lee/eslint-config/astro`를 쓰세요.
 
-아래 Astro 설정에는 `@sonsu-lee/eslint-config`, `@sonsu-lee/oxlint-config`, `@sonsu-lee/stylelint-config`가 모두 0.2.0 이상이어야 합니다. 0.2.0이 npm에 배포된 뒤에 아래 명령을 실행하세요.
+아래 Astro 설정에는 `@sonsu-lee/eslint-config` 0.2.0 이상이 필요합니다. 프로젝트에서 `@sonsu-lee/oxlint-config`나 `@sonsu-lee/stylelint-config`도 쓴다면 쓰는 패키지를 0.2.0으로 올리세요. 0.2.0이 npm에 배포된 뒤에 아래 명령을 실행하세요.
 
 Oxlint나 Stylelint 설정 패키지의 0.1.0을 이미 쓰고 있다면 `pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config`를 실행하세요. 쓰지 않는 설정 패키지는 명령에서 빼세요.
 
@@ -95,7 +95,7 @@ export default [...preset(), ...astro()];
 
 타입 정보를 쓰는 규칙을 실행하려면 tsconfig에 `.astro` 파일이 포함되어야 합니다. Astro의 기본 `include`에는 이미 포함되어 있습니다. 프로젝트에 tsconfig가 없다면 `astro()`에 `{ typed: false }`를 넘기세요. `project` 등 `astro()`의 옵션은 [ESLint 패키지 README](packages/eslint-config/README.md#astro)를 참고하세요.
 
-`@sonsu-lee/stylelint-config` 0.2.0 이상에서는 `pnpm exec stylelint '**/*.{css,astro}'`를 실행해 `<style>` 블록을 검사하세요. Astro용 ESLint 피어 의존성과 Stylelint는 각자 필요한 Node.js 버전을 명시합니다.
+`@sonsu-lee/stylelint-config` 0.2.0 이상에서는 `pnpm exec stylelint '**/*.{css,astro}'`를 실행해 `<style>` 블록을 검사하세요.
 
 ### 패키지
 
@@ -105,7 +105,7 @@ export default [...preset(), ...astro()];
 | --- | --- |
 | [`@sonsu-lee/oxlint-config`](packages/oxlint-config) | Oxlint 프리셋을 만드는 factory 함수 |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Oxlint가 JS 플러그인으로 실행하는 커스텀 규칙 |
-| [`@sonsu-lee/eslint-config`](packages/eslint-config) | 타입 정보를 읽는 커스텀 규칙과 Astro 컴포넌트용 ESLint flat config |
+| [`@sonsu-lee/eslint-config`](packages/eslint-config) | 타입 정보를 읽는 커스텀 규칙용 ESLint flat config. 0.2.0부터 Astro 컴포넌트도 지원 |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` 등 타입 기반 규칙 |
 | [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS, CSS Modules, Tailwind CSS v4, Astro 컴포넌트용 Stylelint 설정 |
 

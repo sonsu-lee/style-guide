@@ -38,7 +38,7 @@ export default defineConfig(preset({ node: true }, { rules: { 'no-ternary': 'off
 
 ### ESLint
 
-型情報を使う自作ルールや Astro コンポーネントの lint には ESLint を使います。Oxlint 組み込みのルールは、型情報を使うものも ESLint なしで実行できます。ESLint のパーサーは TypeScript 7 に対応していないので、`typescript@6` をインストールします。
+型情報を使う自作ルールには ESLint を使います。`@sonsu-lee/eslint-config` 0.2.0 以降では、Astro コンポーネントも lint できます。設定方法は [Astro](#astro) を参照してください。Oxlint 組み込みのルールは、型情報を使うものも ESLint なしで実行できます。ESLint のパーサーは TypeScript 7 に対応していないので、`typescript@6` をインストールします。
 
 ```sh
 pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
@@ -72,7 +72,7 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 `@sonsu-lee/oxlint-config` 0.2.0 以降、Oxlint プリセットは `**/*.astro` を対象外にします。Astro コンポーネントの lint には `@sonsu-lee/eslint-config/astro` を使います。
 
-以下の Astro 設定には、`@sonsu-lee/eslint-config`、`@sonsu-lee/oxlint-config`、`@sonsu-lee/stylelint-config` がいずれも 0.2.0 以上である必要があります。0.2.0 が npm で公開されてから、以下のコマンドを実行してください。
+以下の Astro 設定には `@sonsu-lee/eslint-config` 0.2.0 以上が必要です。`@sonsu-lee/oxlint-config` や `@sonsu-lee/stylelint-config` も使っている場合は、使っている設定パッケージも 0.2.0 に更新してください。0.2.0 が npm で公開されてから、以下のコマンドを実行してください。
 
 Oxlint または Stylelint の設定パッケージを 0.1.0 で使っている場合は、`pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config` を実行してください。使っていない設定パッケージはコマンドから外します。
 
@@ -95,7 +95,7 @@ export default [...preset(), ...astro()];
 
 型情報を使うルールを実行するには、tsconfig の対象に `.astro` ファイルを含めます。Astro の既定の `include` にはすでに含まれています。プロジェクトに tsconfig がない場合は、`astro()` に `{ typed: false }` を渡してください。`project` などの `astro()` のオプションは、[ESLint パッケージの README](packages/eslint-config/README.md#astro) を参照してください。
 
-`@sonsu-lee/stylelint-config` 0.2.0 以降では、`pnpm exec stylelint '**/*.{css,astro}'` を実行して `<style>` ブロックを検査します。Astro 用の ESLint ピア依存パッケージと Stylelint は、それぞれ必要な Node.js のバージョンを指定しています。
+`@sonsu-lee/stylelint-config` 0.2.0 以降では、`pnpm exec stylelint '**/*.{css,astro}'` を実行して `<style>` ブロックを検査します。
 
 ### パッケージ
 
@@ -105,7 +105,7 @@ export default [...preset(), ...astro()];
 | --- | --- |
 | [`@sonsu-lee/oxlint-config`](packages/oxlint-config) | Oxlint プリセットの factory |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Oxlint が JS プラグインとして実行する自作ルール |
-| [`@sonsu-lee/eslint-config`](packages/eslint-config) | 型情報を使う自作ルールと Astro コンポーネント向けの ESLint flat config |
+| [`@sonsu-lee/eslint-config`](packages/eslint-config) | 型情報を使う自作ルール向けの ESLint flat config。0.2.0 以降は Astro コンポーネントにも対応 |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` などの型情報を使うルール |
 | [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS、CSS Modules、Tailwind CSS v4、Astro コンポーネント向けの Stylelint 設定 |
 

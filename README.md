@@ -38,7 +38,7 @@ From the project root, run `pnpm exec oxlint`.
 
 ### ESLint
 
-Add ESLint for custom rules that read types or to lint Astro components. Oxlint runs its built-in type-aware rules without ESLint. Install `typescript@6` because the ESLint parser does not support TypeScript 7.
+Add ESLint for custom rules that read types. From `@sonsu-lee/eslint-config` 0.2.0, it also lints Astro components; see [Astro](#astro). Oxlint runs its built-in type-aware rules without ESLint. Install `typescript@6` because the ESLint parser does not support TypeScript 7.
 
 ```sh
 pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
@@ -72,7 +72,7 @@ Run `pnpm exec stylelint '**/*.css'`.
 
 From `@sonsu-lee/oxlint-config` 0.2.0, the Oxlint preset ignores `**/*.astro`. To lint Astro components, use the `@sonsu-lee/eslint-config/astro` export.
 
-The Astro setup below requires `@sonsu-lee/eslint-config`, `@sonsu-lee/oxlint-config`, and `@sonsu-lee/stylelint-config` 0.2.0 or newer. Wait until 0.2.0 is published to npm before running these commands.
+The Astro setup below needs `@sonsu-lee/eslint-config` 0.2.0 or newer. If the project also uses `@sonsu-lee/oxlint-config` or `@sonsu-lee/stylelint-config`, upgrade those to 0.2.0 as well. Wait until 0.2.0 is published to npm before running these commands.
 
 If your project already uses the Oxlint or Stylelint config at 0.1.0, run `pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config`, omitting any config your project does not use.
 
@@ -95,7 +95,7 @@ From the project root, run `pnpm exec eslint src`.
 
 For type-aware linting, the tsconfig must include `.astro` files. Astro's default `include` covers them. Pass `{ typed: false }` to `astro()` when the project has no tsconfig. See the [ESLint package README](packages/eslint-config/README.md#astro) for `astro()` options such as `project`.
 
-With `@sonsu-lee/stylelint-config` 0.2.0 or newer, run `pnpm exec stylelint '**/*.{css,astro}'` to check `<style>` blocks. The Astro ESLint peers and Stylelint each declare their own Node.js version requirements.
+With `@sonsu-lee/stylelint-config` 0.2.0 or newer, run `pnpm exec stylelint '**/*.{css,astro}'` to check `<style>` blocks.
 
 ### Packages
 
@@ -105,7 +105,7 @@ Install each linter you use separately. The configs do not install one another. 
 | --- | --- |
 | [`@sonsu-lee/oxlint-config`](packages/oxlint-config) | Oxlint preset factory |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Custom lint rules, run by Oxlint as a JS plugin |
-| [`@sonsu-lee/eslint-config`](packages/eslint-config) | ESLint flat config for custom rules that read types and for Astro components |
+| [`@sonsu-lee/eslint-config`](packages/eslint-config) | ESLint flat config for custom rules that read types, and Astro components from 0.2.0 |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | Typed rules, including `no-ignored-rejection` |
 | [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | Stylelint config for CSS, CSS Modules, Tailwind CSS v4, and Astro components |
 

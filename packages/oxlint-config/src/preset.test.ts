@@ -10,7 +10,13 @@ describe('preset', () => {
   it('keeps the default ignores when the user adds more', () => {
     const config = preset({ ignores: ['gen/**'] }, { ignorePatterns: ['tmp/**'] });
 
-    expect(config.ignorePatterns).toEqual(['**/dist/**', '**/coverage/**', 'gen/**', 'tmp/**']);
+    expect(config.ignorePatterns).toEqual([
+      '**/dist/**',
+      '**/coverage/**',
+      '**/*.astro',
+      'gen/**',
+      'tmp/**',
+    ]);
   });
 
   it('places user extends after the preset configs so they take precedence', () => {

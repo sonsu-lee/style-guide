@@ -16,6 +16,10 @@
     ".": {
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
+    },
+    "./astro": {
+      "types": "./dist/astro.d.mts",
+      "default": "./dist/astro.mjs"
     }
   },
   "publishConfig": {
@@ -34,8 +38,12 @@
   },
   "devDependencies": {
     "@sonsu-lee/oxlint-config": "workspace:^",
+    "@types/node": "catalog:",
     "@typescript-eslint/rule-tester": "8.74.0",
+    "astro-eslint-parser": "3.2.0",
     "eslint": "10.15.0",
+    "eslint-plugin-astro": "3.2.3",
+    "eslint-plugin-jsx-a11y-x": "0.2.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "tsdown": "catalog:",
@@ -43,7 +51,21 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "astro-eslint-parser": ">=3.2.0",
     "eslint": "^9.0.0 || ^10.0.0",
+    "eslint-plugin-astro": ">=3.2.3",
+    "eslint-plugin-jsx-a11y-x": ">=0.2.0",
     "typescript": ">=4.8.4 <6.1.0"
+  },
+  "peerDependenciesMeta": {
+    "astro-eslint-parser": {
+      "optional": true
+    },
+    "eslint-plugin-astro": {
+      "optional": true
+    },
+    "eslint-plugin-jsx-a11y-x": {
+      "optional": true
+    }
   }
 }

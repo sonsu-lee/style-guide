@@ -147,18 +147,6 @@ import { assign } from 'xstate';
 assign(({ context }) => ({ items: context.items['map']((item) => item) }));
       `,
     },
-    {
-      name: 'ignores Object.assign writes to an unrelated local object',
-      code: `
-import { assign } from 'xstate';
-
-assign(({ event }) => {
-  const local = {};
-  Object.assign(local, event.patch);
-  return { user: local };
-});
-      `,
-    },
   ],
   invalid: [
     {

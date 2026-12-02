@@ -34,7 +34,7 @@ description: >-
 
 Explicitly disabling a required profile throws, as does `{ typescript: false, typeAware: true }`.
 
-`server`, `tanstackRouter`, `reactRouter`, `stylex`, and Astro support start in 0.2.0. If the installed version is older, report any missing profile or Astro support instead of configuring it. If the installed Oxlint preset lacks the `.astro` ignore, pass `ignores: ['**/*.astro']` to `preset` so Oxlint does not parse components as JavaScript.
+`server`, `tanstackRouter`, `reactRouter`, `stylex`, the typed TanStack Query ESLint rules, and Astro support start in 0.2.0. If the installed version is older, report any missing profile or Astro support instead of configuring it. Do not add ESLint for `tanstackQuery` by default when the installed version lacks those rules. If the installed Oxlint preset lacks the `.astro` ignore, pass `ignores: ['**/*.astro']` to `preset` so Oxlint does not parse components as JavaScript.
 
 ## Install
 
@@ -99,7 +99,7 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 ## Verify
 
-1. Wire the selected commands into the consumer's lint scripts and CI: `oxlint`, `eslint src` (substitute the actual paths), and Stylelint with the quoted glob `'**/*.{css,astro}'` on 0.2.0+ or `'**/*.css'` before it.
+1. Wire the selected commands into the consumer's lint scripts and CI: `oxlint`, `eslint src` (substitute the actual paths), and Stylelint with the quoted glob `"**/*.{css,astro}"` on 0.2.0+ or `"**/*.css"` before it.
 2. Create temporary canaries inside the paths those scripts lint:
    - Type-aware Oxlint: `Promise.resolve('canary');` in a TypeScript file must trigger `typescript(no-floating-promises)`.
    - Oxlint without type-aware rules: a ternary such as `flag ? 1 : 0` must trigger `no-ternary`.

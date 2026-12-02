@@ -1,6 +1,6 @@
 # @sonsu-lee/eslint-config
 
-Run the `sonsu-lee-eslint` rules that need TypeScript types and cannot run in Oxlint. Keep `@sonsu-lee/oxlint-config` for the rest of your lint rules.
+The preset enables three type-aware rules from [`@sonsu-lee/eslint-plugin`](../eslint-plugin/README.md) as errors: `sonsu-lee-eslint/no-ignored-rejection`, `sonsu-lee-eslint/no-query-rest-destructuring`, and `sonsu-lee-eslint/no-void-query-fn`. These rules cannot run in Oxlint. Keep `@sonsu-lee/oxlint-config` for the rest of your lint rules.
 
 ## Install
 
@@ -74,3 +74,5 @@ export default [
 
 - `{ a11y: true }` adds the jsx-a11y rules; install `eslint-plugin-jsx-a11y-x` first (the fork that supports ESLint 10). The subpath throws when the peer is missing instead of silently adding no rules.
 - `astro check` is Astro's official type checker. It does not replace these type-aware lint rules.
+
+See the [root README](../../README.md) for how the packages fit together.

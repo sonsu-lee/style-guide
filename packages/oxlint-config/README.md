@@ -8,11 +8,11 @@ Oxlint preset with selectable profiles and per-project rule settings.
 pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 ```
 
-Type-aware rules are on by default and run through `oxlint-tsgolint`. Your tsconfig must be compatible with TypeScript 7; the installed `typescript` package may be older. For a JavaScript project, pass `typescript: false` and skip `oxlint-tsgolint`.
+Type-aware rules are on by default and run through `oxlint-tsgolint`. Your tsconfig must be compatible with TypeScript 7; the installed `typescript` package may be older. For a JavaScript project, pass `typescript: false` to turn off the TypeScript and type-aware rules. `oxlint-tsgolint` is still a required peer dependency.
 
 Upgrade `oxlint-tsgolint` together with `oxlint`: each Oxlint release sets the minimum in its peer range (1.90.0–1.93.0: 7.0.2005, 1.94.0: 7.0.2007, 1.95.0 and newer: 7.0.2008). An older tsgolint panics on a rule that a newer Oxlint hands it, and Oxlint then prints no report at all. npm reports the mismatch as a peer conflict; pnpm installs it with only a warning, so check the pair when you upgrade.
 
-The preset requires Node.js 20.6 or newer: it resolves `@sonsu-lee/oxlint-plugin` with `import.meta.resolve`, which works without a CLI flag from that version.
+The preset uses `import.meta.resolve` to resolve `@sonsu-lee/oxlint-plugin`, which requires Node.js 20.6 or newer. Oxlint needs Node.js 22.18 or newer to load a `.ts` or `.mts` config, such as the example below. A JSON config cannot call `preset()`.
 
 ## Usage
 
@@ -22,7 +22,7 @@ import { preset } from '@sonsu-lee/oxlint-config';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig(
-  preset({ node: true, vitest: true, ignores: ['gen/**'] }, { rules: { 'no-console': 'off' } }),
+  preset({ node: true, vitest: true, ignores: ['gen/**'] }, { rules: { 'no-ternary': 'off' } }),
 );
 ```
 
@@ -67,7 +67,7 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | `browser` | `false` | Browser globals |
 | `react` | `false` | React and React Hooks plugin |
 | `nextjs` | `false` | Next.js core-web-vitals rules; enables React |
-| `tanstackQuery` | `false` | Enables React and two cache rules. Install the peer with `pnpm add -D @tanstack/eslint-plugin-query` |
+| `tanstackQuery` | `false` | Enables React and the [TanStack Query rules](#tanstack-query). Install the peer with `pnpm add -D @tanstack/eslint-plugin-query` |
 | `tanstackRouter` | `false` | TanStack Router rules; install the peer with `pnpm add -D @tanstack/eslint-plugin-router` |
 | `reactRouter` | `false` | React Router route-module rules for `app/routes`; bans `react-router-dom` |
 | `xstate` | `false` | Five XState v5 machine rules; independent of React |
@@ -75,7 +75,7 @@ Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `pe
 | `vitest` | `false` | Vitest plugin for `*.test.*`, `*.spec.*`, and `*.e2e-spec.*` files |
 | `nestjs` | `false` | Allows code the NestJS CLI generates. Needs `typescript` and turns on `node` and `server` |
 
-Passing `typescript: false` with `typeAware: true` or `nestjs: true`, or `node: false` or `server: false` with `nestjs: true`, throws an error. Why the preset uses these categories, and when a profile changes a rule, is described in [ADR 0005](../../docs/decisions/0005-profile-rule-sources.md).
+The preset throws if you pass `typescript: false` with `typeAware: true` or `nestjs: true`. It also throws if you pass `node: false` or `server: false` with `nestjs: true`, or `react: false` with `nextjs: true` or `tanstackQuery: true`. Why the preset uses these categories, and when a profile changes a rule, is described in [ADR 0005](../../docs/decisions/0005-profile-rule-sources.md).
 
 If both arguments set `typeAware`, `userConfig.options.typeAware` wins. The same TypeScript requirement applies to that value.
 
@@ -445,6 +445,8 @@ The rule compares import strings: a relative path is not the same as an alias, a
 ## Contributing
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+See the [root README](../../README.md) for how the packages fit together.
 
 ## License
 

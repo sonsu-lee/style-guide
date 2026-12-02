@@ -39,8 +39,10 @@ pnpm exec stylelint '**/*.{css,astro}'
 
 ## CSS Modules
 
-The preset allows `:global`, `:local`, `:export`, `:import()`, `composes`, and `@value` only in `*.module.css`. Properties in `:export` and `:import()` blocks may be arbitrary token names. If a token name is also a CSS property, Stylelint still validates its value against that property's CSS syntax.
+The preset allows `:global`, `:local`, `:export`, `:import()`, `composes`, and `@value` in `*.module.css`. Of these, only `:global` is also allowed in `*.astro` files. Properties in `:export` and `:import()` blocks may be arbitrary token names. If a token name is also a CSS property, Stylelint still validates its value against that property's CSS syntax.
 
 Stylelint does not substitute local or imported `@value` tokens when it validates CSS declarations. For example, `@value accent: #246` is allowed, but `color: accent` is reported by `declaration-property-value-no-unknown`. The rule stays on so it can still catch typos in CSS values.
 
 The preset extends `stylelint-config-recommended`. It does not configure property ordering or support SCSS.
+
+See the [root README](../../README.md) for how the packages fit together.

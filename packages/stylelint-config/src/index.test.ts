@@ -7,7 +7,9 @@ import { expect, test } from 'vitest';
 import config from './index.ts';
 
 const fixtures = new URL('../fixtures/', import.meta.url);
-const files = (await readdir(fixtures)).filter((file) => file.endsWith('.css'));
+const files = (await readdir(fixtures)).filter(
+  (file) => file.endsWith('.css') || file.endsWith('.astro'),
+);
 
 function expectedDiagnostics(source: string): string[] {
   return source.split('\n').flatMap((line, index) => {

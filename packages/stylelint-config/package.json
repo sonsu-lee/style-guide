@@ -1,7 +1,7 @@
 {
   "name": "@sonsu-lee/stylelint-config",
   "version": "0.2.0",
-  "description": "Stylelint preset for CSS, CSS Modules, and Tailwind CSS v4",
+  "description": "Stylelint preset for CSS, CSS Modules, Tailwind CSS v4, and Astro components",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -28,6 +28,8 @@
     "lint": "oxlint"
   },
   "dependencies": {
+    "postcss-html": "2.0.1",
+    "stylelint-config-html": "2.0.0",
     "stylelint-config-recommended": "19.1.0"
   },
   "devDependencies": {

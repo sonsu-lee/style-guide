@@ -39,5 +39,9 @@ ruleTester.run('no-misnamed-route-export', noMisnamedRouteExport, {
       code: 'function loader() { return null; }\nexport { loader as Loader };',
       errors: [{ messageId: 'misnamed', data: { name: 'Loader', expected: 'loader' } }],
     },
+    {
+      code: 'const handlers = { Loader: () => null };\nexport const { Loader } = handlers;',
+      errors: [{ messageId: 'misnamed', data: { name: 'Loader', expected: 'loader' } }],
+    },
   ],
 });

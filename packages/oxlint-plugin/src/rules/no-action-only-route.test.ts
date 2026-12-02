@@ -19,6 +19,7 @@ ruleTester.run('no-action-only-route', noActionOnlyRoute, {
     'function Page() { return null; }\nexport { Page as default };\nexport function action() { return null; }',
     "export { default } from './page';\nexport { action } from './page';",
     "export * from './route.server';\nexport function action() { return null; }",
+    'const handlers = { loader: () => null };\nexport const { loader } = handlers;\nexport const action = () => null;',
   ],
   invalid: [
     {
@@ -31,6 +32,10 @@ ruleTester.run('no-action-only-route', noActionOnlyRoute, {
     },
     {
       code: 'export async function action() { return null; }\nexport const Loader = () => null;',
+      errors: [{ messageId: 'actionOnly' }],
+    },
+    {
+      code: 'const handlers = { action: () => null };\nexport const { action } = handlers;',
       errors: [{ messageId: 'actionOnly' }],
     },
   ],

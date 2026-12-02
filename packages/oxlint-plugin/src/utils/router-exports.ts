@@ -14,6 +14,38 @@ function exportedName(node: ESTree.ModuleExportName): string {
   return node.value;
 }
 
+// A destructured export publishes its bound identifiers, so collect the names inside the pattern.
+function addBindingNames(
+  pattern: ESTree.BindingPattern | ESTree.BindingRestElement,
+  node: ESTree.Node,
+  exports: Map<string, ESTree.Node>,
+): void {
+  switch (pattern.type) {
+    case 'Identifier':
+      exports.set(pattern.name, node);
+      return;
+    case 'ObjectPattern':
+      for (const property of pattern.properties) {
+        addBindingNames(
+          property.type === 'Property' ? property.value : property.argument,
+          node,
+          exports,
+        );
+      }
+      return;
+    case 'ArrayPattern':
+      for (const element of pattern.elements) {
+        if (element) addBindingNames(element, node, exports);
+      }
+      return;
+    case 'AssignmentPattern':
+      addBindingNames(pattern.left, node, exports);
+      return;
+    case 'RestElement':
+      addBindingNames(pattern.argument, node, exports);
+  }
+}
+
 /** Collects the value exports a React Router route module reads, with their declaration nodes. */
 export function collectRouteExports(program: ESTree.Program): RouteExports {
   const exports = new Map<string, ESTree.Node>();
@@ -36,7 +68,7 @@ export function collectRouteExports(program: ESTree.Program): RouteExports {
         exports.set(declaration.id.name, declaration);
       } else if (declaration.type === 'VariableDeclaration') {
         for (const declarator of declaration.declarations) {
-          if (declarator.id.type === 'Identifier') exports.set(declarator.id.name, declarator);
+          addBindingNames(declarator.id, declarator, exports);
         }
       }
       continue;

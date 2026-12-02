@@ -66,18 +66,20 @@ pnpm add -D stylelint @sonsu-lee/stylelint-config
 export default { extends: ['@sonsu-lee/stylelint-config'] };
 ```
 
-`pnpm exec stylelint '**/*.{css,astro}'`를 실행하세요.
+`pnpm exec stylelint '**/*.css'`를 실행하세요.
 
 ### Astro
 
-Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 `@sonsu-lee/eslint-config/astro`를 쓰세요.
+`@sonsu-lee/oxlint-config` 0.2.0부터 Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 `@sonsu-lee/eslint-config/astro`를 쓰세요.
 
 아래 Astro 설정에는 `@sonsu-lee/eslint-config`, `@sonsu-lee/oxlint-config`, `@sonsu-lee/stylelint-config`가 모두 0.2.0 이상이어야 합니다. 0.2.0이 npm에 배포된 뒤에 아래 명령을 실행하세요.
+
+Oxlint나 Stylelint 설정 패키지의 0.1.0을 이미 쓰고 있다면 `pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config`를 실행하세요. 쓰지 않는 설정 패키지는 명령에서 빼세요.
 
 먼저 위 ESLint 설정에 따라 `typescript@6`과 `@sonsu-lee/eslint-config`를 설치하세요. 그런 다음 ESLint 10과 Astro용 피어 의존성을 설치하세요.
 
 ```sh
-pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config@^0.2.0
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
 ```
 
 `eslint.config.mjs`에서 `preset()` 뒤에 `astro()`를 추가하세요.
@@ -93,7 +95,7 @@ export default [...preset(), ...astro()];
 
 타입 정보를 쓰는 규칙을 실행하려면 tsconfig에 `.astro` 파일이 포함되어야 합니다. Astro의 기본 `include`에는 이미 포함되어 있습니다. 프로젝트에 tsconfig가 없다면 `astro()`에 `{ typed: false }`를 넘기세요. `project` 등 `astro()`의 옵션은 [ESLint 패키지 README](packages/eslint-config/README.md#astro)를 참고하세요.
 
-`<style>` 블록은 Stylelint가 검사합니다. Astro용 ESLint 피어 의존성과 Stylelint는 각자 필요한 Node.js 버전을 명시합니다.
+`@sonsu-lee/stylelint-config` 0.2.0 이상에서는 `pnpm exec stylelint '**/*.{css,astro}'`를 실행해 `<style>` 블록을 검사하세요. Astro용 ESLint 피어 의존성과 Stylelint는 각자 필요한 Node.js 버전을 명시합니다.
 
 ### 패키지
 
@@ -109,7 +111,7 @@ export default [...preset(), ...astro()];
 
 `@sonsu-lee/oxlint-config`는 `@sonsu-lee/oxlint-plugin`을, `@sonsu-lee/eslint-config`는 `@sonsu-lee/eslint-plugin`을 함께 설치합니다.
 
-AI 에이전트: 별도 변경으로 `skills/`에 린트 설정 안내가 추가되면 그 안내를 따르세요.
+AI 에이전트: `skills/`에 린트 설정 스킬이 있으면 읽으세요.
 
 패키지 구조는 [ARCHITECTURE.md](ARCHITECTURE.md)(영어)에, 설계를 이렇게 정한 이유는 [docs/decisions](docs/decisions)(영어)에 있습니다.
 

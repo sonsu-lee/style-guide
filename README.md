@@ -66,18 +66,20 @@ Create `stylelint.config.mjs`:
 export default { extends: ['@sonsu-lee/stylelint-config'] };
 ```
 
-Run `pnpm exec stylelint '**/*.{css,astro}'`.
+Run `pnpm exec stylelint '**/*.css'`.
 
 ### Astro
 
-The Oxlint preset ignores `**/*.astro`. To lint Astro components, use the `@sonsu-lee/eslint-config/astro` export.
+From `@sonsu-lee/oxlint-config` 0.2.0, the Oxlint preset ignores `**/*.astro`. To lint Astro components, use the `@sonsu-lee/eslint-config/astro` export.
 
 The Astro setup below requires `@sonsu-lee/eslint-config`, `@sonsu-lee/oxlint-config`, and `@sonsu-lee/stylelint-config` 0.2.0 or newer. Wait until 0.2.0 is published to npm before running these commands.
+
+If your project already uses the Oxlint or Stylelint config at 0.1.0, run `pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config`, omitting any config your project does not use.
 
 Start with the ESLint setup above, which installs `typescript@6` and `@sonsu-lee/eslint-config`. Then install ESLint 10 and the Astro peers:
 
 ```sh
-pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config@^0.2.0
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
 ```
 
 In `eslint.config.mjs`, add `astro()` after `preset()`:
@@ -93,7 +95,7 @@ From the project root, run `pnpm exec eslint src`.
 
 For type-aware linting, the tsconfig must include `.astro` files. Astro's default `include` covers them. Pass `{ typed: false }` to `astro()` when the project has no tsconfig. See the [ESLint package README](packages/eslint-config/README.md#astro) for `astro()` options such as `project`.
 
-Stylelint checks the `<style>` blocks. The Astro ESLint peers and Stylelint each declare their own Node.js version requirements.
+With `@sonsu-lee/stylelint-config` 0.2.0 or newer, run `pnpm exec stylelint '**/*.{css,astro}'` to check `<style>` blocks. The Astro ESLint peers and Stylelint each declare their own Node.js version requirements.
 
 ### Packages
 
@@ -109,7 +111,7 @@ Install each linter you use separately. The configs do not install one another. 
 
 `@sonsu-lee/oxlint-config` installs `@sonsu-lee/oxlint-plugin`, and `@sonsu-lee/eslint-config` installs `@sonsu-lee/eslint-plugin`.
 
-AI agents: follow the lint setup guidance under `skills/` when it is available (added in a separate change).
+AI agents: read the lint setup skill in `skills/` when it is present.
 
 How the packages fit together: [ARCHITECTURE.md](ARCHITECTURE.md). Why they are built this way: [docs/decisions](docs/decisions).
 

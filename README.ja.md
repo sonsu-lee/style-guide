@@ -66,18 +66,20 @@ pnpm add -D stylelint @sonsu-lee/stylelint-config
 export default { extends: ['@sonsu-lee/stylelint-config'] };
 ```
 
-`pnpm exec stylelint '**/*.{css,astro}'` を実行します。
+`pnpm exec stylelint '**/*.css'` を実行します。
 
 ### Astro
 
-Oxlint プリセットは `**/*.astro` を対象外にしています。Astro コンポーネントの lint には `@sonsu-lee/eslint-config/astro` を使います。
+`@sonsu-lee/oxlint-config` 0.2.0 以降、Oxlint プリセットは `**/*.astro` を対象外にします。Astro コンポーネントの lint には `@sonsu-lee/eslint-config/astro` を使います。
 
 以下の Astro 設定には、`@sonsu-lee/eslint-config`、`@sonsu-lee/oxlint-config`、`@sonsu-lee/stylelint-config` がいずれも 0.2.0 以上である必要があります。0.2.0 が npm で公開されてから、以下のコマンドを実行してください。
+
+Oxlint または Stylelint の設定パッケージを 0.1.0 で使っている場合は、`pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config` を実行してください。使っていない設定パッケージはコマンドから外します。
 
 まず、上の ESLint の手順に従って `typescript@6` と `@sonsu-lee/eslint-config` をインストールします。次に、ESLint 10 と Astro 用のピア依存関係をインストールします。
 
 ```sh
-pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config@^0.2.0
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
 ```
 
 `eslint.config.mjs` で `preset()` の後に `astro()` を追加します。
@@ -93,7 +95,7 @@ export default [...preset(), ...astro()];
 
 型情報を使うルールを実行するには、tsconfig の対象に `.astro` ファイルを含めます。Astro の既定の `include` にはすでに含まれています。プロジェクトに tsconfig がない場合は、`astro()` に `{ typed: false }` を渡してください。`project` などの `astro()` のオプションは、[ESLint パッケージの README](packages/eslint-config/README.md#astro) を参照してください。
 
-`<style>` ブロックは Stylelint で検査します。Astro 用の ESLint ピア依存パッケージと Stylelint は、それぞれ必要な Node.js のバージョンを指定しています。
+`@sonsu-lee/stylelint-config` 0.2.0 以降では、`pnpm exec stylelint '**/*.{css,astro}'` を実行して `<style>` ブロックを検査します。Astro 用の ESLint ピア依存パッケージと Stylelint は、それぞれ必要な Node.js のバージョンを指定しています。
 
 ### パッケージ
 
@@ -109,7 +111,7 @@ export default [...preset(), ...astro()];
 
 `@sonsu-lee/oxlint-config` は `@sonsu-lee/oxlint-plugin` を、`@sonsu-lee/eslint-config` は `@sonsu-lee/eslint-plugin` を併せてインストールします。
 
-AI エージェント: `skills/` に lint のセットアップ手順が追加されたら、その手順に従ってください（別の変更で追加予定）。
+AI エージェント: `skills/` に lint のセットアップスキルがあれば読んでください。
 
 パッケージの構成は [ARCHITECTURE.md](ARCHITECTURE.md)、設計判断の理由は [docs/decisions](docs/decisions) にあります（英語）。
 

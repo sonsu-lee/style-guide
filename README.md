@@ -52,7 +52,7 @@ import { preset } from '@sonsu-lee/eslint-config';
 export default preset();
 ```
 
-From the directory containing `tsconfig.json`, run `pnpm exec oxlint && pnpm exec eslint src`. Replace `src` with the source paths included in your tsconfig.
+From the directory containing `tsconfig.json`, run `pnpm exec eslint src`. Replace `src` with the source paths included in your tsconfig. If your project also uses Oxlint from the section above, run `pnpm exec oxlint && pnpm exec eslint src`.
 
 ### Stylelint
 
@@ -70,10 +70,14 @@ Run `pnpm exec stylelint '**/*.{css,astro}'`.
 
 ### Astro
 
-The Oxlint preset ignores `**/*.astro`. To lint Astro components, use the `@sonsu-lee/eslint-config/astro` export, available since 0.2.0. Install ESLint 10 and the Astro peers:
+The Oxlint preset ignores `**/*.astro`. To lint Astro components, use the `@sonsu-lee/eslint-config/astro` export.
+
+The Astro setup below requires `@sonsu-lee/eslint-config`, `@sonsu-lee/oxlint-config`, and `@sonsu-lee/stylelint-config` 0.2.0 or newer. Wait until 0.2.0 is published to npm before running these commands.
+
+Start with the ESLint setup above, which installs `typescript@6` and `@sonsu-lee/eslint-config`. Then install ESLint 10 and the Astro peers:
 
 ```sh
-pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config@^0.2.0
 ```
 
 In `eslint.config.mjs`, add `astro()` after `preset()`:
@@ -84,6 +88,8 @@ import { astro } from '@sonsu-lee/eslint-config/astro';
 
 export default [...preset(), ...astro()];
 ```
+
+From the project root, run `pnpm exec eslint src`.
 
 For type-aware linting, the tsconfig must include `.astro` files. Astro's default `include` covers them. Pass `{ typed: false }` to `astro()` when the project has no tsconfig. See the [ESLint package README](packages/eslint-config/README.md#astro) for `astro()` options such as `project`.
 

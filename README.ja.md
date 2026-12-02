@@ -52,7 +52,7 @@ import { preset } from '@sonsu-lee/eslint-config';
 export default preset();
 ```
 
-`tsconfig.json` のあるディレクトリで `pnpm exec oxlint && pnpm exec eslint src` を実行します。ソースが別の場所にある場合は、`src` の代わりに tsconfig に含まれるソースのパスを指定します。
+`tsconfig.json` のあるディレクトリで `pnpm exec eslint src` を実行します。ソースが別の場所にある場合は、`src` の代わりに tsconfig に含まれるソースのパスを指定します。上の手順で導入した Oxlint も使う場合は、`pnpm exec oxlint && pnpm exec eslint src` を実行します。
 
 ### Stylelint
 
@@ -70,10 +70,14 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 ### Astro
 
-Oxlint プリセットは `**/*.astro` を対象外にしています。Astro コンポーネントの lint には、0.2.0 から使える `@sonsu-lee/eslint-config/astro` を使います。ESLint 10 と Astro 用のピア依存関係をインストールします。
+Oxlint プリセットは `**/*.astro` を対象外にしています。Astro コンポーネントの lint には `@sonsu-lee/eslint-config/astro` を使います。
+
+以下の Astro 設定には、`@sonsu-lee/eslint-config`、`@sonsu-lee/oxlint-config`、`@sonsu-lee/stylelint-config` がいずれも 0.2.0 以上である必要があります。0.2.0 が npm で公開されてから、以下のコマンドを実行してください。
+
+まず、上の ESLint の手順に従って `typescript@6` と `@sonsu-lee/eslint-config` をインストールします。次に、ESLint 10 と Astro 用のピア依存関係をインストールします。
 
 ```sh
-pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config@^0.2.0
 ```
 
 `eslint.config.mjs` で `preset()` の後に `astro()` を追加します。
@@ -84,6 +88,8 @@ import { astro } from '@sonsu-lee/eslint-config/astro';
 
 export default [...preset(), ...astro()];
 ```
+
+プロジェクトのルートで `pnpm exec eslint src` を実行します。
 
 型情報を使うルールを実行するには、tsconfig の対象に `.astro` ファイルを含めます。Astro の既定の `include` にはすでに含まれています。プロジェクトに tsconfig がない場合は、`astro()` に `{ typed: false }` を渡してください。`project` などの `astro()` のオプションは、[ESLint パッケージの README](packages/eslint-config/README.md#astro) を参照してください。
 

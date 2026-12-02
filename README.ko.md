@@ -52,7 +52,7 @@ import { preset } from '@sonsu-lee/eslint-config';
 export default preset();
 ```
 
-`tsconfig.json`이 있는 디렉터리에서 `pnpm exec oxlint && pnpm exec eslint src`를 실행하세요. 소스 디렉터리가 다르면 `src` 대신 tsconfig에 포함된 소스 경로를 지정하세요.
+`tsconfig.json`이 있는 디렉터리에서 `pnpm exec eslint src`를 실행하세요. 소스 디렉터리가 다르면 `src` 대신 tsconfig에 포함된 소스 경로를 지정하세요. 위에서 안내한 Oxlint도 함께 쓴다면 `pnpm exec oxlint && pnpm exec eslint src`를 실행하세요.
 
 ### Stylelint
 
@@ -70,10 +70,14 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 ### Astro
 
-Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 0.2.0부터 제공하는 `@sonsu-lee/eslint-config/astro`를 쓰세요. ESLint 10과 Astro용 피어 의존성을 설치합니다.
+Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 `@sonsu-lee/eslint-config/astro`를 쓰세요.
+
+아래 Astro 설정에는 `@sonsu-lee/eslint-config`, `@sonsu-lee/oxlint-config`, `@sonsu-lee/stylelint-config`가 모두 0.2.0 이상이어야 합니다. 0.2.0이 npm에 배포된 뒤에 아래 명령을 실행하세요.
+
+먼저 위 ESLint 설정에 따라 `typescript@6`과 `@sonsu-lee/eslint-config`를 설치하세요. 그런 다음 ESLint 10과 Astro용 피어 의존성을 설치하세요.
 
 ```sh
-pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config@^0.2.0
 ```
 
 `eslint.config.mjs`에서 `preset()` 뒤에 `astro()`를 추가하세요.
@@ -84,6 +88,8 @@ import { astro } from '@sonsu-lee/eslint-config/astro';
 
 export default [...preset(), ...astro()];
 ```
+
+프로젝트 루트에서 `pnpm exec eslint src`를 실행하세요.
 
 타입 정보를 쓰는 규칙을 실행하려면 tsconfig에 `.astro` 파일이 포함되어야 합니다. Astro의 기본 `include`에는 이미 포함되어 있습니다. 프로젝트에 tsconfig가 없다면 `astro()`에 `{ typed: false }`를 넘기세요. `project` 등 `astro()`의 옵션은 [ESLint 패키지 README](packages/eslint-config/README.md#astro)를 참고하세요.
 

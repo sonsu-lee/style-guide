@@ -26,6 +26,11 @@ import { useQuery } from '@tanstack/react-query';
 export { useQuery };
 ```
 
+```ts
+import { useQuery } from '@tanstack/react-query';
+export default useQuery;
+```
+
 Type-only imports and re-exports are allowed, because they do not create a runtime call:
 
 ```ts
@@ -36,7 +41,7 @@ export { type QueryClient } from '@tanstack/react-query';
 
 ## What the rule cannot see
 
-The rule checks the source of a direct re-export or the import bound to a local export. It does not follow imports or re-exports through other modules.
+For a re-export without a `from` clause, the rule reports when the exported name refers directly to a named value import from the package under its original name. It does not follow imports or re-exports through other modules.
 
 - A local wrapper or a barrel file in another module, such as `import { useQuery } from './lib/query'`.
 - A hook or client passed through a variable, such as `const query = useQuery; query(...)`.

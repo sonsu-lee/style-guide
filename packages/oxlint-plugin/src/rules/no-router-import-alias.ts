@@ -1,6 +1,6 @@
 import type { ESTree, Rule } from '@oxlint/plugins';
 
-import { importSpecifierName } from '../utils/imported-name.ts';
+import { importSpecifierName, localImportSource } from '../utils/imported-name.ts';
 
 const ROUTER_PACKAGE = /^@tanstack\/[a-z0-9-]+-router$/;
 
@@ -32,21 +32,6 @@ export const noRouterImportAlias: Rule = {
       return ROUTER_PACKAGE.test(source);
     }
 
-    function isLocalRouterReexport(specifier: ESTree.ExportSpecifier): boolean {
-      const { local } = specifier;
-      if (specifier.exportKind === 'type' || local.type !== 'Identifier') return false;
-      const def = context.sourceCode.getScope(local).set.get(local.name)?.defs[0];
-      if (def?.type !== 'ImportBinding' || def.node.type !== 'ImportSpecifier') return false;
-      const declaration = def.parent;
-      if (declaration?.type !== 'ImportDeclaration') return false;
-      const isTypeOnly = declaration.importKind === 'type' || def.node.importKind === 'type';
-      return (
-        !isTypeOnly &&
-        isRouterPackage(declaration.source.value) &&
-        importSpecifierName(def.node) === local.name
-      );
-    }
-
     return {
       ImportDeclaration(node) {
         if (node.importKind === 'type' || !isRouterPackage(sourceName(node.source))) return;
@@ -71,11 +56,20 @@ export const noRouterImportAlias: Rule = {
         const source = sourceName(node.source);
         if (isRouterPackage(source)) context.report({ node, messageId: 'reexport' });
       },
+      ExportDefaultDeclaration(node) {
+        if (node.declaration.type !== 'Identifier') return;
+        const source = localImportSource(context, node.declaration);
+        if (isRouterPackage(source)) context.report({ node, messageId: 'reexport' });
+      },
       ExportNamedDeclaration(node) {
         if (node.exportKind === 'type' || node.declaration) return;
         if (node.source === null) {
-          if (node.specifiers.some(isLocalRouterReexport))
-            context.report({ node, messageId: 'reexport' });
+          const hasValue = node.specifiers.some(
+            (specifier) =>
+              specifier.exportKind !== 'type' &&
+              isRouterPackage(localImportSource(context, specifier.local)),
+          );
+          if (hasValue) context.report({ node, messageId: 'reexport' });
           return;
         }
         const source = sourceName(node.source);

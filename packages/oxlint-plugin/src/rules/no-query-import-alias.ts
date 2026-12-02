@@ -1,6 +1,6 @@
 import type { ESTree, Rule } from '@oxlint/plugins';
 
-import { importSpecifierName } from '../utils/imported-name.ts';
+import { importSpecifierName, localImportSource } from '../utils/imported-name.ts';
 
 const TANSTACK_QUERY = '@tanstack/react-query';
 
@@ -34,21 +34,6 @@ export const noQueryImportAlias: Rule = {
       return source === TANSTACK_QUERY || source.startsWith(`${TANSTACK_QUERY}/`);
     }
 
-    function isLocalQueryReexport(specifier: ESTree.ExportSpecifier): boolean {
-      const { local } = specifier;
-      if (specifier.exportKind === 'type' || local.type !== 'Identifier') return false;
-      const def = context.sourceCode.getScope(local).set.get(local.name)?.defs[0];
-      if (def?.type !== 'ImportBinding' || def.node.type !== 'ImportSpecifier') return false;
-      const declaration = def.parent;
-      if (declaration?.type !== 'ImportDeclaration') return false;
-      const isTypeOnly = declaration.importKind === 'type' || def.node.importKind === 'type';
-      return (
-        !isTypeOnly &&
-        isQueryPackage(declaration.source.value) &&
-        importSpecifierName(def.node) === local.name
-      );
-    }
-
     return {
       ImportDeclaration(node) {
         if (node.importKind === 'type' || !isQueryPackage(sourceName(node.source))) return;
@@ -72,11 +57,20 @@ export const noQueryImportAlias: Rule = {
         if (node.exportKind === 'type' || !isQueryPackage(sourceName(node.source))) return;
         context.report({ node, messageId: 'reexport' });
       },
+      ExportDefaultDeclaration(node) {
+        if (node.declaration.type !== 'Identifier') return;
+        const source = localImportSource(context, node.declaration);
+        if (isQueryPackage(source)) context.report({ node, messageId: 'reexport' });
+      },
       ExportNamedDeclaration(node) {
         if (node.exportKind === 'type') return;
         if (node.source === null) {
-          if (node.specifiers.some(isLocalQueryReexport))
-            context.report({ node, messageId: 'reexport' });
+          const hasValue = node.specifiers.some(
+            (specifier) =>
+              specifier.exportKind !== 'type' &&
+              isQueryPackage(localImportSource(context, specifier.local)),
+          );
+          if (hasValue) context.report({ node, messageId: 'reexport' });
           return;
         }
         if (!isQueryPackage(sourceName(node.source))) return;

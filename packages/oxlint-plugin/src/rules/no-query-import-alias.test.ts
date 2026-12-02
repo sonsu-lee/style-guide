@@ -18,6 +18,8 @@ ruleTester.run('no-query-import-alias', noQueryImportAlias, {
     "export type { QueryClient } from '@tanstack/react-query';",
     "export { type QueryClient } from '@tanstack/react-query';",
     "import { QueryClient } from '@tanstack/react-query'; export { type QueryClient };",
+    "import type { QueryClient } from '@tanstack/react-query'; export { QueryClient };",
+    "import { type QueryClient } from '@tanstack/react-query'; export { QueryClient };",
     "import { useQuery } from './query'; export { useQuery };",
     'function localHelper() {} export { localHelper };',
   ],
@@ -28,6 +30,14 @@ ruleTester.run('no-query-import-alias', noQueryImportAlias, {
     },
     {
       code: "import { useQuery } from '@tanstack/react-query'; export { useQuery };",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; export default useQuery;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; function h() {} export { h, useQuery };",
       errors: [{ messageId: 'reexport' }],
     },
     {

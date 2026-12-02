@@ -5,6 +5,18 @@ export function importSpecifierName({ imported }: ESTree.ImportSpecifier): strin
   return imported.value;
 }
 
+/** Returns the source of an unaliased named value import bound to this identifier. */
+export function localImportSource(context: Context, identifier: ESTree.Node): string | null {
+  if (identifier.type !== 'Identifier') return null;
+  const def = context.sourceCode.getScope(identifier).set.get(identifier.name)?.defs[0];
+  if (def?.type !== 'ImportBinding' || def.node.type !== 'ImportSpecifier') return null;
+  const declaration = def.parent;
+  if (declaration?.type !== 'ImportDeclaration') return null;
+  if (declaration.importKind === 'type' || def.node.importKind === 'type') return null;
+  if (importSpecifierName(def.node) !== identifier.name) return null;
+  return declaration.source.value;
+}
+
 /** Resolves direct named imports and noncomputed members of default or namespace imports. */
 export function importedName(
   context: Context,

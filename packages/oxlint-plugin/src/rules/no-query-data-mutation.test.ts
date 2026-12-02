@@ -173,6 +173,28 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
       errors: [{ messageId: 'dataMutation' }],
     },
     {
+      name: 'reports mutation of data destructured from a query result binding',
+      code: withQuery(`
+        function useOrder() {
+          const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          const { data } = order;
+          data.items.push(item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports mutation of data through a query result alias',
+      code: withQuery(`
+        function useOrder() {
+          const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          const copy = order;
+          copy.data.items.push(item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
       name: 'reports mutation of a query data alias',
       code: withQuery(`
         function useOrder() {

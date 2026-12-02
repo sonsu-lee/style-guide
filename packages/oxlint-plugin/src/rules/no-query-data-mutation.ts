@@ -204,6 +204,8 @@ export const noQueryDataMutation: Rule = {
         // 3. Remember which bindings hold a query result and which hold its cached data.
         if (value.type === 'CallExpression' && queryHookName(context, value.callee) !== null) {
           mark(node.id, 'result');
+        } else if (isQueryResult(value)) {
+          mark(node.id, 'result');
         } else if (isQueryData(value)) {
           mark(node.id, 'data');
         }

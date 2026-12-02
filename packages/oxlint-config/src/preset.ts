@@ -4,10 +4,12 @@ import { base } from './configs/base.ts';
 import { nestjs } from './configs/nestjs.ts';
 import { nextjs } from './configs/nextjs.ts';
 import { node } from './configs/node.ts';
+import { reactRouter } from './configs/react-router.ts';
 import { react } from './configs/react.ts';
 import { server } from './configs/server.ts';
 import { stylex } from './configs/stylex.ts';
 import { tanstackQuery } from './configs/tanstack-query.ts';
+import { tanstackRouter } from './configs/tanstack-router.ts';
 import { typeAware } from './configs/type-aware.ts';
 import { typescript } from './configs/typescript.ts';
 import { vitest } from './configs/vitest.ts';
@@ -36,6 +38,10 @@ export interface Options {
   nextjs?: boolean;
   /** TanStack Query rules for React; needs @tanstack/eslint-plugin-query. Turns on react. */
   tanstackQuery?: boolean;
+  /** TanStack Router rules; needs @tanstack/eslint-plugin-router. */
+  tanstackRouter?: boolean;
+  /** React Router rules for route modules under app/routes. */
+  reactRouter?: boolean;
   /** XState v5 machine rules. */
   xstate?: boolean;
   /** StyleX rules; needs @stylexjs/eslint-plugin. */
@@ -64,6 +70,8 @@ function selectProfiles(
     react: options.react ?? needsReact,
     nextjs: options.nextjs ?? false,
     tanstackQuery: options.tanstackQuery ?? false,
+    tanstackRouter: options.tanstackRouter ?? false,
+    reactRouter: options.reactRouter ?? false,
     xstate: options.xstate ?? false,
     stylex: options.stylex ?? false,
     vitest: options.vitest ?? false,
@@ -104,6 +112,8 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
     [selected.react, () => react],
     [selected.nextjs, () => nextjs],
     [selected.tanstackQuery, tanstackQuery],
+    [selected.tanstackRouter, tanstackRouter],
+    [selected.reactRouter, () => reactRouter],
     [selected.xstate, () => xstate],
     [selected.stylex, stylex],
     [selected.vitest, () => vitest],

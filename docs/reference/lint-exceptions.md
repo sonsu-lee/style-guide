@@ -1,6 +1,6 @@
 # Lint exceptions
 
-Approved suppressions for rules that stay errors, and rules that stay warnings because their finding depends on context or the rule has a known false positive. A suppression without an entry here is a review finding.
+Approved suppressions for rules that stay errors, and rules that stay warnings because their finding depends on context or the rule has a known false positive. A suppression without an entry here is a review finding unless noted below.
 
 Use the rule name and a reason on the same line:
 
@@ -21,23 +21,25 @@ For an ESLint rule, use the same shape with an `eslint-disable-next-line` commen
 
 These rules stay warnings; they do not need a suppression to pass. Record a suppression only when the warning should be explained in place.
 
-| Rule | Context | Why it is a warning |
-| --- | --- | --- |
-| `node/no-sync` | Bootstrap and configuration code reads a file synchronously before the server accepts requests. | The rule cannot tell startup code from a request path. A synchronous read in a request path is a real defect; a startup read is not. |
-| `no-await-in-loop` | In the `server` profile, a loop awaits each operation before starting the next. | Transactions, rate limits, or ordering can require sequential work. |
-| `unicorn/no-process-exit` | A CLI entry point or a startup failure exits the process. | The rule already allows `process.exit()` inside `process.on` handlers. A direct exit can be the intended shutdown path. |
-| `sonsu-lee/no-unchecked-fetch` | An API returns an error payload as data and the caller handles it. | The rule recognizes a direct `fetch` call, not a wrapper or a deliberate error-response contract. |
-| `promise/always-return` | A fire-and-forget `.then` chain whose result is never read. | The rule cannot tell whether the chain value is used. Prefer an async function when the result is ignored. |
-| `promise/no-multiple-resolved` | A `try`/`catch` executor shape the rule reports even though `resolve` and `reject` cannot both run. | The rule has a history of path-analysis false positives. The `server` profile promotes it to an error once the scenario and consumer projects confirm it. |
-| `sonsu-lee/prefer-named-conditions` | An inline condition groups several checks that are clear together. | Extracting a name does not always make a condition easier to read. |
-| `sonsu-lee/no-misnamed-route-export` | A deliberate helper whose name is close to a route export, such as `loaders`. | The rule reports near misses so a typo does not disappear. Add the name to the rule's `allow` option. |
-| `@tanstack/router/create-route-property-order` | A route object whose properties are ordered for readability. | Upstream ships the rule as a warning; the rule is fixable and the order changes type inference. |
-| `astro/no-set-html-directive` | Rendering trusted HTML from a CMS or a local template. | `set:html` is an XSS risk only for untrusted content. |
-| `astro/no-unsafe-inline-scripts` | An inline script the project's CSP policy allows. | The rule points at a CSP-safe pattern, not a defect. |
-| `sonsu-lee/no-unstable-actor-selector` | An XState selector returns a fresh object or array. | The cost of extra renders from the default reference comparison depends on the component. |
-| `sonsu-lee/prefer-machine-setup` | A simple XState machine calls `createMachine` directly. | `setup` groups typed implementations, which not every machine needs. |
-| `sonsu-lee/require-invoke-on-error` | An XState invocation handles success but lets failures propagate. | Whether a failure should stop the actor or trigger a recovery transition depends on the machine. |
-| `stylex/no-lookahead-selectors` | A style uses `stylex.when.anySibling`, `stylex.when.descendant`, or `stylex.when.siblingAfter`, which require `:has()`. | The project decides whether its target browsers support these selectors. |
+The `react` and `nextjs` profiles keep upstream recommended warnings: `react/exhaustive-deps`, `react/incompatible-library`, and the Next.js Core Web Vitals rules. Give the reason for any allowed suppression in place; these rules are not listed in the table. Do not suppress `react/exhaustive-deps`; name the external system with `sonsu-lee/require-effect-reason` instead.
+
+| Rule | Context | Why it is a warning | Remove when |
+| --- | --- | --- | --- |
+| `node/no-sync` | Bootstrap and configuration code reads a file synchronously before the server accepts requests. | The rule cannot tell startup code from a request path. A synchronous read in a request path is a real defect; a startup read is not. | The read becomes asynchronous or moves into a request path. |
+| `no-await-in-loop` | In the `server` profile, a loop awaits each operation before starting the next. | Transactions, rate limits, or ordering can require sequential work. | The operations no longer need to run sequentially. |
+| `unicorn/no-process-exit` | A CLI entry point or a startup failure exits the process. | The rule already allows `process.exit()` inside `process.on` handlers. A direct exit can be the intended shutdown path. | The code no longer needs a direct exit. |
+| `sonsu-lee/no-unchecked-fetch` | An API returns an error payload as data and the caller handles it. | The rule recognizes a direct `fetch` call, not a wrapper or a deliberate error-response contract. | The API or caller stops treating error responses as data. |
+| `promise/always-return` | A fire-and-forget `.then` chain whose result is never read. | The rule cannot tell whether the chain value is used. Prefer an async function when the result is ignored. | An async function replaces the chain or a caller starts using its result. |
+| `promise/no-multiple-resolved` | A `try`/`catch` executor shape the rule reports even though `resolve` and `reject` cannot both run. | The rule has a history of path-analysis false positives. The `server` profile can promote it to an error once the scenario and consumer projects confirm it. | The rule no longer reports the safe executor shape or the executor changes so both callbacks can run. |
+| `sonsu-lee/prefer-named-conditions` | An inline condition groups several checks that are clear together. | Extracting a name does not always make a condition easier to read. | A name would make the condition easier to understand. |
+| `sonsu-lee/no-misnamed-route-export` | A deliberate helper whose name is close to a route export, such as `loaders`. | The rule reports near misses so a typo does not disappear. Add the name to the rule's `allow` option. | The helper is renamed or its name is added to `allow`. |
+| `@tanstack/router/create-route-property-order` | A route object whose properties are ordered for readability. | Upstream ships the rule as a warning; the rule is fixable and the order changes type inference. | The route object follows the required order. |
+| `astro/no-set-html-directive` | Rendering trusted HTML from a CMS or a local template. | `set:html` is an XSS risk only for untrusted content. | The template stops using `set:html` or the HTML source is no longer trusted. |
+| `astro/no-unsafe-inline-scripts` | An inline script the project's CSP policy allows. | The rule points at a CSP-safe pattern, not a defect. | The script moves to an external file or the CSP no longer allows it. |
+| `sonsu-lee/no-unstable-actor-selector` | An XState selector returns a fresh object or array. | The cost of extra renders from the default reference comparison depends on the component. | The selector returns a stable value or the extra renders become costly. |
+| `sonsu-lee/prefer-machine-setup` | A simple XState machine calls `createMachine` directly. | `setup` groups typed implementations, which not every machine needs. | The machine needs typed implementations grouped in `setup`. |
+| `sonsu-lee/require-invoke-on-error` | An XState invocation handles success but lets failures propagate. | Whether a failure should stop the actor or trigger a recovery transition depends on the machine. | The machine needs to handle the invocation failure locally. |
+| `stylex/no-lookahead-selectors` | A style uses `stylex.when.anySibling`, `stylex.when.descendant`, or `stylex.when.siblingAfter`, which require `:has()`. | The project decides whether its target browsers support these selectors. | The style no longer uses a lookahead selector or the project adds a target browser without `:has()` support. |
 
 ## Repository suppressions
 

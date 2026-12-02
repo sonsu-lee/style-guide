@@ -1,4 +1,11 @@
+import { createRequire } from 'node:module';
+
 import type { Config } from 'stylelint';
+
+const require = createRequire(import.meta.url);
+// Stylelint resolves a bare `customSyntax` from its own location, not this package's, so pass the
+// resolved path of the dependency this preset installs.
+const postcssHtml = require.resolve('postcss-html');
 
 const tailwindAtRules = [
   'theme',
@@ -43,6 +50,14 @@ const config: Config = {
           { ignoreProperties: ['composes'], ignoreSelectors: [':export', /^:import\([\s\S]*\)$/u] },
         ],
         'at-rule-no-unknown': [true, { ignoreAtRules: [...tailwindAtRules, 'value'] }],
+      },
+    },
+    {
+      // Astro's documented scoped/global mix; `:global()` is not in Stylelint's pseudo-class list.
+      files: ['*.astro', '**/*.astro'],
+      customSyntax: postcssHtml,
+      rules: {
+        'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }],
       },
     },
   ],

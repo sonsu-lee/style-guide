@@ -9,4 +9,8 @@ const label = 'card';
     /* expect: error declaration-property-value-no-unknown */
     color: #g12;
   }
+
+  .card :global(a) {
+    color: #246;
+  }
 </style>

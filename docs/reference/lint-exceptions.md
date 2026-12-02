@@ -5,7 +5,7 @@ Approved suppressions for rules that stay errors, and rules that stay warnings b
 Use the rule name and a reason on the same line:
 
 ```ts
-// oxlint-disable-next-line @tanstack/query/exhaustive-deps -- The key intentionally omits a value the query function does not read.
+// oxlint-disable-next-line node/no-sync -- Startup reads config before the server accepts requests.
 ```
 
 For an ESLint rule, use the same shape with an `eslint-disable-next-line` comment.
@@ -14,7 +14,6 @@ For an ESLint rule, use the same shape with an `eslint-disable-next-line` commen
 
 | Rule | Approved shape | Why | Remove when |
 | --- | --- | --- | --- |
-| `promise/no-multiple-resolved` | A `try`/`catch` executor shape the rule reports even though `resolve` and `reject` cannot both run. | The rule has a history of path-analysis false positives. The profile starts it as a warning. | The warning is promoted to an error and the reported shape is fixed upstream. |
 | `sonsu-lee-eslint/no-void-query-fn` | None. A `queryFn` that resolves `undefined` is always a defect. | React Query treats the query as failed. | Never. |
 | `sonsu-lee/no-action-only-route` | A resource route that is only posted to through `useFetcher` or `fetcher.Form` and is never navigated to. | The rule cannot know navigation intent, and React Router documents fetcher-only resource routes. | The route gains a loader or a component, or the route is removed. |
 
@@ -25,13 +24,31 @@ These rules stay warnings; they do not need a suppression to pass. Record a supp
 | Rule | Context | Why it is a warning |
 | --- | --- | --- |
 | `node/no-sync` | Bootstrap and configuration code reads a file synchronously before the server accepts requests. | The rule cannot tell startup code from a request path. A synchronous read in a request path is a real defect; a startup read is not. |
+| `no-await-in-loop` | A loop awaits each operation before starting the next. | Transactions, rate limits, or ordering can require sequential work. |
 | `unicorn/no-process-exit` | A CLI entry point or a startup failure exits the process. | The rule already allows `process.exit()` inside `process.on` handlers. A direct exit can be the intended shutdown path. |
 | `sonsu-lee/no-unchecked-fetch` | An API returns an error payload as data and the caller handles it. | The rule recognizes a direct `fetch` call, not a wrapper or a deliberate error-response contract. |
 | `promise/always-return` | A fire-and-forget `.then` chain whose result is never read. | The rule cannot tell whether the chain value is used. Prefer an async function when the result is ignored. |
+| `promise/no-multiple-resolved` | A `try`/`catch` executor shape the rule reports even though `resolve` and `reject` cannot both run. | The rule has a history of path-analysis false positives. |
+| `sonsu-lee/prefer-named-conditions` | An inline condition groups several checks that are clear together. | Extracting a name does not always make a condition easier to read. |
 | `sonsu-lee/no-misnamed-route-export` | A deliberate helper whose name is close to a route export, such as `loaders`. | The rule reports near misses so a typo does not disappear. Add the name to the rule's `allow` option. |
 | `@tanstack/router/create-route-property-order` | A route object whose properties are ordered for readability. | Upstream ships the rule as a warning; the rule is fixable and the order changes type inference. |
 | `astro/no-set-html-directive` | Rendering trusted HTML from a CMS or a local template. | `set:html` is an XSS risk only for untrusted content. |
 | `astro/no-unsafe-inline-scripts` | An inline script the project's CSP policy allows. | The rule points at a CSP-safe pattern, not a defect. |
+| `sonsu-lee/no-unstable-actor-selector` | An XState selector returns a fresh object or array. | The cost of extra renders from the default reference comparison depends on the component. |
+| `sonsu-lee/prefer-machine-setup` | A simple XState machine calls `createMachine` directly. | `setup` groups typed implementations, which not every machine needs. |
+| `sonsu-lee/require-invoke-on-error` | An XState invocation handles success but lets failures propagate. | Whether a failure should stop the actor or trigger a recovery transition depends on the machine. |
+| `stylex/no-lookahead-selectors` | A style uses `stylex.when.*`. | The project decides whether its target browsers support these selectors. |
+
+## Repository suppressions
+
+These suppressions apply only to this repository's own code and are not consumer guidance.
+
+| Rule | File | Reason |
+| --- | --- | --- |
+| `typescript/no-unsafe-type-assertion` | `packages/eslint-plugin/src/index.ts` | The assertion bridges incompatible ESLint and typescript-eslint plugin declarations whose rule contexts both provide `sourceCode` and `report()`. |
+| `typescript/no-unsafe-assignment` | `packages/scenarios/src/lint.ts` (`runOxlint`) | The scenario runner parses JSON in the report shape defined by Oxlint. |
+| `typescript/no-unsafe-assignment` | `packages/scenarios/src/lint.ts` (`runEslint`) | The scenario runner parses JSON in the report shape defined by ESLint. |
+| `vitest/no-conditional-in-test` | `packages/scenarios/src/scenarios.test.ts` | The fixture's expected Oxlint errors determine the expected exit status. |
 
 ## Profile relaxations
 

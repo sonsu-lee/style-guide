@@ -1,5 +1,7 @@
 import type { ESTree, Rule } from '@oxlint/plugins';
 
+import { importSpecifierName } from '../utils/imported-name.ts';
+
 const ROUTER_PACKAGE = /^@tanstack\/[a-z0-9-]+-router$/;
 
 // A re-export or an alias hides the call from rules that identify the route creators by their
@@ -30,11 +32,19 @@ export const noRouterImportAlias: Rule = {
       return ROUTER_PACKAGE.test(source);
     }
 
-    function nameOf(node: ESTree.ModuleExportName): string {
-      // Oxlint's ESTree reports the imported name as an Identifier, while the declared type lists
-      // IdentifierName, IdentifierReference, and StringLiteral.
-      if ('name' in node) return node.name;
-      return node.value;
+    function isLocalRouterReexport(specifier: ESTree.ExportSpecifier): boolean {
+      const { local } = specifier;
+      if (specifier.exportKind === 'type' || local.type !== 'Identifier') return false;
+      const def = context.sourceCode.getScope(local).set.get(local.name)?.defs[0];
+      if (def?.type !== 'ImportBinding' || def.node.type !== 'ImportSpecifier') return false;
+      const declaration = def.parent;
+      if (declaration?.type !== 'ImportDeclaration') return false;
+      const isTypeOnly = declaration.importKind === 'type' || def.node.importKind === 'type';
+      return (
+        !isTypeOnly &&
+        isRouterPackage(declaration.source.value) &&
+        importSpecifierName(def.node) === local.name
+      );
     }
 
     return {
@@ -47,11 +57,12 @@ export const noRouterImportAlias: Rule = {
           }
           if (specifier.type !== 'ImportSpecifier') continue;
           if (specifier.importKind === 'type') continue;
-          if (nameOf(specifier.imported) === specifier.local.name) continue;
+          const name = importSpecifierName(specifier);
+          if (name === specifier.local.name) continue;
           context.report({
             node: specifier,
             messageId: 'alias',
-            data: { name: nameOf(specifier.imported) },
+            data: { name },
           });
         }
       },
@@ -62,6 +73,11 @@ export const noRouterImportAlias: Rule = {
       },
       ExportNamedDeclaration(node) {
         if (node.exportKind === 'type' || node.declaration) return;
+        if (node.source === null) {
+          if (node.specifiers.some(isLocalRouterReexport))
+            context.report({ node, messageId: 'reexport' });
+          return;
+        }
         const source = sourceName(node.source);
         if (!isRouterPackage(source)) return;
         // An inline `type` specifier is type-only even though the declaration is a value.

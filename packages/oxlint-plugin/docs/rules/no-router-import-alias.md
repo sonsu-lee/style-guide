@@ -21,6 +21,11 @@ export { createFileRoute } from '@tanstack/react-router';
 export * from '@tanstack/react-router';
 ```
 
+```ts
+import { createFileRoute } from '@tanstack/react-router';
+export { createFileRoute };
+```
+
 Type-only imports and re-exports are allowed, because they do not create a runtime call:
 
 ```ts
@@ -31,6 +36,8 @@ export { type Router } from '@tanstack/react-router';
 
 ## What the rule cannot see
 
-- A local wrapper or a barrel file in another module. The rule checks the import source, so it cannot follow `import { createFileRoute } from './lib/routes'` back to the package.
+The rule checks the source of a direct re-export or the import bound to a local export. It does not follow imports or re-exports through other modules.
+
+- A local wrapper or a barrel file in another module, such as `import { createFileRoute } from './lib/routes'`.
 - A route creator reached through a variable, such as `const create = createFileRoute; create(...)`.
 - A re-export whose source is another module that re-exports the package.

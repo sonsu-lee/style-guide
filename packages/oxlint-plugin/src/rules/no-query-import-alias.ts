@@ -1,5 +1,7 @@
 import type { ESTree, Rule } from '@oxlint/plugins';
 
+import { importSpecifierName } from '../utils/imported-name.ts';
+
 const TANSTACK_QUERY = '@tanstack/react-query';
 
 // A re-export or an alias hides the call from rules that identify a hook or a client by its
@@ -32,12 +34,19 @@ export const noQueryImportAlias: Rule = {
       return source === TANSTACK_QUERY || source.startsWith(`${TANSTACK_QUERY}/`);
     }
 
-    function nameOf(node: ESTree.ModuleExportName): string {
-      // Oxlint's ESTree reports the imported name as an Identifier, while the declared type lists
-      // IdentifierName, IdentifierReference, and StringLiteral. `name` is present on the
-      // identifier forms and `value` on the literal form.
-      if ('name' in node) return node.name;
-      return node.value;
+    function isLocalQueryReexport(specifier: ESTree.ExportSpecifier): boolean {
+      const { local } = specifier;
+      if (specifier.exportKind === 'type' || local.type !== 'Identifier') return false;
+      const def = context.sourceCode.getScope(local).set.get(local.name)?.defs[0];
+      if (def?.type !== 'ImportBinding' || def.node.type !== 'ImportSpecifier') return false;
+      const declaration = def.parent;
+      if (declaration?.type !== 'ImportDeclaration') return false;
+      const isTypeOnly = declaration.importKind === 'type' || def.node.importKind === 'type';
+      return (
+        !isTypeOnly &&
+        isQueryPackage(declaration.source.value) &&
+        importSpecifierName(def.node) === local.name
+      );
     }
 
     return {
@@ -50,11 +59,12 @@ export const noQueryImportAlias: Rule = {
           }
           if (specifier.type !== 'ImportSpecifier') continue;
           if (specifier.importKind === 'type') continue;
-          if (nameOf(specifier.imported) === specifier.local.name) continue;
+          const name = importSpecifierName(specifier);
+          if (name === specifier.local.name) continue;
           context.report({
             node: specifier,
             messageId: 'alias',
-            data: { name: nameOf(specifier.imported) },
+            data: { name },
           });
         }
       },
@@ -63,7 +73,13 @@ export const noQueryImportAlias: Rule = {
         context.report({ node, messageId: 'reexport' });
       },
       ExportNamedDeclaration(node) {
-        if (node.exportKind === 'type' || !isQueryPackage(sourceName(node.source))) return;
+        if (node.exportKind === 'type') return;
+        if (node.source === null) {
+          if (node.specifiers.some(isLocalQueryReexport))
+            context.report({ node, messageId: 'reexport' });
+          return;
+        }
+        if (!isQueryPackage(sourceName(node.source))) return;
         // An inline `type` specifier is type-only even though the declaration is a value.
         const hasValue = node.specifiers.some(
           (specifier) => specifier.type !== 'ExportSpecifier' || specifier.exportKind !== 'type',

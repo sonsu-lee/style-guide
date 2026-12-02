@@ -72,7 +72,7 @@ Run `pnpm exec stylelint '**/*.css'`.
 
 From `@sonsu-lee/oxlint-config` 0.2.0, the Oxlint preset ignores `**/*.astro`. To lint Astro components, use the `@sonsu-lee/eslint-config/astro` export.
 
-The Astro setup below needs `@sonsu-lee/eslint-config` 0.2.0 or newer. If the project also uses `@sonsu-lee/oxlint-config` or `@sonsu-lee/stylelint-config`, upgrade those to 0.2.0 as well. Wait until 0.2.0 is published to npm before running these commands.
+The Astro setup below needs `@sonsu-lee/eslint-config` 0.2.0 or newer. If the project also uses `@sonsu-lee/oxlint-config` or `@sonsu-lee/stylelint-config`, upgrade those to 0.2.0 as well.
 
 If your project already uses the Oxlint or Stylelint config at 0.1.0, run `pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config`, omitting any config your project does not use.
 

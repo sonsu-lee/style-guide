@@ -72,7 +72,7 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 `@sonsu-lee/oxlint-config` 0.2.0부터 Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 `@sonsu-lee/eslint-config/astro`를 쓰세요.
 
-아래 Astro 설정에는 `@sonsu-lee/eslint-config` 0.2.0 이상이 필요합니다. 프로젝트에서 `@sonsu-lee/oxlint-config`나 `@sonsu-lee/stylelint-config`도 쓴다면 쓰는 패키지를 0.2.0으로 올리세요. 0.2.0이 npm에 배포된 뒤에 아래 명령을 실행하세요.
+아래 Astro 설정에는 `@sonsu-lee/eslint-config` 0.2.0 이상이 필요합니다. 프로젝트에서 `@sonsu-lee/oxlint-config`나 `@sonsu-lee/stylelint-config`도 쓴다면 쓰는 패키지를 0.2.0으로 올리세요.
 
 Oxlint나 Stylelint 설정 패키지의 0.1.0을 이미 쓰고 있다면 `pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config`를 실행하세요. 쓰지 않는 설정 패키지는 명령에서 빼세요.
 

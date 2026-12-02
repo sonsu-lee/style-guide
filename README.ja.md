@@ -72,7 +72,7 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 `@sonsu-lee/oxlint-config` 0.2.0 以降、Oxlint プリセットは `**/*.astro` を対象外にします。Astro コンポーネントの lint には `@sonsu-lee/eslint-config/astro` を使います。
 
-以下の Astro 設定には `@sonsu-lee/eslint-config` 0.2.0 以上が必要です。`@sonsu-lee/oxlint-config` や `@sonsu-lee/stylelint-config` も使っている場合は、使っている設定パッケージも 0.2.0 に更新してください。0.2.0 が npm で公開されてから、以下のコマンドを実行してください。
+以下の Astro 設定には `@sonsu-lee/eslint-config` 0.2.0 以上が必要です。`@sonsu-lee/oxlint-config` や `@sonsu-lee/stylelint-config` も使っている場合は、使っている設定パッケージも 0.2.0 に更新してください。
 
 Oxlint または Stylelint の設定パッケージを 0.1.0 で使っている場合は、`pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config` を実行してください。使っていない設定パッケージはコマンドから外します。
 

@@ -111,6 +111,15 @@ tester.run('no-query-rest-destructuring', noQueryRestDestructuring, {
     },
     {
       ...withQuery(`
+        declare const flag: boolean;
+        const { data, ...rest } = flag
+          ? useQuery({ queryFn: () => fetchOrder(id) })
+          : useQuery({ queryFn: () => 1 });
+      `),
+      errors: [{ messageId: 'restDestructuring' }],
+    },
+    {
+      ...withQuery(`
         import { useSuspenseQuery } from '@tanstack/react-query';
         const { data, ...rest } = useSuspenseQuery({
           queryKey: ['order', id],

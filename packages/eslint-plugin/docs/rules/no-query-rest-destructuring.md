@@ -38,5 +38,6 @@ The rule has no options or autofix. Destructure only the fields the component re
 
 - It reports object patterns with a rest element when the initializer has a TanStack Query result type or type alias and a `data` property. A wrapper type, a mutation result, an unrelated `*QueryResult` type, or a query result cast to `unknown` is not reported.
 - Narrowing a `useSuspenseQuery` result to a single union member (for example, by checking `isSuccess`) leaves a TypeScript `Omit` type rather than a TanStack Query result type, so the rule does not report it.
+- A module-level project type alias used as the return type for a `useSuspenseQuery` result replaces the TanStack Query alias, so the rule does not report rest destructuring of that result. The rule still reports it when the return type is written directly as `UseSuspenseQueryResult<...>` or inferred.
 - It does not inspect rest destructuring in a function parameter or an assignment target.
 - It does not report array rest destructuring, such as `const [first, ...rest] = queries`.

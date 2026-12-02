@@ -16,4 +16,6 @@ promise.catch(() => {});
 <script>
   const count: number = 1;
   void count;
+  // expect: error no-debugger -- The script block is linted with the preset.
+  debugger;
 </script>

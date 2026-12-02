@@ -21,7 +21,7 @@ For an ESLint rule, use the same shape with an `eslint-disable-next-line` commen
 
 These rules stay warnings; they do not need a suppression to pass. Record a suppression only when the warning should be explained in place.
 
-The `react` and `nextjs` profiles keep upstream recommended warnings: `react/exhaustive-deps`, `react/incompatible-library`, and the Next.js Core Web Vitals rules. Give the reason for any allowed suppression in place; these rules are not listed in the table. Do not suppress `react/exhaustive-deps`; name the external system with `sonsu-lee/require-effect-reason` instead.
+The `react` and `nextjs` profiles keep upstream recommended warnings: `react/exhaustive-deps`, `react/incompatible-library`, and the Next.js rules that `core-web-vitals` ships as warnings. Give the reason for any allowed suppression in place; these rules are not listed in the table. Do not suppress `react/exhaustive-deps`; fix the dependency array. For an Effect, name the external system with `sonsu-lee/require-effect-reason`.
 
 | Rule | Context | Why it is a warning | Remove when |
 | --- | --- | --- | --- |

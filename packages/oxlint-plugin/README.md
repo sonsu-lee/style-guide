@@ -28,18 +28,29 @@ Register the plugin with `name: "sonsu-lee"`. Without an alias, Oxlint derives t
 
 With Yarn PnP, Oxlint cannot resolve a plugin by package name. Pass the resolved URL instead: `specifier: import.meta.resolve('@sonsu-lee/oxlint-plugin')`.
 
-To use the plugin with ESLint, install `eslint` instead of `oxlint` and register the plugin in `eslint.config.mjs`:
+To use the plugin with ESLint, install it with ESLint and the TypeScript parser:
+
+```sh
+pnpm add -D eslint @typescript-eslint/parser @sonsu-lee/oxlint-plugin
+```
+
+In `eslint.config.mjs`, register the plugin for JavaScript and TypeScript files, including JSX:
 
 ```js
 import plugin from '@sonsu-lee/oxlint-plugin';
+import parser from '@typescript-eslint/parser';
 
 export default [
   {
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
     plugins: { 'sonsu-lee': plugin },
     rules: { 'sonsu-lee/prefer-named-conditions': 'warn' },
   },
 ];
 ```
+
+These rules read only the AST, so `projectService` is not needed.
 
 ## Rules
 
@@ -64,7 +75,9 @@ export default [
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-See the [root README](../../README.md) for how the packages fit together.
+## Related
+
+See the [architecture guide](../../ARCHITECTURE.md) for how the packages fit together.
 
 ## License
 

@@ -39,4 +39,6 @@ export default [
 | [`sonsu-lee-eslint/no-query-rest-destructuring`](docs/rules/no-query-rest-destructuring.md) | Object rest destructuring of a TanStack Query result. |
 | [`sonsu-lee-eslint/no-void-query-fn`](docs/rules/no-void-query-fn.md) | TanStack Query functions that resolve with `void` or `undefined`. |
 
-See the [root README](../../README.md) for how the packages fit together.
+## Related
+
+See the [architecture guide](../../ARCHITECTURE.md) for how the packages fit together.

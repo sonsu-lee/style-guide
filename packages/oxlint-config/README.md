@@ -446,7 +446,9 @@ The rule compares import strings: a relative path is not the same as an alias, a
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-See the [root README](../../README.md) for how the packages fit together.
+## Related
+
+See the [architecture guide](../../ARCHITECTURE.md) for how the packages fit together.
 
 ## License
 

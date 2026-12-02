@@ -21,16 +21,16 @@ pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 ```
 
 ```ts
-// oxlint.config.ts
+// oxlint.config.mts
 import { preset } from '@sonsu-lee/oxlint-config';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig(preset({ node: true }, { rules: { 'no-ternary': 'off' } }));
 ```
 
-`oxlint.config.ts` を使うには Node.js 22.18 以上が必要です。Node.js 20.6 以上では `oxlint.config.mjs` が使えます。プロジェクトで `"type": "module"` を設定していれば `oxlint.config.js` も使えます。
+`oxlint.config.mts` と `oxlint.config.ts` を使うには Node.js 22.18 以上が必要です。
 
-型情報を使うルールは既定で有効で、`oxlint-tsgolint` が必要です。tsconfig は TypeScript 7 と互換性がある設定にしてください。TypeScript 7 では `baseUrl` と `moduleResolution: node` は使えません。`baseUrl` は削除し、`moduleResolution` に `node` を指定している場合は `bundler` に変更してください。
+型情報を使うルールは既定で有効で、`oxlint-tsgolint` が必要です。tsconfig は TypeScript 7 と互換性がある設定にしてください。TypeScript 7 では `baseUrl` と `moduleResolution: node` は使えません。`baseUrl` を削除するときは、エイリアスの参照先が変わらないように、`paths` で指定した相対パスの先頭に従来の `baseUrl` のパスを付けます。`moduleResolution` には `bundler` を指定できますが、Node.js で直接実行するプロジェクトでは `nodenext` が必要な場合があります。
 
 `oxlint` と `oxlint-tsgolint` は一緒に更新してください。必要な tsgolint の最低バージョンは Oxlint のリリースごとに異なります（1.90.0–1.93.0: 7.0.2005、1.94.0: 7.0.2007、1.95.0 以降: 7.0.2008）。古い tsgolint では処理が止まり、Oxlint がレポートを出力できないことがあります。JavaScript のプロジェクトでは `typescript: false` を渡してください。
 
@@ -70,7 +70,24 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 ### Astro
 
-Oxlint プリセットは `**/*.astro` を対象外にしています。Astro コンポーネントを lint するには、[ESLint パッケージの README](packages/eslint-config/README.md#astro) に沿って `@sonsu-lee/eslint-config/astro` を設定し、必要なピア依存関係をインストールしてください。`<style>` ブロックは Stylelint で検査します。
+Oxlint プリセットは `**/*.astro` を対象外にしています。Astro コンポーネントの lint には、0.2.0 から使える `@sonsu-lee/eslint-config/astro` を使います。ESLint 10 と Astro 用のピア依存関係をインストールします。
+
+```sh
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
+```
+
+`eslint.config.mjs` で `preset()` の後に `astro()` を追加します。
+
+```js
+import { preset } from '@sonsu-lee/eslint-config';
+import { astro } from '@sonsu-lee/eslint-config/astro';
+
+export default [...preset(), ...astro()];
+```
+
+型情報を使うルールを実行するには、tsconfig の対象に `.astro` ファイルを含めます。Astro の既定の `include` にはすでに含まれています。プロジェクトに tsconfig がない場合は、`astro()` に `{ typed: false }` を渡してください。`project` などの `astro()` のオプションは、[ESLint パッケージの README](packages/eslint-config/README.md#astro) を参照してください。
+
+`<style>` ブロックは Stylelint で検査します。Astro 用の ESLint ピア依存パッケージと Stylelint は、それぞれ必要な Node.js のバージョンを指定しています。
 
 ### パッケージ
 

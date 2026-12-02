@@ -21,16 +21,16 @@ pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 ```
 
 ```ts
-// oxlint.config.ts
+// oxlint.config.mts
 import { preset } from '@sonsu-lee/oxlint-config';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig(preset({ node: true }, { rules: { 'no-ternary': 'off' } }));
 ```
 
-`oxlint.config.ts` needs Node.js 22.18 or newer. On Node.js 20.6 or newer, you can use `oxlint.config.mjs` or, in a project with `"type": "module"`, `oxlint.config.js`.
+`oxlint.config.mts` (and `oxlint.config.ts`) needs Node.js 22.18 or newer.
 
-Type-aware rules are on by default and need `oxlint-tsgolint`. Your tsconfig must be compatible with TypeScript 7, which rejects `baseUrl` and `moduleResolution: node`. Remove `baseUrl` and set `moduleResolution` to `bundler` if you currently use `node`.
+Type-aware rules are on by default and need `oxlint-tsgolint`. Your tsconfig must be compatible with TypeScript 7, which rejects `baseUrl` and `moduleResolution: node`. If you remove `baseUrl`, add its old prefix to relative `paths` targets so your aliases still resolve. Use a `moduleResolution` that matches how your project runs: `bundler` is one option, but projects run directly by Node.js may need `nodenext`.
 
 Upgrade `oxlint` and `oxlint-tsgolint` together: each Oxlint release sets the minimum in its peer range (1.90.0–1.93.0: 7.0.2005, 1.94.0: 7.0.2007, 1.95.0 and newer: 7.0.2008). An older tsgolint can panic and leave Oxlint without a report. For a JavaScript project, pass `typescript: false`.
 
@@ -70,7 +70,24 @@ Run `pnpm exec stylelint '**/*.{css,astro}'`.
 
 ### Astro
 
-The Oxlint preset ignores `**/*.astro`. To lint Astro components, use `@sonsu-lee/eslint-config/astro` and install its peer dependencies as shown in the [ESLint package README](packages/eslint-config/README.md#astro). Stylelint checks the `<style>` blocks.
+The Oxlint preset ignores `**/*.astro`. To lint Astro components, use the `@sonsu-lee/eslint-config/astro` export, available since 0.2.0. Install ESLint 10 and the Astro peers:
+
+```sh
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
+```
+
+In `eslint.config.mjs`, add `astro()` after `preset()`:
+
+```js
+import { preset } from '@sonsu-lee/eslint-config';
+import { astro } from '@sonsu-lee/eslint-config/astro';
+
+export default [...preset(), ...astro()];
+```
+
+For type-aware linting, the tsconfig must include `.astro` files. Astro's default `include` covers them. Pass `{ typed: false }` to `astro()` when the project has no tsconfig. See the [ESLint package README](packages/eslint-config/README.md#astro) for `astro()` options such as `project`.
+
+Stylelint checks the `<style>` blocks. The Astro ESLint peers and Stylelint each declare their own Node.js version requirements.
 
 ### Packages
 

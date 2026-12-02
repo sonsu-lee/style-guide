@@ -21,16 +21,16 @@ pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 ```
 
 ```ts
-// oxlint.config.ts
+// oxlint.config.mts
 import { preset } from '@sonsu-lee/oxlint-config';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig(preset({ node: true }, { rules: { 'no-ternary': 'off' } }));
 ```
 
-`oxlint.config.ts`를 쓰려면 Node.js 22.18 이상이 필요합니다. Node.js 20.6 이상에서는 `oxlint.config.mjs`를 쓸 수 있고, 프로젝트에 `"type": "module"`을 설정했다면 `oxlint.config.js`도 쓸 수 있습니다.
+`oxlint.config.mts`와 `oxlint.config.ts`를 쓰려면 Node.js 22.18 이상이 필요합니다.
 
-타입 정보를 쓰는 규칙은 기본으로 켜져 있으며 `oxlint-tsgolint`가 필요합니다. tsconfig는 TypeScript 7과 호환되어야 합니다. TypeScript 7은 `baseUrl`과 `moduleResolution: node`를 허용하지 않습니다. `baseUrl`은 제거하고, `moduleResolution`에 `node`를 쓰고 있다면 `bundler`로 바꾸세요.
+타입 정보를 쓰는 규칙은 기본으로 켜져 있으며 `oxlint-tsgolint`가 필요합니다. tsconfig는 TypeScript 7과 호환되어야 합니다. TypeScript 7은 `baseUrl`과 `moduleResolution: node`를 허용하지 않습니다. `baseUrl`을 없앨 때는 별칭이 계속 같은 경로를 가리키도록 `paths`에 지정한 상대 경로 앞에 기존 `baseUrl` 경로를 붙이세요. `moduleResolution`에는 `bundler`를 쓸 수 있지만 Node.js에서 직접 실행하는 프로젝트에는 `nodenext`가 필요할 수 있습니다.
 
 `oxlint`와 `oxlint-tsgolint`는 함께 업데이트하세요. 필요한 tsgolint 최소 버전은 Oxlint 버전마다 다릅니다(1.90.0–1.93.0: 7.0.2005, 1.94.0: 7.0.2007, 1.95.0 이상: 7.0.2008). tsgolint가 너무 오래되면 실행이 중단되어 Oxlint가 결과를 출력하지 못할 수 있습니다. JavaScript 프로젝트에서는 `typescript: false`를 넘기세요.
 
@@ -70,7 +70,24 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
 ### Astro
 
-Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 [ESLint 패키지 README](packages/eslint-config/README.md#astro)를 참고해 `@sonsu-lee/eslint-config/astro`와 필요한 피어 의존성을 설정하세요. `<style>` 블록은 Stylelint로 검사합니다.
+Oxlint 프리셋은 `**/*.astro`를 검사하지 않습니다. Astro 컴포넌트를 검사하려면 0.2.0부터 제공하는 `@sonsu-lee/eslint-config/astro`를 쓰세요. ESLint 10과 Astro용 피어 의존성을 설치합니다.
+
+```sh
+pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
+```
+
+`eslint.config.mjs`에서 `preset()` 뒤에 `astro()`를 추가하세요.
+
+```js
+import { preset } from '@sonsu-lee/eslint-config';
+import { astro } from '@sonsu-lee/eslint-config/astro';
+
+export default [...preset(), ...astro()];
+```
+
+타입 정보를 쓰는 규칙을 실행하려면 tsconfig에 `.astro` 파일이 포함되어야 합니다. Astro의 기본 `include`에는 이미 포함되어 있습니다. 프로젝트에 tsconfig가 없다면 `astro()`에 `{ typed: false }`를 넘기세요. `project` 등 `astro()`의 옵션은 [ESLint 패키지 README](packages/eslint-config/README.md#astro)를 참고하세요.
+
+`<style>` 블록은 Stylelint가 검사합니다. Astro용 ESLint 피어 의존성과 Stylelint는 각자 필요한 Node.js 버전을 명시합니다.
 
 ### 패키지
 

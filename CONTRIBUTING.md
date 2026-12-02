@@ -21,9 +21,11 @@ Renovate, run by the [Mend Renovate app](https://github.com/apps/renovate) with 
 | `pnpm test` | Unit tests in every package. Run `pnpm build` first: `oxlint-config`'s profile tests run Oxlint with the built plugin. |
 | `pnpm typecheck` | `tsc` in every package. Run `pnpm build` first: `eslint-config` reads the types of `@sonsu-lee/eslint-plugin` from its `dist/`. |
 | `pnpm lint` | Each package lints itself with its own preset or rules. Run `pnpm build` first: `oxlint-config` loads the built plugin. |
-| `pnpm format` | Formats every file in the repository with oxfmt |
+| `pnpm format` | Formats every file with oxfmt, then formats `.astro` files with Prettier |
 | `pnpm format:check` | Fails if `pnpm format` would change any file |
 | `pnpm build` | Builds every package with tsdown |
+
+oxfmt 0.75 does not format `.astro` files. They are the only exception: `prettier` with `prettier-plugin-astro` formats them. Do not add Prettier to another file type.
 
 ## Commits and branches
 

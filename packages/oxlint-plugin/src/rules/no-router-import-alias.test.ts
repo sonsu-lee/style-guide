@@ -18,10 +18,39 @@ ruleTester.run('no-router-import-alias', noRouterImportAlias, {
     "export { createFileRoute } from './router';",
     "export type { Router } from '@tanstack/react-router';",
     "export { type Router } from '@tanstack/react-router';",
+    "import { Router } from '@tanstack/react-router'; export { type Router };",
+    "import type { Router } from '@tanstack/react-router'; export { Router };",
+    "import { type Router } from '@tanstack/react-router'; export { Router };",
+    "import { createFileRoute } from './router'; export { createFileRoute };",
+    'function localHelper() {} export { localHelper };',
   ],
   invalid: [
     {
       code: "import { createFileRoute as route } from '@tanstack/react-router';",
+      errors: [{ messageId: 'alias' }],
+    },
+    {
+      code: "import { createFileRoute } from '@tanstack/react-router'; export { createFileRoute };",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { createFileRoute } from '@tanstack/react-router'; export default createFileRoute;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { createFileRoute } from '@tanstack/react-router'; export default createFileRoute as typeof createFileRoute;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { createFileRoute } from '@tanstack/react-router'; function h() {} export { h, createFileRoute };",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { createFileRoute } from '@tanstack/react-router'; export { createFileRoute as route };",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { createFileRoute as route } from '@tanstack/react-router'; export { route };",
       errors: [{ messageId: 'alias' }],
     },
     {

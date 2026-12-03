@@ -111,7 +111,7 @@ Install each linter you use separately. The configs do not install one another. 
 
 `@sonsu-lee/oxlint-config` installs `@sonsu-lee/oxlint-plugin`, and `@sonsu-lee/eslint-config` installs `@sonsu-lee/eslint-plugin`.
 
-AI agents: read the lint setup skill in `skills/` when it is present.
+AI agents: the setup skill ships with `@sonsu-lee/oxlint-config`; see [its README](packages/oxlint-config/README.md#ai-agents) for the prompt.
 
 How the packages fit together: [ARCHITECTURE.md](ARCHITECTURE.md). Why they are built this way: [docs/decisions](docs/decisions).
 

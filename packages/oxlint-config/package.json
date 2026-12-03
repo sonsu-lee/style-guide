@@ -9,7 +9,8 @@
     "directory": "packages/oxlint-config"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "type": "module",
   "exports": {

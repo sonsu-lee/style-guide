@@ -111,7 +111,7 @@ export default [...preset(), ...astro()];
 
 `@sonsu-lee/oxlint-config` は `@sonsu-lee/oxlint-plugin` を、`@sonsu-lee/eslint-config` は `@sonsu-lee/eslint-plugin` を併せてインストールします。
 
-AI エージェント: `skills/` に lint のセットアップスキルがあれば読んでください。
+AI エージェント: セットアップスキルは `@sonsu-lee/oxlint-config` パッケージに同梱されています。プロンプトは[パッケージの README](packages/oxlint-config/README.md#ai-agents)にあります。
 
 パッケージの構成は [ARCHITECTURE.md](ARCHITECTURE.md)、設計判断の理由は [docs/decisions](docs/decisions) にあります（英語）。
 

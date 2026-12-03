@@ -45,6 +45,10 @@ Stylelint does not substitute local or imported `@value` tokens when it validate
 
 The preset extends `stylelint-config-recommended`. It does not configure property ordering or support SCSS.
 
+## AI agents
+
+The setup skill, which covers this package too, ships with `@sonsu-lee/oxlint-config`. Its README has the prompt.
+
 ## Related
 
 See the [architecture guide](../../ARCHITECTURE.md) for how the packages fit together.

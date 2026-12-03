@@ -111,7 +111,7 @@ export default [...preset(), ...astro()];
 
 `@sonsu-lee/oxlint-config`는 `@sonsu-lee/oxlint-plugin`을, `@sonsu-lee/eslint-config`는 `@sonsu-lee/eslint-plugin`을 함께 설치합니다.
 
-AI 에이전트: `skills/`에 린트 설정 스킬이 있으면 읽으세요.
+AI 에이전트: 설정 스킬은 `@sonsu-lee/oxlint-config` 패키지에 포함되어 있습니다. 프롬프트는 [패키지 README](packages/oxlint-config/README.md#ai-agents)에 있습니다.
 
 패키지 구조는 [ARCHITECTURE.md](ARCHITECTURE.md)(영어)에, 설계를 이렇게 정한 이유는 [docs/decisions](docs/decisions)(영어)에 있습니다.
 

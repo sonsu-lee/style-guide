@@ -93,6 +93,17 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
       `),
     },
     {
+      name: 'does not report replacing a query result alias',
+      code: withQuery(`
+        function useOrder() {
+          const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          let copy = order;
+          copy = structuredClone(order);
+          copy.data.items.push(item);
+        }
+      `),
+    },
+    {
       name: 'does not report updating a local value',
       code: withQuery(`
         function useOrder() {
@@ -168,6 +179,28 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
         function useOrder() {
           const { data } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
           data?.items.push(item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports mutation of data destructured from a query result binding',
+      code: withQuery(`
+        function useOrder() {
+          const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          const { data } = order;
+          data.items.push(item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports mutation of data through a query result alias',
+      code: withQuery(`
+        function useOrder() {
+          const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          const copy = order;
+          copy.data.items.push(item);
         }
       `),
       errors: [{ messageId: 'dataMutation' }],

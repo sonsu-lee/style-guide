@@ -27,8 +27,8 @@
       "enabled": false
     },
     {
-      "description": "pnpm-workspace.yaml requires oxlint and @oxlint/plugins to move together.",
-      "matchPackageNames": ["oxlint", "@oxlint/plugins"],
+      "description": "pnpm-workspace.yaml requires oxlint, @oxlint/plugins, and oxlint-tsgolint to move together.",
+      "matchPackageNames": ["oxlint", "@oxlint/plugins", "oxlint-tsgolint"],
       "groupName": "oxlint"
     },
     {

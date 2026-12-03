@@ -20,10 +20,12 @@ Renovate, run by the [Mend Renovate app](https://github.com/apps/renovate) with 
 | --- | --- |
 | `pnpm test` | Unit tests in every package. Run `pnpm build` first: `oxlint-config`'s profile tests run Oxlint with the built plugin. |
 | `pnpm typecheck` | `tsc` in every package. Run `pnpm build` first: `eslint-config` reads the types of `@sonsu-lee/eslint-plugin` from its `dist/`. |
-| `pnpm lint` | Each package lints itself with its own preset or rules. Run `pnpm build` first: `oxlint-config` loads the built plugin. |
-| `pnpm format` | Formats every file in the repository with oxfmt |
+| `pnpm lint` | `oxlint-config` and `oxlint-plugin` use their own preset or rules. `eslint-config`, `eslint-plugin`, `stylelint-config`, and `scenarios` use `@sonsu-lee/oxlint-config`. Run `pnpm build` first: `oxlint-config` loads the built plugin. |
+| `pnpm format` | Formats every file with oxfmt, then formats `.astro` files with Prettier |
 | `pnpm format:check` | Fails if `pnpm format` would change any file |
 | `pnpm build` | Builds every package with tsdown |
+
+oxfmt 0.75 does not format `.astro` files. They are the only exception: `prettier` with `prettier-plugin-astro` formats them. Do not add Prettier to another file type.
 
 ## Commits and branches
 
@@ -36,7 +38,7 @@ Renovate, run by the [Mend Renovate app](https://github.com/apps/renovate) with 
 
 prek runs `pre-push` once per push, for the first ref with new commits. It does not check a push that only gives already pushed commits a new branch name, or refs after the first in a multi-ref push.
 
-Hooks can be skipped, so CI checks every pull request again in the `conventions` job of `.github/workflows/pull-request.yml`: the head branch name, every commit that the base branch does not have yet, the formatting of every file with `pnpm format:check`, and the title. Editing the title or the base branch re-runs the job. A squash merge uses the title as the commit subject and appends ` (#<number>)`, so the title must pass the commit message rules both on its own and with that suffix. With a two-digit pull request number, that leaves at most 66 characters for the title.
+Hooks can be skipped, so CI checks every pull request again in the `conventions` job of `.github/workflows/pull-request.yml`: the head branch name, every commit that the base branch does not have yet, the formatting of every file with `pnpm format:check`, and the title. Editing the title or the base branch re-runs the job. A squash merge uses the title as the commit subject and appends ` (#<number>)`, so the title must pass the commit message rules both on its own and with that suffix. The title limit is 72 characters minus the suffix length: 65 with the current three-digit numbers (` (#NNN)`).
 
 The `verify` job of `.github/workflows/ci.yml` builds, typechecks, lints, and tests every pull request, except one that changes nothing but documentation: `scripts/check-docs-only.sh` treats a change as documentation-only when every changed file is Markdown or under `docs/`, and the job skips that change. Formatting still runs, in the `conventions` job.
 
@@ -45,7 +47,7 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 - Type: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, or `test`.
 - Scope: optional, lowercase.
 - Subject: starts in lowercase and does not end with a period.
-- Every header, body, and footer line is at most 72 characters, except a line that contains a URL. A blank line comes before the body and before the footer.
+- The header is at most 72 characters, even if it contains a URL. Body and footer lines are also at most 72 characters unless they contain a URL. A blank line comes before the body and before the footer.
 - A line that starts with `#` is a comment in every check: the `commit-msg` hook, the pre-push check, and CI drop it before linting.
 - Commit messages that Git writes itself, such as `Merge branch ...`, `Revert "..."`, and `fixup!`, are accepted. A pull request title is never such a message, so it gets no exemption: open a revert pull request with a `revert: ...` title rather than GitHub's `Revert "..."`.
 
@@ -76,13 +78,18 @@ Follow the decision flow in [ARCHITECTURE.md](ARCHITECTURE.md#where-a-new-rule-g
 
 1. `packages/oxlint-plugin/docs/rules/<rule-id>.md`: describe the code the rule reports and the code it allows.
 2. `packages/oxlint-plugin/src/rules/<rule-id>.ts`: implement the rule with `createOnce`.
+   - Set `meta.docs.url` to the rule's documentation page.
    - Reset per-file state in a `Program` visitor, as every rule that keeps such state does. `before()` is not guaranteed to run for every file, so it cannot hold state the rule depends on.
    - Use the `Rule` and `ESTree` types from `@oxlint/plugins`.
 3. `packages/oxlint-plugin/src/rules/<rule-id>.test.ts`: turn the documented examples into `RuleTester` cases from `oxlint/plugins-dev`.
-4. Register the rule in `src/index.ts` and in the package's `oxlint.config.ts`, then enable it in the profile that owns the API it checks: `packages/oxlint-config/src/configs/base.ts` for the language, `react.ts` or `xstate.ts` for React or XState.
-5. Add a fixture under `packages/scenarios/apps/<app>/src/<policy>/` that shows the failure the rule prevents and code it must allow.
+4. Register the rule in `src/index.ts` and in the package's `oxlint.config.ts`, then enable it in the profile that owns the API it checks. In `packages/oxlint-config/src/configs/`, use `base.ts` for language rules or the relevant profile, such as `react.ts`, `xstate.ts`, `server.ts`, `tanstack-query.ts`, `tanstack-router.ts`, `react-router.ts`, `nestjs.ts`, or `vitest.ts`.
+5. Add a fixture under `packages/scenarios/apps/<app>/src/<policy>/` that shows the failure the rule prevents and code it must allow. Put React Router route fixtures under `packages/scenarios/apps/react-router/app/routes/`: those rules match `**/app/routes/**`, and the scenario harness scans both `src/` and `app/`.
 
-For a custom rule that reads types, put its examples in `packages/eslint-plugin/docs/rules/` and its implementation and `@typescript-eslint/rule-tester` tests in `packages/eslint-plugin/src/rules/`. Register it in the plugin's `src/index.ts` and enable it in `packages/eslint-config/src/preset.ts`.
+For a custom rule that reads types, put its examples in `packages/eslint-plugin/docs/rules/` and its implementation and `@typescript-eslint/rule-tester` tests in `packages/eslint-plugin/src/rules/`. Register it in the plugin's `src/index.ts` and add its name to `typedRuleNames` in `packages/eslint-config/src/typed-rules.ts`. Both `preset.ts` and `astro.ts` use that list.
+
+Add the rule to its plugin package's README rules table and, for Oxlint rules, to the relevant profile section of `packages/oxlint-config/README.md`. If a finding depends on context, add an entry to [lint exceptions](docs/reference/lint-exceptions.md).
+
+In a scenario fixture, write `// expect: <error|warning> <code>`, `{/* expect: <error|warning> <code> */}`, or `<!-- expect: <error|warning> <code> -->` on its own line. Markers apply to the next code line, skipping blank lines and comments. Stack markers on separate lines to expect multiple diagnostics on the same line. The expected Oxlint exit status is 1 only if an `error` marker's code ends in `)`; otherwise it is 0. See [markers.ts](packages/scenarios/src/markers.ts).
 
 Rule guidelines:
 

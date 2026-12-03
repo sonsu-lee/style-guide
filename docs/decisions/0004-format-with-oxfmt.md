@@ -1,6 +1,6 @@
 # 0004: Format with oxfmt and keep formatting out of lint rules
 
-- Status: accepted
+- Status: accepted; `.astro` files are formatted by Prettier instead ([0011](0011-format-astro-with-prettier.md))
 - Date: 2026-10-31
 
 ## Context and problem statement

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { nextjs } from './configs/nextjs.ts';
+import { reactRouter } from './configs/react-router.ts';
 import { react } from './configs/react.ts';
 import { xstate } from './configs/xstate.ts';
 import { preset } from './preset.ts';
@@ -9,7 +10,13 @@ describe('preset', () => {
   it('keeps the default ignores when the user adds more', () => {
     const config = preset({ ignores: ['gen/**'] }, { ignorePatterns: ['tmp/**'] });
 
-    expect(config.ignorePatterns).toEqual(['**/dist/**', '**/coverage/**', 'gen/**', 'tmp/**']);
+    expect(config.ignorePatterns).toEqual([
+      '**/dist/**',
+      '**/coverage/**',
+      '**/*.astro',
+      'gen/**',
+      'tmp/**',
+    ]);
   });
 
   it('places user extends after the preset configs so they take precedence', () => {
@@ -77,6 +84,22 @@ describe('preset', () => {
     const config = preset({ xstate: true });
     expect(config.extends).toContain(xstate);
     expect(config.extends).not.toContain(react);
+  });
+
+  it('loads TanStack Router without React', () => {
+    const config = preset({ tanstackRouter: true });
+
+    expect(JSON.stringify(config.extends)).toContain('@tanstack/router');
+    expect(config.extends).not.toContain(react);
+    expect(JSON.stringify(preset().extends)).not.toContain('@tanstack/router');
+  });
+
+  it('loads the React Router profile without React', () => {
+    const config = preset({ reactRouter: true });
+
+    expect(config.extends).toContain(reactRouter);
+    expect(config.extends).not.toContain(react);
+    expect(JSON.stringify(preset().extends)).not.toContain('react-router-dom');
   });
 
   it('rejects turning off a profile that another option needs', () => {

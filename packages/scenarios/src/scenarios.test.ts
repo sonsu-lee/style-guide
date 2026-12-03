@@ -10,9 +10,10 @@ for (const app of readdirSync(apps, { withFileTypes: true })) {
   if (!app.isDirectory()) continue;
   it(`reports exactly the marked diagnostics for ${app.name}`, () => {
     const cwd = join(apps, app.name);
-    const expected = globSync('src/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}', { cwd }).flatMap((file) =>
-      parseMarkers(file, readFileSync(join(cwd, file), 'utf8')),
-    );
+    const expected = [
+      ...globSync('src/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts,astro}', { cwd }),
+      ...globSync('app/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts,astro}', { cwd }),
+    ].flatMap((file) => parseMarkers(file, readFileSync(join(cwd, file), 'utf8')));
     const actual = runOxlint(cwd);
     const findings = [...actual.findings, ...runEslint(cwd)];
     expect(findings.map((finding) => formatFinding(finding)).toSorted()).toEqual(

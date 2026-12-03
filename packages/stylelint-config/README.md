@@ -1,6 +1,6 @@
 # @sonsu-lee/stylelint-config
 
-Shared Stylelint config for CSS, CSS Modules, and Tailwind CSS v4. Use oxfmt for formatting.
+Shared Stylelint config for CSS, CSS Modules, Tailwind CSS v4, and Astro components. Use oxfmt, and Prettier for Astro files, for formatting.
 
 ## Install
 
@@ -14,13 +14,21 @@ In `stylelint.config.mjs`:
 export default { extends: ['@sonsu-lee/stylelint-config'] };
 ```
 
-Run `pnpm exec stylelint '**/*.css'`.
+Run `pnpm exec stylelint '**/*.{css,astro}'`.
 
 ## What it catches
 
 - The browser ignores `colr: red` and `padding: 10pixels`. Stylelint reports the unknown property and unit.
 - A later `margin: 0` resets an earlier `margin-top: 8px` in the same block. Stylelint reports the shorthand override.
 - A misspelled `@tailwnd` is reported, while Tailwind CSS v4 directives such as `@theme` and `@apply` are allowed.
+
+## Astro
+
+`.astro` files are linted through `stylelint-config-html/astro`, which parses the `<style>` block with `postcss-html`. The preset installs `postcss-html`; include `.astro` in the glob:
+
+```sh
+pnpm exec stylelint '**/*.{css,astro}'
+```
 
 ## Tailwind CSS v4
 
@@ -31,8 +39,16 @@ Run `pnpm exec stylelint '**/*.css'`.
 
 ## CSS Modules
 
-The preset allows `:global`, `:local`, `:export`, `:import()`, `composes`, and `@value` only in `*.module.css`. Properties in `:export` and `:import()` blocks may be arbitrary token names. If a token name is also a CSS property, Stylelint still validates its value against that property's CSS syntax.
+The preset allows `:global`, `:local`, `:export`, `:import()`, `composes`, and `@value` in `*.module.css`. Of these, only `:global` is also allowed in `*.astro` files. Properties in `:export` and `:import()` blocks may be arbitrary token names. If a token name is also a CSS property, Stylelint still validates its value against that property's CSS syntax.
 
 Stylelint does not substitute local or imported `@value` tokens when it validates CSS declarations. For example, `@value accent: #246` is allowed, but `color: accent` is reported by `declaration-property-value-no-unknown`. The rule stays on so it can still catch typos in CSS values.
 
 The preset extends `stylelint-config-recommended`. It does not configure property ordering or support SCSS.
+
+## AI agents
+
+The setup skill, which covers this package too, ships with `@sonsu-lee/oxlint-config`. Its README has the prompt.
+
+## Related
+
+See the [architecture guide](../../ARCHITECTURE.md) for how the packages fit together.

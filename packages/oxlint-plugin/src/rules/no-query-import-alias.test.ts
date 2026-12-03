@@ -17,10 +17,43 @@ ruleTester.run('no-query-import-alias', noQueryImportAlias, {
     "export { useQuery } from './query';",
     "export type { QueryClient } from '@tanstack/react-query';",
     "export { type QueryClient } from '@tanstack/react-query';",
+    "import { QueryClient } from '@tanstack/react-query'; export { type QueryClient };",
+    "import type { QueryClient } from '@tanstack/react-query'; export { QueryClient };",
+    "import { type QueryClient } from '@tanstack/react-query'; export { QueryClient };",
+    "import { useQuery } from './query'; export { useQuery };",
+    'function localHelper() {} export { localHelper };',
   ],
   invalid: [
     {
       code: "import { useQuery as useOrders } from '@tanstack/react-query';",
+      errors: [{ messageId: 'alias' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; export { useQuery };",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; export default useQuery;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; export default useQuery as typeof useQuery;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; export default useQuery satisfies typeof useQuery;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; function h() {} export { h, useQuery };",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; export { useQuery as useOrders };",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery as query } from '@tanstack/react-query'; export { query };",
       errors: [{ messageId: 'alias' }],
     },
     {

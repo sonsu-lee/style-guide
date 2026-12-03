@@ -9,7 +9,8 @@
     "directory": "packages/oxlint-config"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "type": "module",
   "exports": {
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@stylexjs/eslint-plugin": "0.19.2",
     "@tanstack/eslint-plugin-query": "5.108.4",
+    "@tanstack/eslint-plugin-router": "1.162.0",
     "@types/node": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
@@ -43,6 +45,7 @@
   "peerDependencies": {
     "@stylexjs/eslint-plugin": "^0.19.0",
     "@tanstack/eslint-plugin-query": "^5.108.0",
+    "@tanstack/eslint-plugin-router": "^1.162.0",
     "oxlint": "^1.90.0",
     "oxlint-tsgolint": "^7.0.0"
   },
@@ -51,6 +54,9 @@
       "optional": true
     },
     "@tanstack/eslint-plugin-query": {
+      "optional": true
+    },
+    "@tanstack/eslint-plugin-router": {
       "optional": true
     }
   },

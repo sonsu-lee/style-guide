@@ -19,6 +19,28 @@ const mutators: Readonly<Record<string, true>> = {
   clear: true,
 };
 
+function mutatorName(member: Extract<ESTree.Node, { type: 'MemberExpression' }>): string | null {
+  if (!member.computed) {
+    if (member.property.type === 'Identifier') return member.property.name;
+    return null;
+  }
+  if (member.property.type === 'Literal' && typeof member.property.value === 'string') {
+    return member.property.value;
+  }
+  return null;
+}
+
+function isObjectAssign(callee: ESTree.Node): boolean {
+  return (
+    callee.type === 'MemberExpression' &&
+    !callee.computed &&
+    callee.object.type === 'Identifier' &&
+    callee.object.name === 'Object' &&
+    callee.property.type === 'Identifier' &&
+    callee.property.name === 'assign'
+  );
+}
+
 export const noMachineContextMutation: Rule = {
   meta: {
     type: 'problem',
@@ -110,13 +132,16 @@ export const noMachineContextMutation: Rule = {
       CallExpression(node) {
         if (!importsXState) return;
         const { callee } = node;
-        if (
-          callee.type === 'MemberExpression' &&
-          !callee.computed &&
-          callee.property.type === 'Identifier' &&
-          Object.hasOwn(mutators, callee.property.name)
-        ) {
-          check(node, callee.object);
+        if (callee.type === 'MemberExpression') {
+          const name = mutatorName(callee);
+          if (name !== null && Object.hasOwn(mutators, name)) {
+            check(node, callee.object);
+            return;
+          }
+        }
+        if (isObjectAssign(callee)) {
+          const [target] = node.arguments;
+          if (target) check(node, target);
         }
       },
     };

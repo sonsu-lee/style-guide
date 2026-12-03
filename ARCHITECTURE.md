@@ -4,7 +4,7 @@ This document describes how the packages in this repository fit together and whi
 
 ## Bird's eye view
 
-Oxlint is the primary linter. ESLint runs only the rules Oxlint cannot run. Formatting is done by oxfmt, never by lint rules.
+Oxlint is the primary linter. ESLint runs only the rules Oxlint cannot run. oxfmt handles formatting except for `.astro` files, which Prettier formats (see [ADR 0011](docs/decisions/0011-format-astro-with-prettier.md)). Lint rules do not format code.
 
 | Layer | Runs in | Type information |
 | --- | --- | --- |
@@ -17,11 +17,11 @@ Packages are split by the linter that runs them, not by rule topic.
 | Package | Rule namespace | What it provides |
 | --- | --- | --- |
 | `@sonsu-lee/oxlint-config` | — | Preset with selectable profiles |
-| `@sonsu-lee/oxlint-plugin` | `sonsu-lee` | AST rules for assertions, conditions, Effects, and XState |
-| `@sonsu-lee/eslint-plugin` | `sonsu-lee-eslint` | Reports ignored rejections |
-| `@sonsu-lee/eslint-config` | — | Flat config for TypeScript files |
+| `@sonsu-lee/oxlint-plugin` | `sonsu-lee` | AST rules for assertions, conditions, Effects, XState, TanStack Query, TanStack Router, React Router route modules, and `fetch` |
+| `@sonsu-lee/eslint-plugin` | `sonsu-lee-eslint` | Typed rules: `no-ignored-rejection`, `no-query-rest-destructuring`, and `no-void-query-fn` |
+| `@sonsu-lee/eslint-config` | — | Flat config for TypeScript files, with an Astro subpath |
 | `@sonsu-lee/oxfmt-config` | — | Planned when formatter settings need to be shared |
-| `@sonsu-lee/stylelint-config` | — | Stylelint preset for CSS, CSS Modules, and Tailwind CSS v4 |
+| `@sonsu-lee/stylelint-config` | — | Stylelint preset for CSS, CSS Modules, Tailwind CSS v4, and Astro components |
 
 ```mermaid
 flowchart LR
@@ -65,6 +65,7 @@ An external ESLint plugin is enabled in exactly one of `oxlint-config` and `esli
 | `src/index.ts`                | `eslintCompatPlugin({ meta, rules })`         |
 | `src/rules/<rule-id>.ts`      | One rule, written with `createOnce`           |
 | `src/rules/<rule-id>.test.ts` | `RuleTester` cases taken from the rule's docs |
+| `src/utils/`                  | Shared AST helpers for rules                  |
 | `docs/rules/<rule-id>.md`     | Code the rule reports and code it allows      |
 
 ### `packages/eslint-plugin`
@@ -73,11 +74,15 @@ An external ESLint plugin is enabled in exactly one of `oxlint-config` and `esli
 
 ### `packages/eslint-config`
 
-`src/preset.ts` configures the TypeScript parser and enables only the typed custom rules. User configs come last. The preset does not depend on the Oxlint packages at runtime.
+`src/preset.ts` configures the TypeScript parser and enables only the typed custom rules. `src/typed-rules.ts` shares that rule list with `src/astro.ts`, which exports the `@sonsu-lee/eslint-config/astro` subpath: the astro-eslint-parser config, the plugin's recommended rules, and the typed rules for frontmatter. `src/a11y.ts` selects the a11y rules so the base config's unrelated rules do not make a missing peer look installed. User configs come last. The preset does not depend on the Oxlint packages at runtime.
+
+### `packages/stylelint-config`
+
+`src/index.ts` exports the Stylelint preset for CSS, CSS Modules, Tailwind CSS v4, and Astro components. `src/index.test.ts` checks diagnostics against fixture markers.
 
 ### `packages/scenarios`
 
-Each app under `apps/` runs the preset against a small consumer project. Tests in `src/` compare the file, line, rule, and severity of every diagnostic with fixture markers and check the exit status.
+Each app under `apps/` runs the preset, or the ESLint Astro subpath, against a small consumer project. Tests in `src/` compare the file, line, rule, and severity of every diagnostic with fixture markers, scan both `src/` and `app/`, and check the exit status.
 
 ## Invariants
 
@@ -85,11 +90,11 @@ Each app under `apps/` runs the preset against a small consumer project. Tests i
 - **Fields go where Oxlint inherits them.** `src/configs/` holds only `rules`, `plugins`, `jsPlugins`, `overrides`, and `categories`. `src/preset.ts` builds `ignorePatterns`, `env`, and `options`, because `extends` does not inherit them. `globals` and `settings` are root-only as well, and the preset passes the user's values through without setting its own.
 - **Profile configs are not exported.** Exporting them would invite use through `extends`, which loses the root-only fields.
 - **Profiles own their plugins.** Root-level `plugins` replaces Oxlint's default plugin set, while `plugins` inside `extends` can only add to it. `preset()` sets the root `plugins` to `[]` (or the user's list) to remove the defaults, and each config in `src/configs/` adds the plugins it needs. Every config sets `plugins`, even to `[]`, because Oxlint adds its default plugins for a config that omits it.
-- **Profile order is fixed**: base, typescript, typeAware, node, server, react, nextjs, tanstackQuery, xstate, stylex, vitest, nestjs, then the user's `extends`. Later configs win, so a framework profile can change the rules of the language and runtime profiles before it.
+- **Profile order is fixed**: base, typescript, typeAware, node, server, react, nextjs, tanstackQuery, tanstackRouter, reactRouter, xstate, stylex, vitest, nestjs, then the user's `extends`. Later configs win, so a framework profile can change the rules of the language and runtime profiles before it.
 - **Rules come from Oxlint categories.** base turns on `correctness`, `suspicious`, `perf`, and `pedantic`; profiles add plugins, and set a rule only to turn off or relax a duplicate or a rule that reports standard code of the stack, or to choose the options of a rule the categories turn on, with the reason next to it. See [ADR 0005](docs/decisions/0005-profile-rule-sources.md). Rules outside the categories and severity grades follow [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md) and [ADR 0010](docs/decisions/0010-lint-severity-and-conventions.md). A rule that stays an error may still need an approved exception; these live in [lint exceptions](docs/reference/lint-exceptions.md).
-- **Type-aware linting is the default.** `typescript` and `typeAware` are on unless `typescript: false`, so profiles may assume type information.
+- **Type-aware linting is the default.** `typescript: false` turns it off along with TypeScript rules. For TypeScript projects, set `typeAware: false` to turn it off, or set `userConfig.options.typeAware: false`, which takes precedence. The `server` and `nestjs` profiles adjust their rules based on the effective `typeAware` value.
 - **The custom plugin is registered with an alias and a resolved URL**: `{ name: 'sonsu-lee', specifier: import.meta.resolve('@sonsu-lee/oxlint-plugin') }`. Oxlint resolves a package name from the directory of the user's root config, so a project that installs only the preset finds the plugin only through the `NODE_PATH` that pnpm's bin shim sets. Relative specifiers are rejected inside `extends`. An unaliased scoped package gets the namespace `@sonsu-lee`. The plugin sets `preferUnplugged` because Oxlint cannot load a JS plugin from the zip cache of Yarn PnP.
-- **External JS plugins live only in the profiles that need them.** `tanstackQuery` and `stylex` resolve their optional peer only when selected. `base` registers only `@sonsu-lee/oxlint-plugin`.
+- **External JS plugins live only in the profiles that need them.** `tanstackQuery`, `tanstackRouter`, and `stylex` resolve their optional peer only when selected. `reactRouter` has no peer. `base` registers only `@sonsu-lee/oxlint-plugin`.
 - **`sonsu-lee/no-double-assertion` overlaps `typescript/no-unsafe-type-assertion` on purpose.** Outside test files both report a double assertion. The custom rule stays on everywhere because it still checks two places the type-aware rule does not: test files, where the vitest profile turns that rule off, and lines where a disable comment turns it off. Allowing a narrowing assertion does not also allow throwing the type away through `unknown`.
 - **Lint does not do the formatter's job.** Rules that overlap with oxfmt, such as `sort-imports`, stay off. For CSS, Stylelint checks for mistakes and oxfmt handles formatting.
 
@@ -106,11 +111,11 @@ Each app under `apps/` runs the preset against a small consumer project. Tests i
 | `globals`, `settings` | Merged by key, user values win (when the preset starts setting them) |
 | `options`             | User values win                                                      |
 
-These rules are covered by `packages/oxlint-config/src/preset.test.ts`.
+`packages/oxlint-config/src/preset.test.ts` covers the merge rules except `globals` and `settings`, which are exercised in `packages/oxlint-config/src/profiles.test.ts`.
 
 ## Cross-cutting concerns
 
-- **Versions.** `oxlint` and `@oxlint/plugins` move together; both come from the workspace catalog. All packages share one version number.
+- **Versions.** `oxlint`, `@oxlint/plugins`, and `oxlint-tsgolint` move together; all three come from the workspace catalog. All published packages share one version number.
 - **Breaking changes.** Enabling a rule or raising a severity changes users' results. Such changes bump the major version, or the minor version while in 0.x.
 - **TypeScript.** tsgolint ships its own TypeScript 7 compiler, so type-aware rules work in projects that install TypeScript 6. The ESLint packages use TypeScript 6 because typescript-eslint 8.74 does not support TypeScript 7.
 - **Development toolchain.** Node.js is pinned by `.node-version` and `devEngines.runtime`; pnpm by `packageManager`. Tool-specific files such as `mise.toml` are not committed. Setup details are in [CONTRIBUTING.md](CONTRIBUTING.md#setup).

@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # `edited` covers base branch changes; every event must run the classifier.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches:
       - main

@@ -70,7 +70,12 @@ function nextCodeLine(lines: string[], start: number, inBlockComment = false): n
       index++;
       continue;
     }
-    if (trimmed === '' || trimmed.startsWith('//') || trimmed.startsWith('*')) {
+    if (
+      trimmed === '' ||
+      trimmed.startsWith('//') ||
+      trimmed.startsWith('*') ||
+      trimmed.startsWith('<!--')
+    ) {
       index++;
       continue;
     }
@@ -91,11 +96,11 @@ export function parseMarkers(file: string, source: string): Finding[] {
   const lines = source.split('\n');
   let nextCode = 0;
   for (const [index, line] of lines.entries()) {
-    const match = /^\s*(?:\/\/|\{\/\*)\s*expect:\s+(error|warning)\s+(\S+)/u.exec(line);
+    const match = /^\s*(?:\/\/|\{\/\*|<!--)\s*expect:\s+(error|warning)\s+(\S+)/u.exec(line);
     if (!match) {
-      if (/(?:\/\/|\/\*|^\s*\*)\s*expect(?:\s*:|\s+(?:error|warning|warn)\b)/u.test(line)) {
+      if (/(?:\/\/|\/\*|<!--|^\s*\*)\s*expect(?:\s*:|\s+(?:error|warning|warn)\b)/u.test(line)) {
         throw new Error(
-          `malformed expect marker at ${file}:${index + 1}; expected // expect: <error|warning> <code> or {/* expect: <error|warning> <code> */}`,
+          `malformed expect marker at ${file}:${index + 1}; expected // expect: <error|warning> <code>, {/* expect: <error|warning> <code> */}, or <!-- expect: <error|warning> <code> -->`,
         );
       }
       continue;

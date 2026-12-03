@@ -8,90 +8,13 @@ import type { OxlintConfig } from 'oxlint';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { preset, type Options } from './preset.ts';
+import { fixtures } from './profiles.fixtures.ts';
 
 const oxlintBin = join(
   dirname(createRequire(import.meta.url).resolve('oxlint/package.json')),
   'bin',
   'oxlint',
 );
-
-const testFile = [
-  "import { expect, it } from 'vitest';",
-  '',
-  "it('adds', () => {",
-  '  expect(1 + 1).toBe(2);',
-  '});',
-  "it.only('subtracts', () => {",
-  '  expect(2 - 1).toBe(1);',
-  '});',
-  '',
-].join('\n');
-
-// Each file breaks rules that a single profile enables. base.js breaks a base rule,
-// helpers.ts has the same code as math.test.ts but is not a test file, and app.module.ts is a
-// Nest module that the nestjs profile allows. stub.test.ts has a double assertion: in test files
-// the vitest profile turns off typescript/no-unsafe-type-assertion, so no-double-assertion is the
-// only rule left there and must stay on.
-const fixtures: Record<string, string> = {
-  'src/base.js': 'export const list = new Array(3);\n',
-  'src/types.ts': "export const label: String = 'label';\n",
-  'src/app.module.ts': [
-    'declare function Module(metadata: object): ClassDecorator;',
-    '',
-    '@Module({})',
-    'export class AppModule {}',
-    '',
-  ].join('\n'),
-  'src/component.tsx': [
-    "import { useState } from 'react';",
-    '',
-    'export function Counter({ visible }: { visible: boolean }) {',
-    '  if (visible) {',
-    '    const [count] = useState(0);',
-    '    return (',
-    '      <a href="https://example.com" target="_blank">',
-    '        {count}',
-    '      </a>',
-    '    );',
-    '  }',
-    '  return null;',
-    '}',
-    '',
-  ].join('\n'),
-  'src/math.test.ts': testFile,
-  'src/stub.test.ts': 'export const stub = {} as unknown as Map<string, string>;\n',
-  'src/helpers.ts': testFile,
-  'src/exports.js': 'exports = {};\n',
-  'src/process.js': 'process = {};\n',
-  'src/window.js': 'window = {};\n',
-  'src/page.jsx': 'export const hero = <img src="/hero.png" alt="" />;\n',
-  'src/orders-query.jsx':
-    "import { useQuery } from '@tanstack/react-query';\nexport function useOrder(orderId) { return useQuery({ queryKey: ['order'], queryFn: () => fetch(orderId) }); }\n",
-  'src/toggle-machine.js':
-    "import { createMachine } from 'xstate';\nexport const toggle = createMachine({});\n",
-  // Breaks three StyleX rules at once: an unknown property, a multi-value shorthand, and a
-  // `className` that fights the `stylex.props()` spread.
-  'src/theme.jsx':
-    "import * as stylex from '@stylexjs/stylex';\n" +
-    "export const styles = stylex.create({ root: { disply: 'flex', padding: '1px 2px' } });\n" +
-    'export const Row = () => <div {...stylex.props(styles.root)} className="row" />;\n',
-  'type-aware.ts': [
-    'export const isApiPath = (path: string) => /^\\/api/.test(path);',
-    "export function fail() { throw 'boom'; }",
-    'export class Example {',
-    '  getSelf() { const self = this; return self; }',
-    '}',
-    '',
-  ].join('\n'),
-  'tsconfig.json': '{"files":["type-aware.ts"],"compilerOptions":{"strict":true}}',
-  // One assignment each from the browser env and from a user global. Both are readonly, so
-  // `no-global-assign` reports them unless a nested config turns the rule off for the file.
-  // `nested/app.js` assigns a global only the extended config declares; Oxlint reads `globals`
-  // from the root config alone (oxc#24337), so that assignment is not reported.
-  'root-fields/keep/app.js': 'window = {};\n__APP__ = 1;\n',
-  'root-fields/off/app.js': 'window = {};\n__APP__ = 1;\n',
-  'root-fields/nested/app.js': '__NESTED__ = 1;\n',
-};
 
 let projectDir: string;
 
@@ -214,6 +137,23 @@ const cases: { options: Options; expected: string[] }[] = [
     ],
   },
   {
+    options: { typescript: false, tanstackRouter: true },
+    expected: [
+      'src/base.js unicorn(no-new-array)',
+      'src/stub.test.ts sonsu-lee(no-double-assertion)',
+      'src/tanstack-route.js @tanstack/router(create-route-property-order)',
+      'src/tanstack-route.js @tanstack/router(route-param-names)',
+    ],
+  },
+  {
+    options: { typescript: false, reactRouter: true },
+    expected: [
+      'src/base.js unicorn(no-new-array)',
+      'src/stub.test.ts sonsu-lee(no-double-assertion)',
+      'src/uses-react-router-dom.js eslint(no-restricted-imports)',
+    ],
+  },
+  {
     options: { typescript: false, xstate: true },
     expected: [
       'src/base.js unicorn(no-new-array)',
@@ -232,6 +172,38 @@ const cases: { options: Options; expected: string[] }[] = [
     ],
   },
 ];
+
+describe('React Router route modules', () => {
+  it('reports route-module defects under app/routes', () => {
+    expect(lint(preset({ typescript: false, reactRouter: true }), 'app')).toEqual([
+      'app/routes/posts.tsx sonsu-lee(no-action-only-route)',
+      'app/routes/posts.tsx sonsu-lee(no-misnamed-route-export)',
+    ]);
+  });
+
+  it('matches app/routes below the config directory', () => {
+    expect(
+      lint(preset({ typescript: false, reactRouter: true }), 'apps/web/app/routes/posts.tsx'),
+    ).toEqual([
+      'apps/web/app/routes/posts.tsx sonsu-lee(no-action-only-route)',
+      'apps/web/app/routes/posts.tsx sonsu-lee(no-misnamed-route-export)',
+    ]);
+  });
+
+  it('accepts names listed in the rule options', () => {
+    const rule = 'sonsu-lee/no-misnamed-route-export';
+    const reports = preset({ typescript: false }, { rules: { [rule]: 'warn' } });
+    const allows = preset(
+      { typescript: false },
+      { rules: { [rule]: ['warn', { allow: ['Loader'] }] } },
+    );
+
+    expect(lint(reports, 'src/route-allowed.tsx')).toEqual([
+      'src/route-allowed.tsx sonsu-lee(no-misnamed-route-export)',
+    ]);
+    expect(lint(allows, 'src/route-allowed.tsx')).toEqual([]);
+  });
+});
 
 describe('preset profiles', () => {
   it.each(cases)('reports what $options enables', ({ options, expected }) => {

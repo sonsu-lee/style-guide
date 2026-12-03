@@ -2,12 +2,10 @@ import plugin from '@sonsu-lee/eslint-plugin';
 import * as parser from '@typescript-eslint/parser';
 import type { Linter } from 'eslint';
 
+import { typedRuleNames, typedRules } from './typed-rules.ts';
+
 const typedFiles = ['**/*.{ts,tsx,mts,cts}'];
-const typedRules = new Set([
-  'sonsu-lee-eslint/no-ignored-rejection',
-  'sonsu-lee-eslint/no-query-rest-destructuring',
-  'sonsu-lee-eslint/no-void-query-fn',
-]);
+const typedRuleSet = new Set<string>(typedRuleNames);
 
 export function preset(...userConfigs: Linter.Config[]): Linter.Config[] {
   return [
@@ -27,15 +25,11 @@ export function preset(...userConfigs: Linter.Config[]): Linter.Config[] {
       name: 'sonsu-lee/typed',
       files: typedFiles,
       languageOptions: { parser, parserOptions: { projectService: true } },
-      rules: {
-        'sonsu-lee-eslint/no-ignored-rejection': 'error',
-        'sonsu-lee-eslint/no-query-rest-destructuring': 'error',
-        'sonsu-lee-eslint/no-void-query-fn': 'error',
-      },
+      rules: typedRules,
     },
     ...userConfigs.flatMap((config) => {
       if (config.files || !config.rules) return [config];
-      const overridden = Object.keys(config.rules).filter((rule) => typedRules.has(rule));
+      const overridden = Object.keys(config.rules).filter((rule) => typedRuleSet.has(rule));
       if (overridden.length === 0) return [config];
 
       // A severity override should not extend a typed rule to files without type information.

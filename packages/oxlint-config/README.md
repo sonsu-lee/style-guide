@@ -14,6 +14,12 @@ Upgrade `oxlint-tsgolint` together with `oxlint`: each Oxlint release sets the m
 
 The preset uses `import.meta.resolve` to resolve `@sonsu-lee/oxlint-plugin`, which requires Node.js 20.6 or newer. Oxlint needs Node.js 22.18 or newer to load a `.ts` or `.mts` config, such as the example below. A JSON config cannot call `preset()`.
 
+## AI agents
+
+The package ships a setup skill at `skills/sonsu-lee-lint-setup/SKILL.md`. In your agent, run:
+
+> Read `node_modules/@sonsu-lee/oxlint-config/skills/sonsu-lee-lint-setup/SKILL.md` and follow it to set up or migrate linting in this project.
+
 ## Usage
 
 ```ts

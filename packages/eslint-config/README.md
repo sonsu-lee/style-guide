@@ -75,6 +75,10 @@ export default [
 - `{ a11y: true }` adds the jsx-a11y rules; install `eslint-plugin-jsx-a11y-x` first (the fork that supports ESLint 10). The subpath throws when the peer is missing instead of silently adding no rules.
 - `astro check` is Astro's official type checker. It does not replace these type-aware lint rules.
 
+## AI agents
+
+The setup skill, which covers this package too, ships with `@sonsu-lee/oxlint-config`. Its README has the prompt.
+
 ## Related
 
 See the [architecture guide](../../ARCHITECTURE.md) for how the packages fit together.

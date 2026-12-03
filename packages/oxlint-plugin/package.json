@@ -1,6 +1,6 @@
 {
   "name": "@sonsu-lee/oxlint-plugin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Custom lint rules for Oxlint, also usable from ESLint",
   "license": "MIT",
   "repository": {

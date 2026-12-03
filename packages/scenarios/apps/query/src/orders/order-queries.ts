@@ -1,4 +1,9 @@
-import { infiniteQueryOptions, queryOptions, useSuspenseQuery } from '@tanstack/react-query';
+import {
+  infiniteQueryOptions,
+  queryOptions,
+  type UseSuspenseQueryResult,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 
 type OrderStatus = 'pending' | 'shipped';
 
@@ -45,6 +50,49 @@ export function orderDetailOptions(id: string) {
     queryKey: orderKeys.detail(id),
     queryFn: () => fetchOrder(id),
   });
+}
+
+export function useSuspenseOrderDetail(id: string) {
+  // expect: error sonsu-lee-eslint/no-query-rest-destructuring -- The rest object observes every suspense result field.
+  const { data, ...rest } = useSuspenseQuery(
+    queryOptions({
+      queryKey: orderKeys.detail(id),
+      queryFn: () => fetchOrder(id),
+    }),
+  );
+  return { data, rest };
+}
+
+export function useNarrowedSuspenseOrder(id: string) {
+  const order = useSuspenseQuery(
+    queryOptions({
+      queryKey: orderKeys.detail(id),
+      queryFn: () => fetchOrder(id),
+    }),
+  );
+  if (order.isSuccess) {
+    // expect: error sonsu-lee-eslint/no-query-rest-destructuring -- A narrowed suspense result still carries every field.
+    const { data, ...rest } = order;
+    return { data, rest };
+  }
+  return null;
+}
+
+type SuspenseOrderResult = UseSuspenseQueryResult<string, Error | null>;
+
+function useOrderResult(id: string): SuspenseOrderResult {
+  return useSuspenseQuery(
+    queryOptions({
+      queryKey: orderKeys.detail(id),
+      queryFn: () => fetchOrder(id),
+    }),
+  );
+}
+
+export function useAliasedSuspenseOrder(id: string) {
+  // expect: error sonsu-lee-eslint/no-query-rest-destructuring -- An annotated return type hides the TanStack alias.
+  const { data, ...rest } = useOrderResult(id);
+  return { data, rest };
 }
 
 export function brokenInfiniteOptions() {

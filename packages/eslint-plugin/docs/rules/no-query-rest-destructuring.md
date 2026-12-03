@@ -15,6 +15,11 @@ const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) 
 const { data, ...rest } = order;
 
 const { data, ...rest } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+
+const { data, ...rest } = useSuspenseQuery({
+  queryKey: ['order', id],
+  queryFn: () => fetchOrder(id),
+});
 ```
 
 Examples of code that this rule allows:
@@ -31,6 +36,6 @@ The rule has no options or autofix. Destructure only the fields the component re
 
 ## What the rule cannot see
 
-- It reports object patterns with a rest element whose initializer type has a query observer declaration in the TanStack Query packages and a `data` property. A wrapper type, a mutation result, an unrelated `*QueryResult` type, or a query result cast to `unknown` is not reported.
+- It reports object patterns with a rest element when the initializer has a TanStack Query result type or type alias and a `data` property. A wrapper type, a mutation result, an unrelated `*QueryResult` type, or a query result cast to `unknown` is not reported.
 - It does not inspect rest destructuring in a function parameter or an assignment target.
 - It does not report array rest destructuring, such as `const [first, ...rest] = queries`.

@@ -5,8 +5,25 @@ export function importSpecifierName({ imported }: ESTree.ImportSpecifier): strin
   return imported.value;
 }
 
-/** Returns the source of an unaliased named value import bound to this identifier. */
-export function localImportSource(context: Context, identifier: ESTree.Node): string | null {
+type TypeAssertion = Extract<
+  ESTree.Node,
+  { type: 'TSAsExpression' | 'TSSatisfiesExpression' | 'TSNonNullExpression' | 'TSTypeAssertion' }
+>;
+
+// A type assertion keeps the runtime value, so `useQuery as typeof useQuery` still exports it.
+function isTypeAssertion(node: ESTree.Node): node is TypeAssertion {
+  return (
+    node.type === 'TSAsExpression' ||
+    node.type === 'TSSatisfiesExpression' ||
+    node.type === 'TSNonNullExpression' ||
+    node.type === 'TSTypeAssertion'
+  );
+}
+
+/** Returns the source of an unaliased named value import that this expression refers to. */
+export function localImportSource(context: Context, node: ESTree.Node): string | null {
+  let identifier = node;
+  while (isTypeAssertion(identifier)) identifier = identifier.expression;
   if (identifier.type !== 'Identifier') return null;
   const def = context.sourceCode.getScope(identifier).set.get(identifier.name)?.defs[0];
   if (def?.type !== 'ImportBinding' || def.node.type !== 'ImportSpecifier') return null;

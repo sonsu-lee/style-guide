@@ -58,7 +58,6 @@ export const noQueryImportAlias: Rule = {
         context.report({ node, messageId: 'reexport' });
       },
       ExportDefaultDeclaration(node) {
-        if (node.declaration.type !== 'Identifier') return;
         const source = localImportSource(context, node.declaration);
         if (isQueryPackage(source)) context.report({ node, messageId: 'reexport' });
       },

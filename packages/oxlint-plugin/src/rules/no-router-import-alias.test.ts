@@ -38,6 +38,10 @@ ruleTester.run('no-router-import-alias', noRouterImportAlias, {
       errors: [{ messageId: 'reexport' }],
     },
     {
+      code: "import { createFileRoute } from '@tanstack/react-router'; export default createFileRoute as typeof createFileRoute;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
       code: "import { createFileRoute } from '@tanstack/react-router'; function h() {} export { h, createFileRoute };",
       errors: [{ messageId: 'reexport' }],
     },

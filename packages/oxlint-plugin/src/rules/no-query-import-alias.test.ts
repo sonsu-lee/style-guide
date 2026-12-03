@@ -37,6 +37,14 @@ ruleTester.run('no-query-import-alias', noQueryImportAlias, {
       errors: [{ messageId: 'reexport' }],
     },
     {
+      code: "import { useQuery } from '@tanstack/react-query'; export default useQuery as typeof useQuery;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
+      code: "import { useQuery } from '@tanstack/react-query'; export default useQuery satisfies typeof useQuery;",
+      errors: [{ messageId: 'reexport' }],
+    },
+    {
       code: "import { useQuery } from '@tanstack/react-query'; function h() {} export { h, useQuery };",
       errors: [{ messageId: 'reexport' }],
     },

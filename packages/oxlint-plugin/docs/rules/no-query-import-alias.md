@@ -41,7 +41,7 @@ export { type QueryClient } from '@tanstack/react-query';
 
 ## What the rule cannot see
 
-For a re-export without a `from` clause, the rule reports when the exported name refers directly to a named value import from the package under its original name. It does not follow imports or re-exports through other modules.
+For a re-export without a `from` clause, the rule reports when the exported name refers to a named value import from the package under its original name, directly or through a type assertion such as `export default useQuery as typeof useQuery`. It does not follow imports or re-exports through other modules.
 
 - A local wrapper or a barrel file in another module, such as `import { useQuery } from './lib/query'`.
 - A hook or client passed through a variable, such as `const query = useQuery; query(...)`.

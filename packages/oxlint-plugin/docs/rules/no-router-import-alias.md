@@ -41,7 +41,7 @@ export { type Router } from '@tanstack/react-router';
 
 ## What the rule cannot see
 
-For a re-export without a `from` clause, the rule reports when the exported name refers directly to a named value import from the package under its original name. It does not follow imports or re-exports through other modules.
+For a re-export without a `from` clause, the rule reports when the exported name refers to a named value import from the package under its original name, directly or through a type assertion such as `export default createFileRoute as typeof createFileRoute`. It does not follow imports or re-exports through other modules.
 
 - A local wrapper or a barrel file in another module, such as `import { createFileRoute } from './lib/routes'`.
 - A route creator reached through a variable, such as `const create = createFileRoute; create(...)`.

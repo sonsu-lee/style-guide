@@ -57,7 +57,6 @@ export const noRouterImportAlias: Rule = {
         if (isRouterPackage(source)) context.report({ node, messageId: 'reexport' });
       },
       ExportDefaultDeclaration(node) {
-        if (node.declaration.type !== 'Identifier') return;
         const source = localImportSource(context, node.declaration);
         if (isRouterPackage(source)) context.report({ node, messageId: 'reexport' });
       },

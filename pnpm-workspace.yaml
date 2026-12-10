@@ -4,13 +4,13 @@ packages:
 # Versions shared by every package. Bump oxlint, @oxlint/plugins, and oxlint-tsgolint together:
 # JS plugins are still alpha, and an older oxlint-tsgolint can panic and leave Oxlint without a report.
 catalog:
-  '@oxlint/plugins': ^1.90.0
+  '@oxlint/plugins': ^1.97.0
   '@types/node': 26.6.11
   oxfmt: 0.75.0
   prettier: 3.10.2
   prettier-plugin-astro: 1.1.2
-  oxlint: 1.90.0
-  oxlint-tsgolint: 7.0.2005
+  oxlint: 1.97.0
+  oxlint-tsgolint: 7.0.2009
   tsdown: 0.23.4
   typescript: 7.0.2
   vitest: 5.0.5

@@ -2,17 +2,56 @@
 
 [English](README.md) | [한국어](README.ko.md) | 日本語
 
-Oxlint、ESLint、Stylelint の共通設定と、自作の lint ルールをまとめています。
+TypeScript プロジェクト向けの厳格な lint プリセットと自作ルール集です。技術スタックごとに構成を分けており、Oxlint を軸に必要な箇所だけ ESLint と Stylelint を組み合わせます。
 
-自分の JavaScript・TypeScript プロジェクトで使っている Oxlint、ESLint、Stylelint の設定と自作ルールを、npm パッケージとして公開しています。
+## 目次
 
-## 特徴
+- [概要](#概要)
+- [目指していること](#目指していること)
+- [Getting Started](#getting-started)
+- [ドキュメント](#ドキュメント)
 
-- **標準で速い。** 型情報を使うルール（tsgolint）を含め、組み込みルールは Oxlint で実行します。ESLint は Oxlint で実行できないルールにだけ使います。
-- **関数ひとつで設定できる。** `preset()` は Oxlint のルート設定を返します。`extends` では引き継がれない `ignorePatterns`、`env`、`options.typeAware` も含まれます。
-- **lint とフォーマットを分ける。** フォーマットには oxfmt を使い、`.astro` ファイルだけは Prettier を使います。
+## 概要
 
-## はじめに
+このリポジトリでは、3 つのリンター層を 5 つの npm パッケージとして公開しています。設定パッケージ同士に依存関係はないため、プロジェクトで使うリンターだけをインストールすれば十分です。
+
+| パッケージ | 役割 |
+| --- | --- |
+| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 15 種類のスタック・ランタイムプロファイルを備えた Oxlint ルート設定プリセット（`@sonsu-lee/oxlint-plugin` を同梱） |
+| [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin/README.md) | Oxlint の JS プラグインとして動く自作 AST ルール（ESLint でも利用可能） |
+| [`@sonsu-lee/eslint-config`](packages/eslint-config/README.md) | 型情報を使う自作ルールと Astro コンポーネント向けの ESLint flat config（`@sonsu-lee/eslint-plugin` を同梱） |
+| [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin/README.md) | 型情報を使う自作ルール（`no-ignored-rejection`、`no-query-rest-destructuring`、`no-void-query-fn`） |
+| [`@sonsu-lee/stylelint-config`](packages/stylelint-config/README.md) | CSS、CSS Modules、Tailwind CSS v4、Astro の `<style>` ブロック向け Stylelint プリセット |
+
+### これは何のためのツール？
+
+新しいプロジェクトを始めるたびに lint 設定を一から組み直すのは手間がかかり、リポジトリごとにルールも少しずつずれていきます。このリポジトリは個人用の lint 設定をモジュール化し、どのプロジェクトでも同じ基準を保つための **厳格なハーネス**（strict harness）としてまとめたものです。人間だけでなく、AI コーディングエージェントにも同じガードレールを適用します。
+
+- **フォーマッターやスターターテンプレートではありません。** フォーマットは `oxfmt`（`.astro` ファイルは Prettier）に任せ、lint は実際の不具合や意図的に決めた規約に絞っています。
+- **すべてを詰め込んだ一枚岩のルールセットではありません。** TypeScript を基本に据えつつ、スタック固有のルール（`node`、`server`、`react`、`nextjs`、`tanstackQuery`、`tanstackRouter`、`reactRouter`、`xstate`、`stylex`、`vitest`、`nestjs`、Astro）をオプトインのプロファイルに分けています。実際に使うスタックだけを有効にできます。
+
+## 目指していること
+
+### 1. 毎回の初期設定を省く
+
+プラグイン一覧、ignore パターン、環境グローバル、型チェック設定をリポジトリごとに書き直す必要はありません。`preset()` を一度呼ぶだけで、Oxlint の `extends` では引き継がれないルート専用フィールドも含めた設定がそのまま手に入ります。
+
+### 2. デフォルトで厳格なハーネスを保つ
+
+スタイルの好みよりも、よくある不具合をマージ前に自動で防ぐことを重視しています。未処理の Promise、曖昧な真偽値チェック、握りつぶされた rejection、意図しない状態の変更、理由のない `useEffect` といったパターンをルールで検出します。
+
+- **エラー（Error）**: 不具合、または意図的に固定した規約です。マージ前に修正してください。無効化コメントは [lint 例外](docs/reference/lint-exceptions.md)（英語）で承認された項目に限り、同じ行に理由を書いた場合のみ許可します。
+- **警告（Warning）**: 文脈に応じて判断するためのレビューシグナルです。書き換えても分かりやすくならない場合は、そのまま残して構いません。警告だけで lint が失敗することはなく、共通コマンドでも `--max-warnings 0` は使いません。
+
+### 3. TypeScript のスタックごとに分ける
+
+TypeScript と型情報を使う lint はデフォルトで有効です（JavaScript のみのプロジェクトでは `typescript: false` を指定します）。ランタイム・フレームワーク・テストのルールを別プロファイルに分けているため、バックエンド・フロントエンド・ライブラリ・テストそれぞれの標準的な書き方と衝突させずに必要なチェックだけを入れられます。
+
+### 4. Oxlint を優先し、ESLint は足りない部分だけ
+
+組み込みルール、`oxlint-tsgolint` による型チェックルール、`jsPlugins` の自作 AST ルールはすべて Oxlint で高速に実行します。ESLint は Oxlint で扱えない範囲、つまり TypeScript 型チェッカーが必要な自作ルールと `.astro` コンポーネントだけに絞って追加します。
+
+## Getting Started
 
 ### Oxlint
 
@@ -25,112 +64,31 @@ pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 import { preset } from '@sonsu-lee/oxlint-config';
 import { defineConfig } from 'oxlint';
 
-export default defineConfig(preset({ node: true }, { rules: { 'no-ternary': 'off' } }));
+export default defineConfig(preset({ node: true, vitest: true }));
 ```
-
-`oxlint.config.mts` と `oxlint.config.ts` を使うには Node.js 22.18 以上が必要です。
-
-型情報を使うルールは既定で有効で、`oxlint-tsgolint` が必要です。tsconfig は TypeScript 7 と互換性がある設定にしてください。TypeScript 7 では `baseUrl` と `moduleResolution: node` は使えません。`baseUrl` を削除するときは、エイリアスの参照先が変わらないように、`paths` で指定した相対パスの先頭に従来の `baseUrl` のパスを付けます。`moduleResolution` には `bundler` を指定できますが、Node.js で直接実行するプロジェクトでは `nodenext` が必要な場合があります。
-
-`oxlint` と `oxlint-tsgolint` は一緒に更新してください。必要な tsgolint の最低バージョンは Oxlint のリリースごとに異なります（1.90.0–1.93.0: 7.0.2005、1.94.0: 7.0.2007、1.95.0 以降: 7.0.2008）。古い tsgolint では処理が止まり、Oxlint がレポートを出力できないことがあります。JavaScript のプロジェクトでは `typescript: false` を渡してください。
-
-プロジェクトのルートで `pnpm exec oxlint` を実行します。
-
-### ESLint
-
-型情報を使う自作ルールには ESLint を使います。`@sonsu-lee/eslint-config` 0.2.0 以降では、Astro コンポーネントも lint できます。設定方法は [Astro](#astro) を参照してください。Oxlint 組み込みのルールは、型情報を使うものも ESLint なしで実行できます。ESLint のパーサーは TypeScript 7 に対応していないので、`typescript@6` をインストールします。
 
 ```sh
-pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config
+pnpm exec oxlint
 ```
 
-`eslint.config.mjs` を作成します。
+> `.ts`/`.mts` 形式の設定ファイルには Node.js 22.18 以上と TypeScript 7 互換の `tsconfig.json` が必要です。`oxlint` と `oxlint-tsgolint` は常に一緒に更新してください。全 15 オプションの一覧と採用理由は [@sonsu-lee/oxlint-config](packages/oxlint-config/README.md)（英語）で確認できます。
 
-```js
-import { preset } from '@sonsu-lee/eslint-config';
+### 追加レイヤー（任意）
 
-export default preset();
-```
+- **ESLint（型ベースの自作ルール・Astro）**: `pnpm add -D eslint typescript@6 @sonsu-lee/eslint-config`（[設定と Astro ガイド](packages/eslint-config/README.md)・英語）
+- **Stylelint（CSS・CSS Modules・Tailwind v4・Astro）**: `pnpm add -D stylelint @sonsu-lee/stylelint-config`（[設定と対象](packages/stylelint-config/README.md)・英語）
+- **AI エージェント**: `@sonsu-lee/oxlint-config` にセットアップスキルが同梱されています（[プロンプト](packages/oxlint-config/README.md#ai-agents)・英語）
 
-`tsconfig.json` のあるディレクトリで `pnpm exec eslint src` を実行します。ソースが別の場所にある場合は、`src` の代わりに tsconfig に含まれるソースのパスを指定します。上の手順で導入した Oxlint も使う場合は、`pnpm exec oxlint && pnpm exec eslint src` を実行します。
+## ドキュメント
 
-### Stylelint
-
-```sh
-pnpm add -D stylelint @sonsu-lee/stylelint-config
-```
-
-`stylelint.config.mjs` を作成します。
-
-```js
-export default { extends: ['@sonsu-lee/stylelint-config'] };
-```
-
-`pnpm exec stylelint '**/*.css'` を実行します。
-
-### Astro
-
-`@sonsu-lee/oxlint-config` 0.2.0 以降、Oxlint プリセットは `**/*.astro` を対象外にします。Astro コンポーネントの lint には `@sonsu-lee/eslint-config/astro` を使います。
-
-以下の Astro 設定には `@sonsu-lee/eslint-config` 0.2.0 以上が必要です。`@sonsu-lee/oxlint-config` や `@sonsu-lee/stylelint-config` も使っている場合は、使っている設定パッケージも 0.2.0 に更新してください。
-
-Oxlint または Stylelint の設定パッケージを 0.1.0 で使っている場合は、`pnpm update --latest @sonsu-lee/oxlint-config @sonsu-lee/stylelint-config` を実行してください。使っていない設定パッケージはコマンドから外します。
-
-まず、上の ESLint の手順に従って `typescript@6` と `@sonsu-lee/eslint-config` をインストールします。次に、ESLint 10 と Astro 用のピア依存関係をインストールします。
-
-```sh
-pnpm add -D eslint@10 eslint-plugin-astro astro-eslint-parser @typescript-eslint/parser @sonsu-lee/eslint-config
-```
-
-`eslint.config.mjs` で `preset()` の後に `astro()` を追加します。
-
-```js
-import { preset } from '@sonsu-lee/eslint-config';
-import { astro } from '@sonsu-lee/eslint-config/astro';
-
-export default [...preset(), ...astro()];
-```
-
-プロジェクトのルートで `pnpm exec eslint src` を実行します。
-
-型情報を使うルールを実行するには、tsconfig の対象に `.astro` ファイルを含めます。Astro の既定の `include` にはすでに含まれています。プロジェクトに tsconfig がない場合は、`astro()` に `{ typed: false }` を渡してください。`project` などの `astro()` のオプションは、[ESLint パッケージの README](packages/eslint-config/README.md#astro) を参照してください。
-
-`@sonsu-lee/stylelint-config` 0.2.0 以降では、`pnpm exec stylelint '**/*.{css,astro}'` を実行して `<style>` ブロックを検査します。
-
-### パッケージ
-
-使うリンターはそれぞれインストールしてください。設定パッケージを入れても、ほかの設定パッケージはインストールされません。詳しいセットアップ手順とオプションは、各パッケージの README を参照してください。
-
-| パッケージ | 説明 |
-| --- | --- |
-| [`@sonsu-lee/oxlint-config`](packages/oxlint-config) | Oxlint プリセットの factory |
-| [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin) | Oxlint が JS プラグインとして実行する自作ルール |
-| [`@sonsu-lee/eslint-config`](packages/eslint-config) | 型情報を使う自作ルール向けの ESLint flat config。0.2.0 以降は Astro コンポーネントにも対応 |
-| [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin) | `no-ignored-rejection` などの型情報を使うルール |
-| [`@sonsu-lee/stylelint-config`](packages/stylelint-config) | CSS、CSS Modules、Tailwind CSS v4 向けの Stylelint 設定。0.2.0 以降は Astro コンポーネントにも対応 |
-
-`@sonsu-lee/oxlint-config` は `@sonsu-lee/oxlint-plugin` を、`@sonsu-lee/eslint-config` は `@sonsu-lee/eslint-plugin` を併せてインストールします。
-
-AI エージェント: セットアップスキルは `@sonsu-lee/oxlint-config` パッケージに同梱されています。プロンプトは[パッケージの README](packages/oxlint-config/README.md#ai-agents)にあります。
-
-パッケージの構成は [ARCHITECTURE.md](ARCHITECTURE.md)、設計判断の理由は [docs/decisions](docs/decisions) にあります（英語）。
-
-## 診断結果の読み方
-
-| 重要度 | 対応 |
-| --- | --- |
-| エラー | マージする前に修正します。無効化コメントは、承認された例外と理由を同じ行に書く場合だけ使います。 |
-| 警告 | コードを確認し、書き換えても分かりやすくならない場合はそのままにします。 |
-
-警告だけなら、lint コマンドは正常終了します。エラーには欠陥だけでなく固定した規約も含まれ、承認された例外は [lint 例外](docs/reference/lint-exceptions.md) にあります。判断基準は [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md) と [ADR 0010](docs/decisions/0010-lint-severity-and-conventions.md) を参照してください。
-
-## サポート
-
-[GitHub Issues](https://github.com/sonsu-lee/style-guide/issues) で issue を作成してください。
+- [ARCHITECTURE.md](ARCHITECTURE.md)（英語）: パッケージ構成、不変条件、[ルール方針](ARCHITECTURE.md#rule-policy)
+- [docs/reference/lint-exceptions.md](docs/reference/lint-exceptions.md)（英語）: 承認されたエラー例外、警告の文脈、プロファイル緩和一覧
+- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md)（英語）: Oxlint・tsgolint・ESLint・Astro の挙動メモ
+- [CONTRIBUTING.md](CONTRIBUTING.md)（英語）: 開発環境、ルール追加手順、検証、リリース手順
 
 ## メンテナーとコントリビューション
 
-[@sonsu-lee](https://github.com/sonsu-lee) がメンテナンスしています。個人用の設定のため、提案は歓迎しますが、意図したスタイルを変える PR はお断りすることがあります。開発環境と規約は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください（英語）。
+[@sonsu-lee](https://github.com/sonsu-lee) がメンテナンスしています。質問や不具合の報告は [GitHub Issues](https://github.com/sonsu-lee/style-guide/issues) へどうぞ。個人用の設定のため、意図したスタイルを変更する PR はお断りする場合があります。
 
 ## ライセンス
 

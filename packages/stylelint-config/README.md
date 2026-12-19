@@ -1,6 +1,6 @@
 # @sonsu-lee/stylelint-config
 
-Stylelint preset for CSS, CSS Modules, Tailwind CSS v4, and Astro `<style>` blocks. Use oxfmt (and Prettier for `.astro`) for formatting. For the overall harness philosophy, see the [root README](https://github.com/sonsu-lee/style-guide/blob/main/README.md).
+A Stylelint preset for CSS, CSS Modules, Tailwind CSS v4, and Astro `<style>` blocks. Formatting is left to `oxfmt` (and Prettier for `.astro` files).
 
 ## Install
 
@@ -19,37 +19,41 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 pnpm exec stylelint '**/*.{css,astro}'
 ```
 
-All rules run as `error`. When an intentional exception is needed, name the rule and give the reason on the same line (`/* stylelint-disable-next-line <rule> -- <reason> */`).
+All rules run as `error`. When an exception is intentional, name the rule and give the reason on the same line (`/* stylelint-disable-next-line <rule> -- <reason> */`).
 
 ## Scope & rationale
 
-- **Why `stylelint-config-recommended`**: Extends `stylelint-config-recommended` rather than `stylelint-config-standard`. The goal is catching real CSS defects—unknown properties, invalid units, and shorthand overrides that browsers silently ignore—without enforcing notation preferences or duplicating oxfmt's formatting job.
-- **Out of scope**: Does not order properties, enforce formatting, or support SCSS.
+This preset extends `stylelint-config-recommended` instead of `stylelint-config-standard`. The goal is catching real CSS bugs (unknown properties, invalid units, and shorthand overrides that browsers silently ignore) without enforcing notation preferences or duplicating `oxfmt`'s formatting work.
+
+Property ordering, code formatting, and SCSS are intentionally out of scope.
 
 ## Targets
 
 ### CSS
 
-- **Catches**: Typos such as `colr: red` or `padding: 10pixels`, invalid syntax, and shorthand overrides (a later `margin: 0` resetting an earlier `margin-top: 8px` in the same block).
+Catches typos like `colr: red` or `padding: 10pixels`, invalid syntax, and shorthand overrides such as a later `margin: 0` resetting an earlier `margin-top: 8px` in the same block.
 
 ### Tailwind CSS v4
 
-- **Allows**: Tailwind v4 directives (`@theme`, `@apply`, `@utility`, `@custom-variant`, `@variant`), nested selectors and media queries inside `@utility` and `@custom-variant`, `@import` modifiers (`prefix(tw) source(none)`), declarations using `--spacing()`, `--alpha()`, or `theme()`, and `theme()` in media queries. Misspelled at-rules such as `@tailwnd` and top-level `&` remain reported.
-- **Limits**: Stylelint treats declarations directly inside Tailwind at-rules (`@variant`, `@utility`) as descriptors and skips property/value checks there (`colr: red` is not reported directly inside `@utility`, though declarations inside a nested `&:hover` block are checked as normal CSS). `color: --value(--color-*)` is still reported by `custom-property-no-missing-var-function` when the same file declares `--color-*` in `@theme`.
+Allows Tailwind v4 directives (`@theme`, `@apply`, `@utility`, `@custom-variant`, `@variant`), nested selectors and media queries inside `@utility` and `@custom-variant`, `@import` modifiers (`prefix(tw) source(none)`), declarations using `--spacing()`, `--alpha()`, or `theme()`, and `theme()` inside media queries. Misspelled at-rules like `@tailwnd` and top-level `&` are still reported.
+
+**Limits**: Stylelint treats declarations placed directly inside Tailwind at-rules (`@variant`, `@utility`) as descriptors and skips property/value validation there (`colr: red` directly inside `@utility` is not flagged, though declarations inside a nested `&:hover` block are validated as normal CSS). Also, `color: --value(--color-*)` triggers `custom-property-no-missing-var-function` when the same file declares `--color-*` in `@theme`.
 
 ### CSS Modules
 
-- **Allows**: `:global`, `:local`, `:export`, `:import()`, `composes`, and `@value` in `*.module.css`, plus arbitrary token names inside `:export` and `:import()`.
-- **Limits**: If an `:export` or `:import()` token name matches a real CSS property, Stylelint validates its value against that property's syntax. Stylelint does not substitute `@value` tokens when validating declarations (`@value accent: #246` passes, but `color: accent` reports `declaration-property-value-no-unknown`; the rule stays on to catch value typos).
+Allows `:global`, `:local`, `:export`, `:import()`, `composes`, and `@value` inside `*.module.css`, along with arbitrary token names inside `:export` and `:import()`.
+
+**Limits**: If an `:export` or `:import()` token name matches a standard CSS property, Stylelint validates its value against that property's syntax. Stylelint also does not substitute `@value` tokens during validation (`@value accent: #246` passes, while `color: accent` reports `declaration-property-value-no-unknown`; the rule stays enabled so real value typos are still caught).
 
 ### Astro
 
-- **Allows**: Parses `<style>` blocks in `*.astro` via `stylelint-config-html/astro` and `postcss-html` (installed by the preset). Supports `:global` in Astro components.
-- **Limits**: Include `.astro` in the CLI glob (`**/*.{css,astro}`). CSS Modules syntax other than `:global` stays restricted to `*.module.css`.
+Parses `<style>` blocks in `*.astro` via `stylelint-config-html/astro` and `postcss-html` (bundled with the preset), and supports `:global` inside Astro components.
+
+**Limits**: Include `.astro` in the CLI glob (`**/*.{css,astro}`). CSS Modules syntax other than `:global` remains restricted to `*.module.css`.
 
 ## AI agents
 
-The setup skill covering this package ships with `@sonsu-lee/oxlint-config`; see its [AI agents section](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-config/README.md#ai-agents) for the prompt.
+The shared setup skill lives in `@sonsu-lee/oxlint-config`. Follow its [AI agents instructions](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-config/README.md#ai-agents) to configure this package alongside Oxlint.
 
 ## Related
 

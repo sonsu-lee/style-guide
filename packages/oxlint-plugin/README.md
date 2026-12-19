@@ -1,8 +1,8 @@
 # @sonsu-lee/oxlint-plugin
 
-Custom AST lint rules for Oxlint, also usable in ESLint via `eslintCompatPlugin`. Most projects should install [`@sonsu-lee/oxlint-config`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-config/README.md), which registers this plugin automatically.
+Custom AST lint rules for Oxlint, also usable in ESLint via `eslintCompatPlugin`. Most projects should install [`@sonsu-lee/oxlint-config`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-config/README.md), which registers this plugin and configures each rule automatically.
 
-Rules inspect only the AST and scope analysis; rules that need TypeScript type information live in [`@sonsu-lee/eslint-plugin`](https://github.com/sonsu-lee/style-guide/blob/main/packages/eslint-plugin/README.md).
+Every rule here relies only on the AST and scope analysis. Rules that need TypeScript type information live in [`@sonsu-lee/eslint-plugin`](https://github.com/sonsu-lee/style-guide/blob/main/packages/eslint-plugin/README.md).
 
 ## Install
 
@@ -24,7 +24,7 @@ export default defineConfig({
 });
 ```
 
-Register with `name: 'sonsu-lee'` (without an alias, Oxlint derives `@sonsu-lee`). Under Yarn PnP, pass `specifier: import.meta.resolve('@sonsu-lee/oxlint-plugin')`.
+Register the plugin with `name: 'sonsu-lee'` (without an explicit name, Oxlint derives `@sonsu-lee`). Under Yarn PnP, resolve the path with `specifier: import.meta.resolve('@sonsu-lee/oxlint-plugin')`.
 
 ### ESLint
 
@@ -32,7 +32,7 @@ Register with `name: 'sonsu-lee'` (without an alias, Oxlint derives `@sonsu-lee`
 pnpm add -D eslint typescript@6 @typescript-eslint/parser @sonsu-lee/oxlint-plugin
 ```
 
-Install TypeScript 6 rather than 7 (`@typescript-eslint/parser` does not support TypeScript 7). `projectService` is not needed because these rules read only the AST.
+Use TypeScript 6 rather than 7 because `@typescript-eslint/parser` does not support TypeScript 7. You do not need `projectService` since these rules only inspect the AST.
 
 ```js
 // eslint.config.mjs
@@ -51,17 +51,17 @@ export default [
 
 ## Rules
 
-| Rule | Prevents | Default in preset |
+| Rule | What it catches | Default in preset |
 | --- | --- | --- |
 | [`no-double-assertion`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-double-assertion.md) | Chained type assertions such as `value as unknown as Foo` | `error` (`base`) |
 | [`prefer-named-conditions`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/prefer-named-conditions.md) | Mixed boolean operators, inline callbacks, and dense unnamed predicates | `warn` (`base`) |
-| [`require-effect-reason`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-effect-reason.md) | React Effect calls without a `// effect:` synchronization reason | `error` (`react`) |
+| [`require-effect-reason`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-effect-reason.md) | React Effect calls missing a `// effect:` synchronization reason | `error` (`react`) |
 | [`no-unchecked-fetch`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-unchecked-fetch.md) | Reading a `fetch` response body without checking `ok` or `status` | `warn` (`server`) |
 | [`no-query-data-mutation`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-query-data-mutation.md) | Mutating cached data returned by a TanStack Query hook | `error` (`tanstackQuery`) |
 | [`no-query-import-alias`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-query-import-alias.md) | Aliasing, namespace-importing, or re-exporting TanStack Query APIs | `error` (`tanstackQuery`) |
 | [`no-router-import-alias`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-router-import-alias.md) | Aliasing, namespace-importing, or re-exporting TanStack Router APIs | `error` (`tanstackRouter`) |
-| [`no-action-only-route`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-action-only-route.md) | React Router route modules exporting only an action (breaks `GET`) | `error` (`reactRouter`) |
-| [`no-misnamed-route-export`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-misnamed-route-export.md) | Route exports that are near misses for React Router exports | `warn` (`reactRouter`) |
+| [`no-action-only-route`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-action-only-route.md) | React Router route modules that export only an action (breaking `GET`) | `error` (`reactRouter`) |
+| [`no-misnamed-route-export`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-misnamed-route-export.md) | Route exports whose names look like typos of React Router exports | `warn` (`reactRouter`) |
 | [`no-machine-in-render`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-machine-in-render.md) | Creating an XState machine or actor directly during render | `error` (`xstate`) |
 | [`no-machine-context-mutation`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-machine-context-mutation.md) | Mutating XState machine context directly inside actions | `error` (`xstate`) |
 | [`no-unstable-actor-selector`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-unstable-actor-selector.md) | XState selectors returning fresh objects or arrays without a comparator | `warn` (`xstate`) |

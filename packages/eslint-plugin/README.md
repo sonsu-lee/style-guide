@@ -1,6 +1,6 @@
 # @sonsu-lee/eslint-plugin
 
-Type-aware custom ESLint rules for TypeScript projects. Most projects should install [`@sonsu-lee/eslint-config`](https://github.com/sonsu-lee/style-guide/blob/main/packages/eslint-config/README.md), which enables these rules together.
+Type-aware custom ESLint rules for TypeScript projects. Most projects should install [`@sonsu-lee/eslint-config`](https://github.com/sonsu-lee/style-guide/blob/main/packages/eslint-config/README.md), which wires up the parser and enables all three rules together.
 
 ## Install
 
@@ -8,11 +8,11 @@ Type-aware custom ESLint rules for TypeScript projects. Most projects should ins
 pnpm add -D eslint typescript@6 @typescript-eslint/parser @sonsu-lee/eslint-plugin
 ```
 
-Install TypeScript 6 rather than 7 (`@typescript-eslint/parser` does not support TypeScript 7).
+Use TypeScript 6 rather than 7 because `@typescript-eslint/parser` does not support TypeScript 7.
 
 ## Usage
 
-Register the plugin for files included in a `tsconfig.json`:
+Register the plugin for TypeScript files included in a `tsconfig.json`:
 
 ```js
 // eslint.config.mjs
@@ -35,7 +35,7 @@ export default [
 
 ## Rules
 
-| Rule | Prevents | Default in preset |
+| Rule | What it catches | Default in preset |
 | --- | --- | --- |
 | [`no-ignored-rejection`](https://github.com/sonsu-lee/style-guide/blob/main/packages/eslint-plugin/docs/rules/no-ignored-rejection.md) | Empty rejection handlers and discarded `undefined` or `null` fallbacks | `error` (`@sonsu-lee/eslint-config`) |
 | [`no-query-rest-destructuring`](https://github.com/sonsu-lee/style-guide/blob/main/packages/eslint-plugin/docs/rules/no-query-rest-destructuring.md) | Object rest destructuring on a TanStack Query result | `error` (`@sonsu-lee/eslint-config`) |

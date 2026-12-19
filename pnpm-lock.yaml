@@ -403,8 +403,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)
       hono:
-        specifier: 4.13.23
-        version: 4.13.23
+        specifier: 4.13.27
+        version: 4.13.27
       next:
         specifier: 16.5.2
         version: 16.5.2(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2281,8 +2281,8 @@ packages:
     resolution: {integrity: sha512-iZyKG96/JwPz1N55vj2Ie2vXbhu440zfUfJvSwEqEbeLluk7NnapfGqa7LH0mOsnDxTF85Mx8/dyR6HfqcbmbQ==}
     engines: {node: '>=20'}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.27:
+    resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
     engines: {node: '>=16.9.0'}
 
   hookable@6.1.2:
@@ -4620,7 +4620,7 @@ snapshots:
     dependencies:
       hookified: 1.15.1
 
-  hono@4.13.23: {}
+  hono@4.13.27: {}
 
   hookable@6.1.2: {}
 

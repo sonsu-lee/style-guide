@@ -1,6 +1,6 @@
 # @sonsu-lee/oxlint-config
 
-Oxlint preset with selectable profiles and per-project rule settings.
+An Oxlint root preset with opt-in profiles for TypeScript stacks. It bundles [`@sonsu-lee/oxlint-plugin`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/README.md) under the `sonsu-lee` namespace and handles built-in, type-aware, and custom AST rules in one place.
 
 ## Install
 
@@ -8,22 +8,14 @@ Oxlint preset with selectable profiles and per-project rule settings.
 pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 ```
 
-Type-aware rules are on by default and run through `oxlint-tsgolint`. Your tsconfig must be compatible with TypeScript 7; the installed `typescript` package may be older. For a JavaScript project, pass `typescript: false` to turn off the TypeScript and type-aware rules. `oxlint-tsgolint` is still a required peer dependency.
-
-Upgrade `oxlint-tsgolint` together with `oxlint`: each Oxlint release sets the minimum in its peer range (1.90.0–1.93.0: 7.0.2005, 1.94.0: 7.0.2007, 1.95.0 and newer: 7.0.2008). An older tsgolint panics on a rule that a newer Oxlint hands it, and Oxlint then prints no report at all. npm reports the mismatch as a peer conflict; pnpm installs it with only a warning, so check the pair when you upgrade.
-
-The preset uses `import.meta.resolve` to resolve `@sonsu-lee/oxlint-plugin`, which requires Node.js 20.6 or newer. Oxlint needs Node.js 22.18 or newer to load a `.ts` or `.mts` config, such as the example below. A JSON config cannot call `preset()`.
-
-## AI agents
-
-The package ships a setup skill at `skills/sonsu-lee-lint-setup/SKILL.md`. In your agent, run:
-
-> Read `node_modules/@sonsu-lee/oxlint-config/skills/sonsu-lee-lint-setup/SKILL.md` and follow it to set up or migrate linting in this project.
+- **Node.js**: Requires Node.js 20.6+ (for `import.meta.resolve`) and Node.js 22.18+ when loading `.ts`/`.mts` configs directly. JSON configs cannot call `preset()`.
+- **TypeScript 7 tsconfig**: Type-aware linting is enabled by default via `oxlint-tsgolint`, which bundles TypeScript 7. Remove options dropped in TypeScript 7 from your `tsconfig.json`, such as `baseUrl` and `moduleResolution: "node"`. If you drop `baseUrl`, fold its prefix into relative `paths` entries, and switch `moduleResolution` to `bundler` or `nodenext`. Your project's own `typescript` package can stay on an older version. For plain JavaScript, pass `typescript: false` (`oxlint-tsgolint` is still required as a peer).
+- **Upgrade as a pair**: Always upgrade `oxlint` and `oxlint-tsgolint` together so they match Oxlint's peer range (1.90.0–1.93.0: `7.0.2005`, 1.94.0: `7.0.2007`, 1.95.0+: `7.0.2008`). If `oxlint-tsgolint` falls behind, it can panic and exit without printing a report while pnpm only logs a peer warning.
 
 ## Usage
 
 ```ts
-// oxlint.config.ts
+// oxlint.config.mts
 import { preset } from '@sonsu-lee/oxlint-config';
 import { defineConfig } from 'oxlint';
 
@@ -32,15 +24,14 @@ export default defineConfig(
 );
 ```
 
-Use `preset()` as the root config. Do not put it inside another config's `extends`: Oxlint does not inherit `ignorePatterns`, `env`, `globals`, or `settings` through `extends`, so those settings would be lost.
-
-The preset includes the rules of [`@sonsu-lee/oxlint-plugin`](../oxlint-plugin) under the `sonsu-lee` namespace. The plugin is installed with the preset, so you do not need to install it separately. To turn a rule off:
+- **Export as the root config**: Call `preset()` directly in your root config rather than placing it inside `extends`. Oxlint does not inherit `ignorePatterns`, `env`, `globals`, or `settings` through `extends`, and `options.typeAware` is root-only.
+- **Severities and suppressions**: Rules set to `error` fail lint and guard against bugs or deliberate conventions. Rules set to `warn` are review signals and do not fail lint (avoid passing `--max-warnings 0`). When suppressing a rule inline, name it and include the reason on the same line:
 
 ```ts
-preset({}, { rules: { 'sonsu-lee/no-double-assertion': 'off' } });
+// oxlint-disable-next-line node/no-sync -- Startup reads config before accepting requests.
 ```
 
-Root `rules` take precedence over rule settings in extended configs, but not over their matching `overrides`. To change a rule for those files, add a matching entry to `userConfig.overrides` and list the plugin in that entry. For example, to allow `it.only` in `*.test.ts` files:
+- **Overriding profile rules**: Root `userConfig.rules` override inherited rules, but they do not override file-scoped `overrides` added by a profile (such as `vitest` or `reactRouter`). To adjust one of those rules, add a matching entry in `userConfig.overrides` and declare the plugin:
 
 ```ts
 preset(
@@ -57,364 +48,245 @@ preset(
 );
 ```
 
-## API
+## AI agents
+
+This package ships a setup skill at `skills/sonsu-lee-lint-setup/SKILL.md`. Ask your coding agent to run:
+
+> Read `node_modules/@sonsu-lee/oxlint-config/skills/sonsu-lee-lint-setup/SKILL.md` and follow it to set up or migrate linting in this project.
+
+## Options
 
 ### `preset(options?, userConfig?)`
 
-Returns a complete Oxlint root config. Oxlint's `correctness`, `suspicious`, `perf`, and `pedantic` categories are on for the plugins of every selected profile; `style`, `restriction`, and `nursery` are off.
+Returns a complete Oxlint root config. For every plugin enabled by the selected profiles, Oxlint's `correctness`, `suspicious`, `perf`, and `pedantic` categories are turned on, while `style`, `restriction`, and `nursery` remain off.
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `ignores` | `[]` | Paths to ignore in addition to `**/dist/**`, `**/coverage/**`, and `**/*.astro` |
-| `typescript` | `true` | TypeScript plugin |
-| `typeAware` | same as `typescript` | Type-aware rules, replacing overlapping rules. Needs `typescript` |
-| `node` | `false` | Node.js plugin and globals |
-| `server` | `false` | Server handler rules: `require-await` off, `no-await-in-loop` and `no-unchecked-fetch` warnings |
-| `browser` | `false` | Browser globals |
-| `react` | `false` | React and React Hooks plugin |
-| `nextjs` | `false` | Next.js core-web-vitals rules; enables React |
-| `tanstackQuery` | `false` | Enables React and the [TanStack Query rules](#tanstack-query). Install the peer with `pnpm add -D @tanstack/eslint-plugin-query` |
-| `tanstackRouter` | `false` | TanStack Router rules; install the peer with `pnpm add -D @tanstack/eslint-plugin-router` |
-| `reactRouter` | `false` | React Router route-module rules for `app/routes`; bans `react-router-dom` |
-| `xstate` | `false` | Five XState v5 machine rules; independent of React |
-| `stylex` | `false` | StyleX rules; install the peer with `pnpm add -D @stylexjs/eslint-plugin` |
-| `vitest` | `false` | Vitest plugin for `*.test.*`, `*.spec.*`, and `*.e2e-spec.*` files |
-| `nestjs` | `false` | Allows code the NestJS CLI generates. Needs `typescript` and turns on `node` and `server` |
+| Option | Default | Dependencies / Peers | Summary |
+| --- | --- | --- | --- |
+| [`ignores`](#base--ignores) | `[]` | — | Extra ignore globs appended after `**/dist/**`, `**/coverage/**`, and `**/*.astro` |
+| [`typescript`](#typescript) | `true` | — | TypeScript plugin |
+| [`typeAware`](#typeaware) | `typescript` | Requires `typescript`, `oxlint-tsgolint` | Type-aware rules replacing overlapping core rules |
+| [`browser`](#browser) | `false` | — | Browser globals (`env.browser`) |
+| [`node`](#node) | `false` | — | Node.js plugin and globals |
+| [`server`](#server) | `false` | — | Long-running server handler and promise rules |
+| [`react`](#react) | `false` | — | React, React Hooks, and Effect reason rules |
+| [`nextjs`](#nextjs) | `false` | Enables & requires `react` | Next.js `core-web-vitals` severities |
+| [`tanstackQuery`](#tanstackquery) | `false` | Enables & requires `react`; peer `@tanstack/eslint-plugin-query` | TanStack Query cache, hook, and import rules |
+| [`tanstackRouter`](#tanstackrouter) | `false` | Peer `@tanstack/eslint-plugin-router` | TanStack Router property-order, param, and import rules |
+| [`reactRouter`](#reactrouter) | `false` | — | React Router route-module rules (`**/app/routes/**`) and `react-router-dom` ban |
+| [`xstate`](#xstate) | `false` | — | Five XState v5 machine rules (React-independent) |
+| [`stylex`](#stylex) | `false` | Peer `@stylexjs/eslint-plugin` | StyleX compilation and prop-conflict rules |
+| [`vitest`](#vitest) | `false` | — | Vitest rules for `*.test.*`, `*.spec.*`, and `*.e2e-spec.*` |
+| [`nestjs`](#nestjs) | `false` | Requires `typescript`; enables & requires `node`, `server` | Adapts TS and `main.ts` rules for NestJS CLI patterns |
 
-The preset throws if you pass `typescript: false` with `typeAware: true` or `nestjs: true`. It also throws if you pass `node: false` or `server: false` with `nestjs: true`, or `react: false` with `nextjs: true` or `tanstackQuery: true`. Why the preset uses these categories, and when a profile changes a rule, is described in [ADR 0005](../../docs/decisions/0005-profile-rule-sources.md).
+`preset()` throws immediately on conflicting option pairs or missing optional peer plugins:
 
-If both arguments set `typeAware`, `userConfig.options.typeAware` wins. The same TypeScript requirement applies to that value.
+- `typescript: false` with `typeAware: true` or `nestjs: true`
+- `node: false` or `server: false` with `nestjs: true`
+- `react: false` with `nextjs: true` or `tanstackQuery: true`
 
-`userConfig` is merged as follows:
+If both arguments set `typeAware`, `userConfig.options.typeAware` wins and still enforces the `typescript` requirement.
 
-| Field            | Behavior                                                       |
-| ---------------- | -------------------------------------------------------------- |
-| `ignorePatterns` | Appended after the defaults and `ignores`                      |
-| `extends`        | Applied after the preset, so it takes precedence               |
-| `plugins`        | Added to the plugins that the selected profiles enable         |
-| `env`            | Merged by key over the profiles' environments; user values win |
-| `options`        | Overrides the preset                                           |
-| Other fields     | Used as given                                                  |
+### Merging `userConfig`
 
-A config in `extends` that omits `plugins` turns Oxlint's default plugins (`unicorn`, `typescript`, `oxc`) back on, so set `plugins: []` or list the plugins it needs.
+| Field | Behavior |
+| --- | --- |
+| `ignorePatterns` | Appended after default ignores and `options.ignores` |
+| `extends` | Applied after the preset's profiles so your entries take precedence |
+| `plugins` | Added to the plugins enabled by selected profiles |
+| `env` | Merged by key over profile environments; user values win |
+| `options` | User values win |
+| Other fields (`rules`, `overrides`, `globals`, `settings`, etc.) | Passed through on the root config |
 
-## What the preset reports
+If an `extends` entry omits `plugins`, Oxlint re-enables its default plugins (`unicorn`, `typescript`, `oxc`). Set `plugins: []` or list only the plugins that entry needs.
 
-### Promises nobody waits for
+## Base & option rationale
 
-**Failure it prevents.** The warehouse rejects a transfer after the order has already been marked as synced.
+### Base & ignores
 
-**Reported**
+Every project starts from Oxlint's `correctness`, `suspicious`, `perf`, and `pedantic` categories across ESLint core, `unicorn`, and `oxc`. The `style`, `restriction`, and `nursery` categories stay off: `style` overlaps with `oxfmt`, `restriction` bans language features wholesale, and `nursery` is unstable.
+
+Default ignores exclude `**/dist/**`, `**/coverage/**`, and `**/*.astro`. Oxlint parses `.astro` files as plain JavaScript and produces false positives, so Astro files are linted through `@sonsu-lee/eslint-config/astro` instead.
+
+Key baseline rules:
+
+- `no-ternary` (`error`, including JSX): Prevents nested or hard-to-scan conditional expressions (`no-unneeded-ternary` is turned `off` because it is a subset).
+- `no-implicit-coercion` (`error`, `{ boolean: true, number: false, string: false }`): Requires explicit `Boolean(value)` instead of `!!value`, while allowing numeric and string shorthand such as `+quantityText`.
+- `sonsu-lee/no-double-assertion` (`error`): Blocks `value as unknown as Foo` everywhere, including tests and lines where `typescript/no-unsafe-type-assertion` is disabled.
+- `unicorn/no-useless-undefined` (`error`, `{ checkArrowFunctionBody: false }`): Allows `() => undefined` as an explicit recovery fallback so developers do not replace it with an empty catch block.
+- `sonsu-lee/prefer-named-conditions` (`warn`): Flags mixed boolean operators or multi-predicate inline conditions for readability review. It stays a warning because extracting a helper can obscure short-circuit order.
+
+**Limits**: `no-ternary` and `prefer-named-conditions` inspect syntax only and cannot judge domain clarity or short-circuit cost. `Boolean({ ok: false })` still evaluates to `true`.
+
+### Language & types
+
+#### `typescript`
+
+Enables Oxlint's `typescript` plugin so the base categories cover TypeScript syntax and safety checks. It is on by default; pass `typescript: false` for plain JavaScript projects.
+
+Uses category defaults for `typescript`, with `typescript/ban-types` turned `off` because it is deprecated and duplicates `typescript/no-wrapper-object-types` and `typescript/no-unsafe-function-type`.
+
+**Limits**: Without `typeAware`, rules that depend on the TypeScript type checker do not run.
+
+#### `typeAware`
+
+Runs type-checked rules through `oxlint-tsgolint` to catch unhandled promises, ambiguous boolean branches, and unsafe `any` flows without bringing in ESLint.
+
+Key rules:
+
+- `typescript/no-floating-promises` (`error`, `{ ignoreVoid: false }`): Disallows `void promise()` so rejections are never silently dropped.
+- `typescript/strict-boolean-expressions` (`error`, `{ allowNumber: false, allowNullableBoolean: false }`): Catches `0` treated as falsy (including React `{count && <List />}`) and optional booleans whose missing value silently picks a branch. Strings stay allowed because `""` is the only falsy string.
+- `typescript/no-misused-promises` (`error`, `checksVoidReturn` off except `inheritedMethods: true`): Prevents duplicate diagnostics alongside `strict-void-return` on JSX handlers and `forEach`, while keeping interface signature checks intact.
+- `typescript/use-unknown-in-catch-callback-variable`, `typescript/prefer-optional-chain`, `typescript/prefer-string-starts-ends-with` (`error`): Cherry-picked from `typescript-eslint`'s strict and stylistic type-checked sets.
+- `typescript/prefer-readonly-parameter-types` (`off`): Too noisy for plain option objects, third-party types, and DI constructors.
+- Replaces overlapping core and `unicorn` rules (`no-implied-eval`, `prefer-promise-reject-errors`, `no-throw-literal`, `require-await`, `unicorn/explicit-length-check`, `unicorn/no-this-assignment`, `unicorn/prefer-string-starts-ends-with`), which are turned `off`.
 
 ```ts
+// Reported
 void pushToWarehouse(order);
-markSynced(order);
-```
+if (flags.betaCheckout) enable(); // flags.betaCheckout: boolean | undefined
 
-**Allowed**
-
-```ts
+// Allowed
 await pushToWarehouse(order);
-markSynced(order);
+if (flags.betaCheckout === true) enable();
 ```
 
-**Profile and severity.** The type-aware profile reports an error. Return the promise, await it, or attach a rejection handler. For `main.ts`, the NestJS profile sets `ignoreVoid`, because the CLI's CommonJS template ends with `void bootstrap()`; any voided promise in that file is allowed.
+**Limits**: Expressions typed as `any` bypass promise and boolean checks. Custom rules that need the TypeScript type checker, such as `no-ignored-rejection`, cannot run in Oxlint JS plugins and live in `@sonsu-lee/eslint-config`.
 
-**What it cannot see.** JavaScript-only presets without type-aware linting and calls on `any` do not provide the promise type this check needs.
+### Runtime
 
-### Rejections that are silently dropped
+#### `browser`
 
-**Failure it prevents.** Cache warmup fails but the caller still marks the region ready.
+Turns on root `env.browser: true` so `no-undef` and `no-global-assign` recognize browser globals (`window`, `document`, etc.). It adds no plugins or rule overrides.
 
-**Reported**
+**Limits**: Applies globals across the entire config. Avoid enabling it in mixed server/client repositories unless client files use a separate config.
 
-```ts
-await warmCache(region).catch(() => {});
-markWarm(region);
-```
+#### `node`
 
-**Allowed**
+Enables Oxlint's `node` plugin and Node.js globals (`env.node: true`) to catch Node API misuse and blocking synchronous I/O.
 
-```ts
-const cached = await readCache(key).catch(() => undefined);
-return cached ?? loadFromDatabase(key);
-```
+Uses category defaults for `node`, relaxing `node/no-sync` to `warn` because synchronous reads are normal during startup bootstrap even though they block request handlers. Test files (`*.{test,spec,e2e-spec}.*`) disable `node/no-sync` completely for fixture setup.
 
-**Profile and severity.** `@sonsu-lee/eslint-config`, not Oxlint, reports `sonsu-lee-eslint/no-ignored-rejection` as an error.
+**Limits**: Static analysis cannot tell startup bootstrap code apart from a live request handler, which is why `node/no-sync` stays a warning.
 
-**What it cannot see.** The rule does not follow a handler passed by reference or decide whether a log message provides adequate recovery.
+#### `server`
 
-### Server handlers
+Tunes async, promise, and process rules for long-running HTTP and RPC servers (such as Hono or NestJS) so standard async handlers pass while concurrency and shutdown hazards still surface.
 
-**Failure it prevents.** A loop serializes calls that could run concurrently.
-
-**Reported**
+- Turns `require-await` (and `typescript/require-await` when `typeAware` is on) `off`, since route handlers are routinely declared `async` even when returning a plain value.
+- Enables the `promise` plugin (`error` by default), relaxing `promise/no-multiple-resolved` (pending false-positive review) and `promise/always-return` (cannot tell whether the returned chain is consumed) to `warn`.
+- `no-await-in-loop` (`warn`): Highlights sequential awaits that could run concurrently without blocking intentional serialized transactions or rate-limited loops.
+- `unicorn/no-process-exit` (`warn`): Direct `process.exit()` calls inside request paths cut off in-flight work (`process.on` handlers stay allowed).
+- `sonsu-lee/no-unchecked-fetch` (`warn`): Flags reading a `fetch()` response body without checking `response.ok` or `status`.
 
 ```ts
+// Reported (warning)
 for (const id of ids) {
   await notify(id);
 }
-```
 
-**Allowed**
-
-```ts
+// Allowed
 app.get('/health', async (context) => context.json({ status: 'ok' }));
 ```
 
-**Profile and severity.** `server` turns off `require-await`, and `typescript/require-await` when type-aware, so an `async` route handler can return a value without awaiting. It warns on `no-await-in-loop`; some loops must await in order, so the rule is a review warning, not an error. It also enables the promise plugin and warns on `promise/always-return`, `unicorn/no-process-exit`, and `sonsu-lee/no-unchecked-fetch`. `nestjs: true` turns on `server`.
+**Limits**: `no-await-in-loop` only checks direct `await` expressions inside the loop body, not nested callbacks. `no-unchecked-fetch` only recognizes direct `fetch` calls, not custom wrappers.
 
-**What it cannot see.** The rule reports an `await` directly in the loop body. An `await` inside a nested function in the loop is not an `await` in the loop.
+### Frameworks & libraries
 
-### Promise misuse on servers
+#### `react`
 
-**Failure it prevents.** A callback resolves a promise twice, or a callback API and a promise are mixed, so a caller hangs or observes a late value.
+Enables Oxlint's `react` plugin (including React Hooks rules) and requires every Effect to document the external system it synchronizes with.
 
-**Reported**
-
-```ts
-resolve(value);
-resolve(other);
-```
-
-```ts
-readFile(path, (error, data) => {
-  if (error) return;
-  void Promise.resolve(data);
-});
-```
-
-**Allowed**
-
-```ts
-if (error) {
-  reject(error);
-  return;
-}
-resolve(value);
-```
-
-**Profile and severity.** `server` loads the promise plugin. The plugin's rules are errors except `promise/no-multiple-resolved` and `promise/always-return`, which are warnings: the first while its upstream false-positive history is reviewed, the second because it cannot tell whether the chain value is read.
-
-**What it cannot see.** A callback passed by reference, a promise handed to an external scheduler, or a reject path that only a runtime branch reaches.
-
-### Blocking and process exit
-
-**Failure it prevents.** A request path calls `readFileSync` and blocks every request; a request handler calls `process.exit()` and truncates in-flight work.
-
-**Reported**
-
-```ts
-import { readFileSync } from 'node:fs';
-const config = readFileSync('/etc/app/config.json', 'utf8');
-```
-
-```ts
-process.exit(1);
-```
-
-**Allowed**
-
-```ts
-process.on('SIGTERM', () => process.exit(0));
-```
-
-Startup reads still warn. Suppress the warning on the line before the read and give the reason on the same comment line; see [lint exceptions](../../docs/reference/lint-exceptions.md).
-
-```ts
-// oxlint-disable-next-line node/no-sync -- Startup reads config before the server accepts requests.
-const config = readFileSync('/etc/app/config.json', 'utf8');
-```
-
-**Profile and severity.** `node` warns on `node/no-sync`; test files are exempt because they set up fixtures before the test body. `server` warns on `unicorn/no-process-exit` and `sonsu-lee/no-unchecked-fetch`.
-
-**What it cannot see.** The rule cannot tell startup code from a request path, which is why both stay warnings.
-
-### Ternaries
-
-**Failure it prevents.** A second shipping threshold can be added to the wrong arm of a nested fee calculation.
-
-**Reported:** `return member ? 0 : subtotal >= 50 ? 0 : 5;`
-
-**Allowed:** `if (member || subtotal >= 50) return 0; return 5;`
-
-**Profile and severity.** Base, error, including JSX.
-
-**What it cannot see.** The rule detects the operator, not whether the thresholds are correct.
-
-### Implicit boolean checks
-
-**Failure it prevents.** A missing feature flag takes the disabled path instead of using the account default.
-
-**Reported:** `if (flags.betaCheckout)` for an optional boolean; `!!coupon`.
-
-**Allowed:** `flags.betaCheckout === true`, `flags.betaCheckout ?? defaults.betaCheckout`, and `Boolean(coupon)`.
-
-**Profile and severity.** Base reports double negation; the type-aware profile reports nullable booleans in conditions. Both are errors.
-
-**What it cannot see.** `Boolean({ ok: false })` is true. Read `.ok` when the result object carries a success flag. Numeric conversion such as `+quantityText` remains allowed.
-
-### Complex inline conditions
-
-**Failure it prevents.** A reviewer can miss which checks apply to an administrator and which apply only to the owner.
-
-**Reported:** `if (isAdmin || (ownerId === userId && !lockedAt))`.
-
-**Allowed:** `if (isAdmin || canEditOwnOrder)`; a two-sided range check such as `price >= min && price <= max`.
-
-**Profile and severity.** Base, warning. Keep a short-circuit check inline if extracting it would evaluate a costly callback early and a helper would obscure the order.
-
-**What it cannot see.** The rule does not judge names or know what a callback costs. It does not rewrite the expression.
-
-### React Hooks
-
-**Failure it prevents.** A memo or callback keeps the previous search term when its dependency array omits that term.
-
-**Reported:** `useMemo(() => search(term), [])`.
-
-**Allowed:** `useMemo(() => search(term), [term])`.
-
-**Profile and severity.** The React profile follows the [React Hooks recommended config](https://github.com/facebook/react/blob/main/packages/eslint-plugin-react-hooks/src/index.ts) for these rules:
-
-| Rule | Severity |
-| --- | --- |
-| `rules-of-hooks`, `set-state-in-effect`, `set-state-in-render` | Error |
-| `exhaustive-deps`, `incompatible-library` | Warning |
-| `exhaustive-effect-dependencies`, `memo-dependencies`, `no-deriving-state-in-effects` | Off; duplicate findings |
-
-**What it cannot see.** A complete dependency list does not establish that a component needs an Effect.
-
-### Effects
-
-**Failure it prevents.** Copying a derived prop to state in an Effect makes the first render show the previous value.
-
-**Reported:** a call to `useEffect`, `useLayoutEffect`, or `useInsertionEffect` without a reason.
-
-**Allowed:**
+- Follows upstream React Hooks recommended severities: `react/rules-of-hooks`, `react/set-state-in-effect`, and `react/set-state-in-render` are `error`; `react/exhaustive-deps` and `react/incompatible-library` are `warn`.
+- Disables duplicate and legacy rules (`react/hooks`, `react/react-in-jsx-scope`, `react/exhaustive-effect-dependencies`, `react/memo-dependencies`, `react/no-deriving-state-in-effects`).
+- `sonsu-lee/require-effect-reason` (`error`): Requires a `// effect: <reason>` comment above `useEffect`, `useLayoutEffect`, and `useInsertionEffect`.
+- `typescript/no-confusing-void-expression` (`error`, `{ ignoreArrowShorthand: true }`): Allows concise JSX handlers like `onClick={() => setCount(count + 1)}`.
 
 ```tsx
-// effect: Keep the chat connection subscribed to the room on screen.
+// Allowed
+// effect: Keep the chat connection subscribed to the active room.
 useEffect(() => connect(roomId), [roomId]);
 ```
 
-**Profile and severity.** React, error. The reason does not suppress dependency or state checks.
+**Limits**: `require-effect-reason` does not follow re-exports or destructured namespace calls, and it cannot verify whether the stated reason is accurate.
 
-**What it cannot see.** Re-exports, destructured namespace members, and whether a stated reason is true. For alternatives, see [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect).
+#### `nextjs`
 
-### Next.js
+Enables Oxlint's `nextjs` plugin and turns on `react`, matching the severities of `@next/eslint-plugin-next`'s `core-web-vitals` config.
 
-**Failure it prevents.** A synchronous script delays rendering, and a plain image bypasses Next.js image optimization.
+Critical rules (`no-sync-scripts`, `no-html-link-for-pages`, `no-head-import-in-document`, and peers) stay `error`. Upstream warning rules (`no-img-element`, `no-head-element`, `no-async-client-component`, `google-font-display`, and the rest) are relaxed to `warn`, and `react/jsx-no-target-blank` is turned `off` to match `eslint-config-next`.
 
-**Reported:** `<script src="/checkout.js" />` and `<img src="/hero.png" alt="" />`.
+**Limits**: Does not include `jsx-a11y` or import rules, and does not set a global `env` because Next.js mixes server and client files.
 
-**Allowed:** `next/script` and `next/image`.
+#### `tanstackQuery`
 
-**Profile and severity.** `nextjs` follows the supported rules in `@next/eslint-plugin-next`'s `core-web-vitals` config:
+Loads `@tanstack/eslint-plugin-query` (peer) and enables `react` to prevent shared cache corruption, unstable query clients or dependencies, and in-place mutation of cached query data.
 
-| Examples                                                                  | Severity |
-| ------------------------------------------------------------------------- | -------- |
-| `no-img-element`, `no-head-element`, `no-async-client-component`          | Warning  |
-| `no-sync-scripts`, `no-html-link-for-pages`, `no-head-import-in-document` | Error    |
+- Upstream rules enabled as `error`: `@tanstack/query/exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, `infinite-query-property-order`, and `mutation-property-order`.
+- `sonsu-lee/no-query-data-mutation` (`error`): Blocks direct mutation of data returned by a query hook.
+- `sonsu-lee/no-query-import-alias` (`error`): Blocks aliases, namespace imports, and re-exports that would hide hooks from upstream AST checks.
+- `@tanstack/query/no-rest-destructuring` (`off`): Disabled because the upstream rule false-positives on copied `useQueries` arrays (#12419). Use `@sonsu-lee/eslint-config` for the typed replacements `sonsu-lee-eslint/no-query-rest-destructuring` and `sonsu-lee-eslint/no-void-query-fn`.
 
-**What it cannot see.** This is not the full `eslint-config-next`: it does not add jsx-a11y or import rules. It sets no global environment because server and client files share a project.
+**Limits**: Because Oxlint JS plugins cannot read TypeScript types, typed query checks (`no-query-rest-destructuring`, `no-void-query-fn`) require `@sonsu-lee/eslint-config`.
 
-### TanStack Query
+#### `tanstackRouter`
 
-**Failure it prevents.** Orders with different IDs share a cache entry if the query key omits the ID. Creating a new client on render discards that cache. A query result in a dependency array makes every render a dependency change.
+Loads `@tanstack/eslint-plugin-router` (peer) to keep route definition properties in the order TypeScript needs for inference and to ensure route params are valid JavaScript identifiers.
 
-**Reported:** inline `useQuery({ queryKey: ['order'], queryFn: () => fetchOrder(orderId) })`; `useMemo(() => query.data, [query])`. The typed `sonsu-lee-eslint/no-query-rest-destructuring` reports `const { data, ...rest } = useQuery(...)` in TypeScript files when the project runs ESLint with `@sonsu-lee/eslint-config`.
+Enables `@tanstack/router/create-route-property-order` (`warn`, upstream severity, autofixable), `@tanstack/router/route-param-names` (`error`), and `sonsu-lee/no-router-import-alias` (`error`, preventing aliases or re-exports from hiding route creators).
 
-**Allowed:** `useQuery(queryOptions({ queryKey: ['order', orderId], queryFn: () => fetchOrder(orderId) }))`; `useMemo(() => query.data, [query.data])`; destructure only the fields the component reads.
+**Limits**: Does not trace route creators wrapped in custom factories or re-exported through external barrel files.
 
-**Profile and severity.** `tanstackQuery` reports `exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, the two property-order rules, and `sonsu-lee/no-query-data-mutation` as errors. The upstream `no-rest-destructuring` is off; the typed `sonsu-lee-eslint/no-query-rest-destructuring` reports object rest without the `useQueries` array false positive (#12419) in TypeScript files when the project runs ESLint with `@sonsu-lee/eslint-config`. `sonsu-lee/no-query-import-alias` is an error, because an alias or re-export hides the call from these rules.
+#### `reactRouter`
 
-**What it cannot see.** `no-void-query-fn` needs types; Oxlint does not supply them to JS plugins, so the profile does not enable it. A query result returned from a custom hook is covered by the typed rest rule when the project runs ESLint.
+Protects React Router route modules against broken `GET` requests from action-only routes, silent export typos, and imports from the removed `react-router-dom` package.
 
-### TanStack Router
+- `no-restricted-imports` (`error`): Bans `react-router-dom` in favor of `react-router` or `react-router/dom`.
+- Scoped override on `**/app/routes/**/*.{js,jsx,ts,tsx}`: enables `sonsu-lee/no-action-only-route` (`error`) and `sonsu-lee/no-misnamed-route-export` (`warn`, supporting an `allow` option for intentional near-miss helper names).
 
-**Failure it prevents.** Route properties that read inferred types must come before the ones that provide them; reversing the order changes what `loader`, `context`, and search parameters resolve to. A path parameter that is not a JavaScript identifier cannot be read from `params`.
+**Limits**: Defining a root `no-restricted-imports` rule in `userConfig` replaces the `react-router-dom` ban, so keep that entry when adding your own boundaries. Route rules also apply to colocated helpers inside `**/app/routes/**`; add a narrower override to adjust `allow` or exclude helper folders. A named `Component` export is not treated as a default component.
 
-**Reported:** `createFileRoute('/path')({ loader, beforeLoad })`; `createFileRoute('/posts/$post-id')`; an aliased or re-exported `createFileRoute`.
+#### `xstate`
 
-**Allowed:** `beforeLoad` before `loader`; `$postId`; importing each router API under its own name from `@tanstack/*-router`.
+Enables five XState v5 AST rules from `@sonsu-lee/oxlint-plugin` (without requiring `react`) to catch actor leaks during render, direct context mutations, and unguarded invokes or selectors:
 
-**Profile and severity.** `tanstackRouter` warns about `create-route-property-order` (the upstream severity; the rule is fixable) and reports `route-param-names` and `sonsu-lee/no-router-import-alias` as errors. The alias rule exists because the upstream rules find a route creator by its imported name; an alias, a namespace import, or a re-export makes them miss the call.
+- `error`: `sonsu-lee/no-machine-in-render`, `sonsu-lee/no-machine-context-mutation`
+- `warn`: `sonsu-lee/require-invoke-on-error`, `sonsu-lee/prefer-machine-setup`, `sonsu-lee/no-unstable-actor-selector`
 
-**What it cannot see.** A wrapper or barrel file that re-exports the router package, and a route creator reached through a variable.
+**Limits**: Syntax-only; does not follow re-exports, context aliases, or selector types imported from other modules. If you also want to ban competing state libraries (Redux, Zustand, Jotai, etc.), add them to `userConfig.rules['no-restricted-imports']`.
 
-### React Router
+#### `stylex`
 
-**Failure it prevents.** A route module with only an `action` cannot answer a `GET`, so a refresh or a history navigation fails. A typo such as `Loader` or `ErrorBoundry` is an unknown export React Router silently ignores. v8 removed `react-router-dom`, the v6-to-v7 mirror.
+Loads `@stylexjs/eslint-plugin` (peer) because invalid StyleX properties, multi-value shorthands, and conflicting `className`/`style` props compile silently into broken CSS.
 
-**Reported:** a route module that exports `action` or `clientAction` and no loader and no default component; `Loader` or another near miss for a route export; `import { Link } from 'react-router-dom'`.
+- `error`: `stylex/valid-styles`, `valid-shorthands`, `no-conflicting-props`, `no-nonstandard-styles`, `no-legacy-contextual-styles`, and `no-unused`.
+- `warn`: `stylex/no-lookahead-selectors` (browser `:has()` support is a project decision rather than a code defect).
+- `off`: `stylex/sort-keys` (formatter concern) and `stylex/enforce-extension` (file-naming layout choice).
 
-**Allowed:** an action with a loader or a default component; the documented route exports and helper exports such as `formatPrice`; `react-router/dom`.
+**Limits**: Does not trace style objects imported across files; any exported style object is treated as used by `no-unused`.
 
-**Profile and severity.** `reactRouter` reports `sonsu-lee/no-action-only-route` and the `react-router-dom` ban as errors, and warns about `sonsu-lee/no-misnamed-route-export`. The route-module rules apply to `**/app/routes/**`, the framework's file-routes layout at any depth; a project that keeps route modules elsewhere adds its own `overrides` entry with the same files. `no-misnamed-route-export` reports only near misses; a named `Component` export is not reported and does not count as a component for `no-action-only-route`. Its `allow` option silences a deliberate near-miss name; set it in an `overrides` entry for `**/app/routes/**`, because the profile's route-module override replaces a root `rules` entry.
+### Testing & backend
 
-**What it cannot see.** A resource route that always redirects before the browser sends a `GET`; a named `Component` export, which React Router v8 does not document and the rules do not count; an unknown export that is not close to a route export.
+#### `vitest`
 
-**Composition limits.** A project root `no-restricted-imports` replaces the profile's entry, including the `react-router-dom` path, so repeat the ban in the project list. The route-module override also matches modules colocated in a route folder; turn the two rules off for that directory with its own `overrides` entry.
+Enables Oxlint's `vitest` plugin only on test files (`**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}` and `**/*.e2e-spec.{js,jsx,ts,tsx,mjs,cjs,mts,cts}`), while relaxing production rules that get in the way of clear tests and stubs.
 
-### XState
+- Applies category defaults for `vitest`, configuring `vitest/expect-expect` to recognize supertest chains (`request.**.expect`) alongside Vitest's built-in assertions.
+- Disables `typescript/no-unsafe-type-assertion` (tests routinely stub partial objects and parsed JSON; `sonsu-lee/no-double-assertion` remains `error`) and `max-lines-per-function` (`describe` blocks regularly exceed 50 lines).
 
-**Failure it prevents.** Creating an actor during render can leave actors behind. Mutating context changes what earlier snapshots show. An unhandled reservation failure can leave the checkout screen waiting for a transition.
+**Limits**: Because the `vitest` plugin is added inside an override, changing any `vitest/*` rule from `userConfig` requires an override entry that also declares `plugins: ['vitest']`.
 
-**Reported:** `context.items.push(item)` inside `assign`; `createActor(machine)` directly inside a component.
+#### `nestjs`
 
-**Allowed:** return a new array from `assign`; create the machine at module scope and pass changing values as `input`.
+Adapts TypeScript and server rules for NestJS CLI (`@nestjs/schematics`) conventions so decorated empty module classes and CommonJS `main.ts` bootstrap files pass without inline suppressions. Requires `typescript` and turns on both `node` and `server`.
 
-**Profile and severity.** `xstate` reports mutation and creation during render as errors. It warns about bare `createMachine`, an invoke with `onDone` but no `onError`, and an object or array selector without a comparator.
+- Sets `typescript/no-extraneous-class` to `error` with `{ allowWithDecorator: true }` so `@Module({}) export class AppModule {}` is valid.
+- On `**/main.ts`: disables `unicorn/prefer-top-level-await` and, when `typeAware` is enabled, sets `typescript/no-floating-promises` to `{ ignoreVoid: true }` so `void bootstrap()` is accepted.
 
-**What it cannot see.** Re-exports, mutation through a context alias, and selectors on actor contexts imported from another file are outside these syntax checks.
-
-Projects that reserve state management for XState can restrict competing packages in their root config:
-
-```ts
-preset(
-  { xstate: true },
-  {
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            'redux',
-            '@reduxjs/toolkit',
-            'react-redux',
-            'zustand',
-            'jotai',
-            'recoil',
-            'mobx',
-            'mobx-react-lite',
-            'valtio',
-          ],
-        },
-      ],
-    },
-  },
-);
-```
-
-The profile does not impose this list: a project's root `no-restricted-imports` replaces the whole inherited rule.
-
-### StyleX
-
-**Failure it prevents.** A property or value that StyleX cannot compile never reaches the stylesheet, and nothing else reports it. A multi-value shorthand such as `padding: '10px 20px'` is one of those: StyleX wants one property per value. A `className` or `style` prop next to a `stylex.props()` spread competes with the compiled class, and which one wins depends on the order of the rules in the stylesheet.
-
-**Reported:** `disply: 'flex'`, `padding: '10px 20px'`, and `<div {...stylex.props(styles.root)} className="row" />`.
-
-**Allowed:** the supported property, `paddingTop` and `paddingBottom` in place of the shorthand, and the spread alone.
-
-**Profile and severity.** `stylex` reports `valid-styles`, `valid-shorthands`, `no-conflicting-props`, `no-nonstandard-styles`, `no-legacy-contextual-styles`, and `no-unused` as errors. It warns about `no-lookahead-selectors`, which reports the browser support of `stylex.when.*` rather than a defect in the code. The profile loads `@stylexjs/eslint-plugin` as a JS plugin: that package is the official StyleX lint, and Oxlint has no built-in equivalent.
-
-Two rules stay off. `sort-keys` orders the keys of a style object, which is the formatter's job and does not change the compiled output. `enforce-extension` requires every exported StyleX value to live in a `*.stylex.js` file: that is a project layout choice, and its options name the imports to track.
-
-**What it cannot see.** A style object reached only through another file's import. `no-unused` treats an exported object as used, so the profile does not report that object as dead code.
+**Limits**: Setting `ignoreVoid: true` on `**/main.ts` allows any voided promise in that file, not only `bootstrap()`.
 
 ## Import boundaries
 
-Projects own their restricted paths. Use `paths` to prevent callers from bypassing an SDK wrapper or importing a retired package. Use `patterns` to keep another feature's internal modules private.
+Projects define their own import restrictions through `userConfig.rules['no-restricted-imports']`:
 
 ```ts
 preset(
@@ -446,16 +318,15 @@ preset(
 );
 ```
 
-The rule compares import strings: a relative path is not the same as an alias, and a `paths` entry matches the whole specifier, so cover subpaths with `patterns`. Root rules replace the entire inherited entry, including its path list. The `reactRouter` profile uses this rule for its `react-router-dom` ban, so a project list must repeat that path while the profile is on. The example maps `@/*` to `src/boundaries/*`; override `files` are paths relative to the config, not aliases, and disabling the rule there also lifts the feature pattern. For APIs whose declarations you own, `@deprecated` also lets `typescript/no-deprecated` report use of retired symbols.
-
-## Contributing
-
-See [CONTRIBUTING.md](../../CONTRIBUTING.md).
+`paths` matches exact specifiers, while `patterns[].group` uses `fast_glob` (`*` does not cross `/`), so include both `internal` and `internal/**`. A root `no-restricted-imports` rule replaces any inherited entries (including `reactRouter`'s `react-router-dom` ban), and turning the rule off in a file override lifts all entries for those files.
 
 ## Related
 
-See the [architecture guide](../../ARCHITECTURE.md) for how the packages fit together.
+- [Root README](https://github.com/sonsu-lee/style-guide/blob/main/README.md)
+- [Architecture & rule policy](https://github.com/sonsu-lee/style-guide/blob/main/ARCHITECTURE.md)
+- [Lint exceptions](https://github.com/sonsu-lee/style-guide/blob/main/docs/reference/lint-exceptions.md)
+- [Contributing](https://github.com/sonsu-lee/style-guide/blob/main/CONTRIBUTING.md)
 
 ## License
 
-[MIT](LICENSE) © Sonsu Lee
+[MIT](https://github.com/sonsu-lee/style-guide/blob/main/LICENSE) © Sonsu Lee

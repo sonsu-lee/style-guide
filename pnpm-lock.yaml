@@ -398,7 +398,7 @@ importers:
         version: 8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
       '@xstate/react':
         specifier: 6.1.0
-        version: 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.4)
+        version: 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)
       eslint:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -427,8 +427,8 @@ importers:
         specifier: 'catalog:'
         version: 5.0.5(@types/node@26.6.12)(vite@8.3.5(@types/node@26.6.12)(jiti@2.7.0))
       xstate:
-        specifier: 5.33.4
-        version: 5.33.4
+        specifier: 5.33.5
+        version: 5.33.5
 
   packages/stylelint-config:
     dependencies:
@@ -3163,8 +3163,8 @@ packages:
     resolution: {integrity: sha512-dYwyZredl67GyLLIHJnRM3h2PcOmN5SkcgC7eM5DPDEOEl6dLFqVrMg3F1Ea32usj4VSVZtd2H4MtKTNOf6nPg==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
-  xstate@5.33.4:
-    resolution: {integrity: sha512-eGNMu3BNqU0Z85P+ouYG5OCZqIABU+QsW6vUieFt9p9gOGs3C+BL10Exg7XdRPSXPQKlP6XoYpYf93r9VmW8mQ==}
+  xstate@5.33.5:
+    resolution: {integrity: sha512-i6lL5nZqAUo98TfvOsRETUJS9tlXfcmDuNuyZyNCIR8jIdVorqoMcce5pGyWwA6g2aagtWobCrMsNbd93xgjhg==}
 
   y18n@5.0.8:
     resolution: {integrity: sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==}
@@ -4248,13 +4248,13 @@ snapshots:
 
   '@vitest/spy@5.0.5': {}
 
-  '@xstate/react@6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.4)':
+  '@xstate/react@6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)':
     dependencies:
       react: 19.3.1
       use-isomorphic-layout-effect: 1.2.1(@types/react@19.3.4)(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
-      xstate: 5.33.4
+      xstate: 5.33.5
     transitivePeerDependencies:
       - '@types/react'
 
@@ -5344,7 +5344,7 @@ snapshots:
     dependencies:
       signal-exit: 4.1.0
 
-  xstate@5.33.4: {}
+  xstate@5.33.5: {}
 
   y18n@5.0.8: {}
 

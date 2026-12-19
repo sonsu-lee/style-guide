@@ -145,6 +145,10 @@ The published packages version together: one version, one tag. To release:
 
 Publishing needs an `NPM_TOKEN` repository secret with rights for the `@sonsu-lee` scope; the workflow fails before the registry is touched when it is missing. `--provenance` signs each tarball with the run's OIDC identity, which is why the job asks for `id-token: write`. npm's trusted publishing would remove the token, but pnpm 12 documents `--provenance` and not that exchange, so switching to it means publishing with the npm CLI. The published packages set `publishConfig.access` to `public`, so a publish by hand does not default a scoped package to restricted.
 
-## Decisions
+## Updating ground docs
 
-Record a decision that is hard to reverse as a new file in [docs/decisions](docs/decisions). Do not rewrite an accepted decision; add a new one and mark the old one as superseded.
+Keep the ground documents reflecting the current design rather than append-only decision logs:
+
+- Update [ARCHITECTURE.md](ARCHITECTURE.md) when package boundaries, invariants, merge behavior, or the rule policy change.
+- Update [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md) when upstream Oxlint, tsgolint, ESLint, or formatter behavior changes.
+- Update [docs/reference/lint-exceptions.md](docs/reference/lint-exceptions.md) when an approved suppression, warning rationale, or profile relaxation changes.

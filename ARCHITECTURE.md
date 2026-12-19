@@ -1,10 +1,10 @@
 # Architecture
 
-This document describes how the packages in this repository fit together and which rules they must keep. Reasons for the decisions are in [docs/decisions](docs/decisions). Upstream behavior that the design depends on is in [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md).
+This document describes how the packages in this repository fit together, the rule policy they enforce, and the invariants they must keep. Upstream behavior that the design depends on is in [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md).
 
 ## Bird's eye view
 
-Oxlint is the primary linter. ESLint runs only the rules Oxlint cannot run. oxfmt handles formatting except for `.astro` files, which Prettier formats (see [ADR 0011](docs/decisions/0011-format-astro-with-prettier.md)). Lint rules do not format code.
+Oxlint is the primary linter: it runs built-in rules (including type-aware rules through tsgolint) and custom AST rules through `jsPlugins`, which do not receive TypeScript type information. ESLint runs only custom rules that need type information and external plugins that Oxlint cannot run (such as Astro). oxfmt handles formatting except for `.astro` files, which Prettier formats. Lint rules do not format code.
 
 | Layer | Runs in | Type information |
 | --- | --- | --- |
@@ -45,6 +45,41 @@ flowchart TD
 ```
 
 An external ESLint plugin is enabled in exactly one of `oxlint-config` and `eslint-config`. `eslint-plugin-oxlint` does not turn off rules that Oxlint runs through `jsPlugins`, so enabling it in both runs the rules twice.
+
+## Rule policy
+
+### Rule sources
+
+- `base` enables Oxlint's `correctness`, `suspicious`, `perf`, and `pedantic` categories for the plugins of every selected profile.
+- `style` stays off because its rules hold opposing preferences and overlap with oxfmt. `restriction` stays off because it bans language features wholesale; individual rules from it are enabled only when justified. `nursery` stays off because its rules are unstable.
+- Rules outside the enabled categories are enabled individually with the reason next to the rule in `packages/oxlint-config/src/configs/`.
+
+### Selection and relaxation criteria
+
+Apply these criteria when admitting, removing, or relaxing a rule:
+
+- **Defects or deliberate conventions only.** A rule either catches a real failure mode or enforces a single fixed shape that does not depend on project layout. Formatting and ordering belong to oxfmt (and Prettier for `.astro`); layout rules that a formatter does not cover may still be custom lint rules.
+- **One diagnostic per problem.** A rule that reports the same code as another enabled rule stays off. When a type-aware replacement exists, it replaces the core rule.
+- **No language bans.** Rules that forbid a TypeScript or JavaScript feature solely because it is newer or rarer stay off.
+- **Standard stack code passes.** When a rule reports code written by a stack's official documentation or generated templates, the profile relaxes it and explains why. Framework profiles follow upstream recommended severities where applicable.
+- **Every deviation is documented inline.** Any rule that differs from the categories carries a brief reason beside it in `packages/oxlint-config/src/configs/`.
+- **Every behavioral change has a test.** Changing what is reported requires a case in `packages/oxlint-config/src/profiles.test.ts` or a fixture under `packages/scenarios` distinguishing reported and allowed code.
+
+### Severity grades and suppressions
+
+| Grade | Meaning | Consumer action |
+| --- | --- | --- |
+| `error` | A defect, or a convention this configuration fixes on purpose. | Fix before merging. A suppression requires a matching entry in [lint exceptions](docs/reference/lint-exceptions.md) and a reason on the same line. |
+| `warn` | A context-dependent review signal, or a rule with a known upstream false positive or unverified edge case. | Review the code; keep it if the alternative is no clearer. Shared scripts and CI do not pass `--max-warnings 0`. |
+| `off` | Reports standard stack code, belongs to a project's own layout, overlaps with the formatter, or is unstable upstream. | Not reported. |
+
+Suppressions name the rule and give the reason on the same line:
+
+```ts
+// oxlint-disable-next-line @tanstack/query/exhaustive-deps -- The key intentionally omits a value the query function does not read.
+```
+
+A suppression for an error rule without a listed exception in [lint exceptions](docs/reference/lint-exceptions.md) is a review finding. Context-dependent rules stay warnings or move to the project's own config rather than being promoted to errors.
 
 ## Code map
 
@@ -91,7 +126,7 @@ Each app under `apps/` runs the preset, or the ESLint Astro subpath, against a s
 - **Profile configs are not exported.** Exporting them would invite use through `extends`, which loses the root-only fields.
 - **Profiles own their plugins.** Root-level `plugins` replaces Oxlint's default plugin set, while `plugins` inside `extends` can only add to it. `preset()` sets the root `plugins` to `[]` (or the user's list) to remove the defaults, and each config in `src/configs/` adds the plugins it needs. Every config sets `plugins`, even to `[]`, because Oxlint adds its default plugins for a config that omits it.
 - **Profile order is fixed**: base, typescript, typeAware, node, server, react, nextjs, tanstackQuery, tanstackRouter, reactRouter, xstate, stylex, vitest, nestjs, then the user's `extends`. Later configs win, so a framework profile can change the rules of the language and runtime profiles before it.
-- **Rules come from Oxlint categories.** base turns on `correctness`, `suspicious`, `perf`, and `pedantic`; profiles add plugins, and set a rule only to turn off or relax a duplicate or a rule that reports standard code of the stack, or to choose the options of a rule the categories turn on, with the reason next to it. See [ADR 0005](docs/decisions/0005-profile-rule-sources.md). Rules outside the categories and severity grades follow [ADR 0006](docs/decisions/0006-rule-severity-and-policy-rules.md) and [ADR 0010](docs/decisions/0010-lint-severity-and-conventions.md). A rule that stays an error may still need an approved exception; these live in [lint exceptions](docs/reference/lint-exceptions.md).
+- **Rules come from Oxlint categories.** `base` turns on `correctness`, `suspicious`, `perf`, and `pedantic`; profiles add plugins and adjust rules according to [Rule policy](#rule-policy), with the reason next to each change. Approved exceptions for error rules and context notes for warning rules live in [lint exceptions](docs/reference/lint-exceptions.md).
 - **Type-aware linting is the default.** `typescript: false` turns it off along with TypeScript rules. For TypeScript projects, set `typeAware: false` to turn it off, or set `userConfig.options.typeAware: false`, which takes precedence. The `server` and `nestjs` profiles adjust their rules based on the effective `typeAware` value.
 - **The custom plugin is registered with an alias and a resolved URL**: `{ name: 'sonsu-lee', specifier: import.meta.resolve('@sonsu-lee/oxlint-plugin') }`. Oxlint resolves a package name from the directory of the user's root config, so a project that installs only the preset finds the plugin only through the `NODE_PATH` that pnpm's bin shim sets. Relative specifiers are rejected inside `extends`. An unaliased scoped package gets the namespace `@sonsu-lee`. The plugin sets `preferUnplugged` because Oxlint cannot load a JS plugin from the zip cache of Yarn PnP.
 - **External JS plugins live only in the profiles that need them.** `tanstackQuery`, `tanstackRouter`, and `stylex` resolve their optional peer only when selected. `reactRouter` has no peer. `base` registers only `@sonsu-lee/oxlint-plugin`.

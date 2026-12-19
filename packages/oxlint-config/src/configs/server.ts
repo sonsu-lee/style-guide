@@ -22,7 +22,7 @@ export function server(typeAware: boolean): OxlintConfig {
       // projects confirm it.
       'promise/no-multiple-resolved': 'warn',
       // The rule cannot tell whether the chain value is read, so it is context-dependent.
-      // ADR 0010: "A context-dependent rule stays a warning"; lint-exceptions.md lists it.
+      // Context-dependent rules stay warnings; lint-exceptions.md lists this one.
       'promise/always-return': 'warn',
       // A direct process.exit() in a request path can truncate in-flight work. The rule already
       // allows process.on handlers, where a graceful shutdown may exit.

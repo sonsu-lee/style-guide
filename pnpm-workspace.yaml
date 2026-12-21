@@ -13,6 +13,7 @@ catalog:
   typescript: 7.0.2
   vitest: 5.1.2
 
+# ESLint packages require TypeScript 6 until @typescript-eslint/parser supports TypeScript 7 natively.
 catalogs:
   ts6:
     typescript: 6.0.3

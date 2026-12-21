@@ -27,7 +27,7 @@ This repository publishes three linter layers across five npm packages. Config p
 
 Rebuilding a lint setup from scratch every time a new project starts gets old fast, and small tweaks quickly drift across repositories. This repository turns my personal setup into a modular **strict harness**: a shared set of presets and custom rules that keeps the same tight guardrails in place for both human contributors and AI coding agents.
 
-- **Not a formatter or a starter template.** Formatting stays with `oxfmt` (and Prettier for `.astro` files). These rules focus on real failure modes and conventions chosen on purpose.
+- **Not a formatter or a starter template.** Formatting stays with `oxfmt`. These rules focus on real failure modes and conventions chosen on purpose.
 - **Not a single monolithic ruleset.** TypeScript is the baseline, and stack-specific rules (`node`, `server`, `react`, `nextjs`, `tanstackQuery`, `tanstackRouter`, `reactRouter`, `xstate`, `stylex`, `vitest`, `nestjs`, Astro) live in opt-in profiles so each project only enables what it uses.
 
 ## What it aims to do

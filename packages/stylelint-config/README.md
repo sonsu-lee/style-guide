@@ -1,6 +1,6 @@
 # @sonsu-lee/stylelint-config
 
-A Stylelint preset for CSS, CSS Modules, Tailwind CSS v4, and Astro `<style>` blocks. Formatting is left to `oxfmt` (and Prettier for `.astro` files).
+A Stylelint preset for CSS, CSS Modules, Tailwind CSS v4, and Astro `<style>` blocks. Formatting is left to `oxfmt`.
 
 ## Install
 

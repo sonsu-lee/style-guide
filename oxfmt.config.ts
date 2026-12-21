@@ -26,7 +26,7 @@ export default defineConfig({
     sortSideEffects: false,
   },
 
-  // oxfmt 0.75.0 defaults.
+  // oxfmt 0.83.0 defaults.
   printWidth: 100,
   tabWidth: 2,
   useTabs: false,
@@ -34,8 +34,11 @@ export default defineConfig({
   insertFinalNewline: true,
   semi: true,
   quoteProps: 'as-needed',
+  jsxSingleQuote: false,
   trailingComma: 'all',
   bracketSpacing: true,
+  bracketSameLine: false,
+  singleAttributePerLine: false,
   arrowParens: 'always',
   objectWrap: 'preserve',
   experimentalOperatorPosition: 'end',
@@ -43,4 +46,10 @@ export default defineConfig({
   jsdoc: false,
   sortPackageJson: { sortScripts: false },
   sortTailwindcss: false,
+  // Despite its description, this also changes `.astro` output under `compressHTML: 'jsx'`
+  // (docs/reference/oxlint-constraints.md).
+  htmlWhitespaceSensitivity: 'css',
+  // An object also enables Astro code blocks in MDX, which need `@astrojs/compiler-rs`;
+  // the repository has no MDX files. `allowShorthand` stays unset: unset keeps the written form.
+  astro: { compressHTML: 'jsx', skipFrontmatter: false },
 });

@@ -7,17 +7,15 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
-    "format": "oxfmt && prettier --write --no-error-on-unmatched-pattern \"**/*.astro\"",
-    "format:check": "oxfmt --check && prettier --check --no-error-on-unmatched-pattern \"**/*.astro\"",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "prepare": "prek install --scope repo --allow-missing-config"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@j178/prek": "0.6.1",
-    "oxfmt": "catalog:",
-    "prettier": "catalog:",
-    "prettier-plugin-astro": "catalog:"
+    "oxfmt": "catalog:"
   },
   "devEngines": {
     "runtime": {

@@ -45,6 +45,12 @@
       "description": "npm's datasource has no Node.js LTS awareness, so this line is raised by hand with the development runtime.",
       "matchPackageNames": ["@types/node"],
       "allowedVersions": "<27"
+    },
+    {
+      "description": "ESLint packages stay on TypeScript 6 until @typescript-eslint/parser supports TypeScript 7 natively (#164).",
+      "matchDepTypes": ["pnpm.catalog.ts6"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1.0"
     }
   ]
 }

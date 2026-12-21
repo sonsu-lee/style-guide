@@ -1,6 +1,21 @@
 packages:
   - packages/*
 
+# Supply-chain security settings. Explicit defaults keep pnpm upgrades from
+# relaxing policy silently and align local and CI installs with Renovate.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+minimumReleaseAgeExcludePrune: true
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
+blockExoticSubdeps: true
+strictDepBuilds: true
+trustLockfile: false
+autoDedupe: true
+lockfile:
+  includeResolutionSettings: true
+
 # Versions shared by every package. Bump oxlint, @oxlint/plugins, and oxlint-tsgolint together:
 # JS plugins are still alpha, and an older oxlint-tsgolint can panic and leave Oxlint without a report.
 catalog:

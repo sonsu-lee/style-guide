@@ -14,7 +14,7 @@ Toolchain versions are pinned in the repository:
 | `package.json` `packageManager` | Exact pnpm version | pnpm, Corepack, mise, nodeup |
 | `package.json` `devEngines.runtime` | Node.js range, with `onFail: "download"` | pnpm downloads that Node.js and uses it for `pnpm run` scripts. A bare `node` in your shell still comes from your version manager unless you run `pnpm shim add node` |
 
-Renovate, run by the [Mend Renovate app](https://github.com/apps/renovate) with the settings in `renovate.json`, opens pull requests that update these pins, the dependencies in `package.json` and `pnpm-workspace.yaml`, the hooks in `.pre-commit-config.yaml`, and the actions in `.github/workflows`, and pins any action added by tag to a commit SHA. It waits three days after an npm release, refreshes `pnpm-lock.yaml` on Mondays, and lists pending updates in the Dependency Dashboard issue.
+Renovate, run by the [Mend Renovate app](https://github.com/apps/renovate) with the settings in `renovate.json`, opens pull requests that update these pins, the dependencies in `package.json` and `pnpm-workspace.yaml`, the hooks in `.pre-commit-config.yaml`, and the actions in `.github/workflows`, and pins any action added by tag to a commit SHA. It waits three days after a release before raising routine updates, raises security fixes immediately from GitHub Dependabot alerts and OSV with the `security` label, refreshes `pnpm-lock.yaml` on Mondays, and lists pending updates and OSV advisories in the Dependency Dashboard issue.
 
 | Command | What it does |
 | --- | --- |

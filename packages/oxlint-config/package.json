@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@stylexjs/eslint-plugin": "0.19.2",
-    "@tanstack/eslint-plugin-query": "5.108.7",
+    "@tanstack/eslint-plugin-query": "5.108.8",
     "@tanstack/eslint-plugin-router": "1.163.0",
     "@types/node": "catalog:",
     "oxlint": "catalog:",

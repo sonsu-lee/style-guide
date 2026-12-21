@@ -20,7 +20,7 @@
     "@xstate/react": "6.1.0",
     "eslint": "10.17.0",
     "hono": "4.13.27",
-    "next": "16.5.2",
+    "next": "16.5.3",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "react": "19.3.1",

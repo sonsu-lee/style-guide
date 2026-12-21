@@ -4,7 +4,7 @@ This document describes how the packages in this repository fit together, the ru
 
 ## Bird's eye view
 
-Oxlint is the primary linter: it runs built-in rules (including type-aware rules through tsgolint) and custom AST rules through `jsPlugins`, which do not receive TypeScript type information. ESLint runs only custom rules that need type information and external plugins that Oxlint cannot run (such as Astro). oxfmt handles formatting except for `.astro` files, which Prettier formats. Lint rules do not format code.
+Oxlint is the primary linter: it runs built-in rules (including type-aware rules through tsgolint) and custom AST rules through `jsPlugins`, which do not receive TypeScript type information. ESLint runs only custom rules that need type information and external plugins that Oxlint cannot run (such as Astro). oxfmt handles formatting, including `.astro` files. Lint rules do not format code.
 
 | Layer | Runs in | Type information |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ An external ESLint plugin is enabled in exactly one of `oxlint-config` and `esli
 
 Apply these criteria when admitting, removing, or relaxing a rule:
 
-- **Defects or deliberate conventions only.** A rule either catches a real failure mode or enforces a single fixed shape that does not depend on project layout. Formatting and ordering belong to oxfmt (and Prettier for `.astro`); layout rules that a formatter does not cover may still be custom lint rules.
+- **Defects or deliberate conventions only.** A rule either catches a real failure mode or enforces a single fixed shape that does not depend on project layout. Formatting and ordering belong to oxfmt; layout rules that a formatter does not cover may still be custom lint rules.
 - **One diagnostic per problem.** A rule that reports the same code as another enabled rule stays off. When a type-aware replacement exists, it replaces the core rule.
 - **No language bans.** Rules that forbid a TypeScript or JavaScript feature solely because it is newer or rarer stay off.
 - **Standard stack code passes.** When a rule reports code written by a stack's official documentation or generated templates, the profile relaxes it and explains why. Framework profiles follow upstream recommended severities where applicable.

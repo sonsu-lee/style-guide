@@ -4,9 +4,11 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "strict": true,
+    "rootDir": "src",
     "noEmit": true,
     "skipLibCheck": true,
-    "experimentalDecorators": true
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   },
   "include": ["src"]
 }

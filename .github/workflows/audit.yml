@@ -1,0 +1,35 @@
+name: Audit
+
+# Renovate raises immediate security PRs for direct dependencies, but transitive
+# advisories otherwise wait for weekly lockfile maintenance. This workflow runs
+# daily to surface new transitive CVEs within 24 hours, and on lockfile changes
+# in pull requests so dependency bumps do not introduce high-severity advisories.
+on:
+  schedule:
+    # Daily at 00:00 UTC (09:00 KST).
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - pnpm-lock.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: false
+          install: false
+
+      # `pnpm audit` reads pnpm-lock.yaml directly without installing dependencies.
+      - name: Audit dependencies
+        run: pnpm audit --audit-level=high

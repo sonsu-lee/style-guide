@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how the packages in this repository fit together, the rule policy they enforce, and the invariants they must keep. Upstream behavior that the design depends on is in [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md).
+This document describes how the packages in this repository fit together, the rule policy they enforce, and the invariants they must keep. Upstream behavior that the design depends on is in [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md), and what each document owns is defined in [CONTRIBUTING.md](CONTRIBUTING.md#documentation).
 
 ## Bird's eye view
 
@@ -152,5 +152,5 @@ Each app under `apps/` runs the preset, or the ESLint Astro subpath, against a s
 
 - **Versions.** `oxlint`, `@oxlint/plugins`, and `oxlint-tsgolint` move together; all three come from the workspace catalog. All published packages share one version number.
 - **Breaking changes.** Enabling a rule or raising a severity changes users' results. Such changes bump the major version, or the minor version while in 0.x.
-- **TypeScript.** tsgolint ships its own TypeScript 7 compiler, so type-aware rules work in projects that install TypeScript 6. The ESLint packages use TypeScript 6 because typescript-eslint 8.74 does not support TypeScript 7.
+- **TypeScript.** tsgolint ships its own TypeScript 7 compiler, so type-aware rules work in projects that install TypeScript 6. The ESLint packages use TypeScript 6 because typescript-eslint does not support TypeScript 7.
 - **Development toolchain.** Node.js is pinned by `.node-version` and `devEngines.runtime`; pnpm by `packageManager`. Tool-specific files such as `mise.toml` are not committed. Setup details are in [CONTRIBUTING.md](CONTRIBUTING.md#setup).

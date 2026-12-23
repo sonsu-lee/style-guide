@@ -25,9 +25,9 @@ Run ESLint from the directory containing `tsconfig.json`, pointing it at the sou
 pnpm exec oxlint && pnpm exec eslint src
 ```
 
-Running bare `eslint` also picks up root config files like `oxlint.config.ts`, which fail type-aware linting unless they are included in a `tsconfig.json`.
+`oxlint.config.ts` and `oxlint.config.mts` are ignored by default, but running bare `eslint` still picks up other root TypeScript configs (such as `vite.config.ts` or `vitest.config.ts`), which fail type-aware linting unless they are included in a `tsconfig.json`.
 
-- **Scope**: Typed custom rules run on `.ts`, `.tsx`, `.mts`, and `.cts` files. The preset also parses JSX in JS files and ignores `dist` and `coverage`.
+- **Scope**: Typed custom rules run on `.ts`, `.tsx`, `.mts`, and `.cts` files. The preset also parses JSX in JS and JSX files and ignores `dist`, `coverage`, and `oxlint.config.{ts,mts}`.
 - **Customizing**: Pass extra flat config objects to `preset(...configs)` to apply them last. If you override the severity of a typed rule without specifying `files`, the override stays scoped to TypeScript files.
 - **Subdirectory runs**: Set `languageOptions.parserOptions.tsconfigRootDir` when invoking ESLint from a subdirectory:
 

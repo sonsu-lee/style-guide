@@ -1,8 +1,19 @@
 import type { OxlintConfig } from 'oxlint';
 
-// base's categories decide which react and react-hooks rules run, except these.
-export function react(typeAware: boolean): OxlintConfig {
-  const rules: NonNullable<OxlintConfig['rules']> = {
+// base's categories decide which react and react-hooks rules run, plus high-value opt-ins from
+// `pedantic` (notably `react/rules-of-hooks`, which Oxlint classifies under `pedantic`).
+// `react/display-name` stays off: a missing display name only affects debugging labels such as
+// React DevTools names.
+export const react: OxlintConfig = {
+  plugins: ['react'],
+  rules: {
+    // Essential React and React Hooks rules cherry-picked from `pedantic`.
+    'react/rules-of-hooks': 'error',
+    'react/jsx-no-target-blank': 'error',
+    'react/checked-requires-onchange-or-readonly': 'error',
+    // `<>{children}</>` turns a `ReactNode` into an element, which a component's return type can
+    // require; a fragment around a single element still reports.
+    'react/jsx-no-useless-fragment': ['error', { allowExpressions: true }],
     // Overlaps with `react/rules-of-hooks`; upstream react-hooks ships it disabled for that reason.
     'react/hooks': 'off',
     // eslint-plugin-react-hooks ships these as warnings in its recommended config.
@@ -17,18 +28,5 @@ export function react(typeAware: boolean): OxlintConfig {
     'sonsu-lee/require-effect-reason': 'error',
     // The JSX transform that React 17 introduced does not need React in scope.
     'react/react-in-jsx-scope': 'off',
-    // Escaping apostrophes and quotes in JSX text hurts readability; JSX only requires escaping
-    // braces and angle brackets.
-    'react/no-unescaped-entities': 'off',
-  };
-  // Type-aware. React handlers such as `onClick={() => setCount(count + 1)}` return the setter's
-  // `void` from a concise arrow function. Guarded so a non-type-aware config does not declare an
-  // inert rule.
-  if (typeAware) {
-    rules['typescript/no-confusing-void-expression'] = ['error', { ignoreArrowShorthand: true }];
-  }
-  return {
-    plugins: ['react'],
-    rules,
-  };
-}
+  },
+};

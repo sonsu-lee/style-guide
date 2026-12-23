@@ -3,15 +3,16 @@ import type { OxlintConfig } from 'oxlint';
 // Only fields inherited through `extends`: rules, plugins, jsPlugins, overrides, categories.
 // Every config in `extends` sets `plugins`: Oxlint adds its default plugins for one that omits it.
 // These are those defaults without `typescript`, which the typescript profile adds.
-// The categories apply to the plugins of every profile. `style` and `restriction` hold opposing
-// preferences and bans on language features, and `nursery` is unstable, so they stay off.
+// The categories apply to the plugins of every profile. `pedantic` mixes critical bug/type rules
+// with stylistic preferences and cross-plugin duplicates, so it stays off and high-value rules
+// from `pedantic` are opted in individually per profile. `style` overlaps with oxfmt, `restriction`
+// bans language features wholesale, and `nursery` is unstable, so they stay off too.
 export const base: OxlintConfig = {
   plugins: ['unicorn', 'oxc'],
   categories: {
     correctness: 'error',
     suspicious: 'error',
     perf: 'error',
-    pedantic: 'error',
   },
   jsPlugins: [
     {
@@ -25,51 +26,98 @@ export const base: OxlintConfig = {
   ],
   rules: {
     'sonsu-lee/no-double-assertion': 'error',
-    // A returned `undefined` can be a recovery value. Do not suggest an empty block instead:
-    // sonsu-lee-eslint/no-ignored-rejection reports empty rejection handlers.
-    'unicorn/no-useless-undefined': ['error', { checkArrowFunctionBody: false }],
-    // Outside the categories, chosen individually per the rule policy.
+    // Baseline safety and deliberate conventions outside the enabled categories.
     // `var` is function-scoped and hoists silently; use `const` or `let`.
     'no-var': 'error',
     // Keep bindings immutable unless they are reassigned.
     'prefer-const': 'error',
     // Use explicit branches instead of conditional expressions, including in JSX.
     'no-ternary': 'error',
-    // Reports a subset of no-ternary.
+    // Reports a subset of no-ternary (enabled by `suspicious`).
     'no-unneeded-ternary': 'off',
     // Name boolean conversions with Boolean(value); numeric and string shorthand stay allowed.
     'no-implicit-coercion': ['error', { boolean: true, number: false, string: false }],
     // A signal to review, not a defect: naming a check is not always clearer.
     'sonsu-lee/prefer-named-conditions': 'warn',
-    // Exclusions from `pedantic` and `suspicious` that conflict with conventions, duplicate another
-    // rule, target a specific legacy runtime, or enforce arbitrary style/size preferences.
-    // Trailing comments beside code or config entries are normal documentation.
-    'no-inline-comments': 'off',
-    // TODO/FIXME markers are workflow notes, not build-breaking lint errors.
-    'no-warning-comments': 'off',
+
+    // Cherry-picked from `pedantic` for defect prevention and clear intent. `accessor-pairs` stays
+    // out because write-only setters and test doubles are legitimate.
+    eqeqeq: 'error',
+    'array-callback-return': 'error',
+    'no-array-constructor': 'error',
+    'no-case-declarations': 'error',
+    'no-constructor-return': 'error',
+    'no-fallthrough': 'error',
+    'no-loop-func': 'error',
+    // `new Symbol()` also reports `no-new-native-nonconstructor`; the overlap is limited to code
+    // that throws at runtime.
+    'no-new-wrappers': 'error',
+    'no-object-constructor': 'error',
+    'no-prototype-builtins': 'error',
+    // Turned off for TypeScript files in `overrides` below.
+    'no-redeclare': 'error',
+    // Also reports `x === x`; `oxc/const-comparisons` overlaps only on self comparisons such as
+    // `x < x`.
+    'no-self-compare': 'error',
+    'no-useless-return': 'error',
+    radix: 'error',
+    // JavaScript and `typeAware: false` fallbacks, turned off in `type-aware.ts` where type-aware
+    // rules report the same code.
+    'no-promise-executor-return': 'error',
+    'no-throw-literal': 'error',
+    'prefer-promise-reject-errors': 'error',
+    'require-await': 'error',
+    // Keeps all non-restriction `oxc` plugin rules enabled (except Express v4 handler check below).
+    'oxc/branches-sharing-code': 'error',
+    // Selected `unicorn` defect-prevention rules from `pedantic`. Excluded duplicates/conflicts:
+    // `new-for-builtins` gives fix advice that conflicts with `no-array-constructor` and
+    // `no-object-constructor` and duplicates `no-new-wrappers`; `no-instanceof-array` duplicates
+    // `suspicious`'s `no-instanceof-builtins`; `consistent-empty-array-spread` only triggers on
+    // ternaries (`no-ternary`); `no-useless-switch-case` conflicts with exhaustive union switches
+    // that keep a `default`; `no-useless-undefined` conflicts with `array-callback-return` and
+    // `no-useless-return` on callbacks that return `undefined` explicitly; and `no-this-assignment`
+    // is a style preference that `typescript/no-this-alias` covers in TypeScript. Without
+    // `new-for-builtins`, JavaScript loses its report on `Map()`, `Set()`, and `Date()` called
+    // without `new`; TypeScript rejects the first two and types `Date()` as a string.
+    'unicorn/no-array-callback-reference': 'error',
+    'unicorn/no-negation-in-equality-check': 'error',
+    // JavaScript and `typeAware: false` fallbacks: `type-aware.ts` replaces `explicit-length-check`
+    // with `strict-boolean-expressions` (`{items.length && <List />}` renders `0`) and
+    // `no-new-buffer` with `typescript/no-deprecated`.
+    'unicorn/explicit-length-check': 'error',
+    'unicorn/no-new-buffer': 'error',
+    'unicorn/no-object-as-default-parameter': 'error',
+    'unicorn/no-useless-promise-resolve-reject': 'error',
+    'unicorn/prefer-array-some': 'error',
+    'unicorn/prefer-date-now': 'error',
+    'unicorn/prefer-regexp-test': 'error',
+
+    // Exclusions from `suspicious` that conflict with conventions or modern runtimes.
+    // `no-var` already reports every `var` this rule could report.
+    'block-scoped-var': 'off',
     // Conflicts with `no-unused-vars`'s `_` prefix convention and rejects keys like `_id`.
     'no-underscore-dangle': 'off',
-    // Variable ordering is a stylistic preference, not a defect.
-    'sort-vars': 'off',
-    // Whether an explicit `else` branch helps readability depends on the control flow.
-    'no-else-return': 'off',
-    // Both rules report the exact same negated `if`/`else` shape, and guard-first negation can be
-    // clearer than flipping the branches.
-    'no-negated-condition': 'off',
-    'unicorn/no-negated-condition': 'off',
-    // Requiring `/u` or `/v` on every simple ASCII regex adds noise without preventing real bugs.
-    'require-unicode-regexp': 'off',
-    // Fixed size/nesting thresholds flag cohesive components, schemas, and tests arbitrarily.
-    'max-lines': 'off',
-    'max-lines-per-function': 'off',
-    'max-classes-per-file': 'off',
-    'max-depth': 'off',
-    'max-nested-callbacks': 'off',
     // Targets Express v4's unhandled async rejections; modern servers (Express v5, Hono, NestJS)
     // handle async handlers natively, and this rule runs globally outside Express apps.
     'oxc/no-async-endpoint-handlers': 'off',
-    // `getElementById` is standard, avoids CSS selector escaping, and `getElementsBy*` live
-    // collections are not drop-in equivalents to `querySelectorAll`.
-    'unicorn/prefer-query-selector': 'off',
+    // Keeping a stateless helper scoped inside a component or test is often intentional locality.
+    'unicorn/consistent-function-scoping': 'off',
   },
+  // TypeScript and declaration files also exist in JavaScript projects (for example with
+  // `checkJs`), so these exemptions do not depend on the typescript profile.
+  overrides: [
+    {
+      // TypeScript catches true redeclarations and allows value+type merging
+      // (`const User = ...; type User = ...`), which the core rule rejects.
+      files: ['**/*.{ts,tsx,mts,cts}'],
+      rules: { 'no-redeclare': 'off' },
+    },
+    {
+      // Script-context ambient declarations (`declare var __BUILD_ID__: string`) need `var` to
+      // declare properties on `globalThis`, and `export {}` turns a declaration file into a module
+      // for `declare global`.
+      files: ['**/*.d.{ts,mts,cts}'],
+      rules: { 'no-var': 'off', 'unicorn/require-module-specifiers': 'off' },
+    },
+  ],
 };

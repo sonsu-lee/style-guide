@@ -109,14 +109,14 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
     [selected.typeAware, () => typeAware],
     [selected.node, () => node],
     [selected.server, () => server(selected.typeAware)],
-    [selected.react, () => react(selected.typeAware)],
-    [selected.nextjs, () => nextjs],
+    [selected.react, () => react],
+    [selected.nextjs, () => nextjs(selected.typeAware)],
     [selected.tanstackQuery, tanstackQuery],
     [selected.tanstackRouter, tanstackRouter],
     [selected.reactRouter, () => reactRouter],
     [selected.xstate, () => xstate],
     [selected.stylex, stylex],
-    [selected.vitest, () => vitest],
+    [selected.vitest, () => vitest(selected.typeAware)],
     [selected.nestjs, () => nestjs(selected.typeAware)],
   ];
   const extendsConfigs: OxlintConfig[] = [

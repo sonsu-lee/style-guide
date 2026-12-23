@@ -70,17 +70,12 @@ describe('preset', () => {
   });
 
   it('loads React with Next.js', () => {
-    expect(preset({ nextjs: true }).extends).toEqual(expect.arrayContaining([react(true), nextjs]));
+    expect(preset({ nextjs: true }).extends).toEqual(expect.arrayContaining([react, nextjs(true)]));
     expect(() => preset({ nextjs: true, react: false })).toThrow(/react/u);
   });
 
-  it('guards the type-aware React rule when typeAware is off', () => {
-    expect(preset({ react: true, typeAware: false }).extends).toContainEqual(react(false));
-    expect(preset({ react: true, typescript: false }).extends).toContainEqual(react(false));
-  });
-
   it('loads the Query plugin and React only when requested', () => {
-    expect(preset({ tanstackQuery: true }).extends).toContainEqual(react(true));
+    expect(preset({ tanstackQuery: true }).extends).toContain(react);
     expect(() => preset({ tanstackQuery: true, react: false })).toThrow(/react/u);
     expect(JSON.stringify(preset().extends)).not.toContain('@tanstack/query');
   });
@@ -88,14 +83,14 @@ describe('preset', () => {
   it('enables XState without React', () => {
     const config = preset({ xstate: true });
     expect(config.extends).toContain(xstate);
-    expect(config.extends).not.toContainEqual(react(true));
+    expect(config.extends).not.toContain(react);
   });
 
   it('loads TanStack Router without React', () => {
     const config = preset({ tanstackRouter: true });
 
     expect(JSON.stringify(config.extends)).toContain('@tanstack/router');
-    expect(config.extends).not.toContainEqual(react(true));
+    expect(config.extends).not.toContain(react);
     expect(JSON.stringify(preset().extends)).not.toContain('@tanstack/router');
   });
 
@@ -103,7 +98,7 @@ describe('preset', () => {
     const config = preset({ reactRouter: true });
 
     expect(config.extends).toContain(reactRouter);
-    expect(config.extends).not.toContainEqual(react(true));
+    expect(config.extends).not.toContain(react);
     expect(JSON.stringify(preset().extends)).not.toContain('react-router-dom');
   });
 

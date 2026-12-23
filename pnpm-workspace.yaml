@@ -16,6 +16,12 @@ autoDedupe: true
 lockfile:
   includeResolutionSettings: true
 
+# domutils 3 has denial-of-service advisories that are fixed only in 4.1.0 and later, but
+# postcss-html still depends on htmlparser2 9, which accepts only domutils 3. Remove this override
+# when postcss-html moves to htmlparser2 12 (https://github.com/ota-meshi/postcss-html/pull/176).
+overrides:
+  htmlparser2@9>domutils: ^4.1.0
+
 # Versions shared by every package. Bump oxlint, @oxlint/plugins, and oxlint-tsgolint together:
 # JS plugins are still alpha, and an older oxlint-tsgolint can panic and leave Oxlint without a report.
 catalog:

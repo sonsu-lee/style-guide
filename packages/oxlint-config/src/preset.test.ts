@@ -70,7 +70,7 @@ describe('preset', () => {
   });
 
   it('loads React with Next.js', () => {
-    expect(preset({ nextjs: true }).extends).toEqual(expect.arrayContaining([react, nextjs]));
+    expect(preset({ nextjs: true }).extends).toEqual(expect.arrayContaining([react, nextjs(true)]));
     expect(() => preset({ nextjs: true, react: false })).toThrow(/react/u);
   });
 

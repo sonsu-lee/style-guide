@@ -58,6 +58,9 @@
     },
     "@tanstack/eslint-plugin-router": {
       "optional": true
+    },
+    "oxlint-tsgolint": {
+      "optional": true
     }
   },
   "engines": {

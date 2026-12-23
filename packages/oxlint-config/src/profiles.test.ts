@@ -230,19 +230,16 @@ describe('preset profiles', () => {
     ]);
   });
 
-  it('reports only the TypeScript rules for three overlapping rule pairs', () => {
+  it('reports one diagnostic per overlapping rule pair and keeps ||= coverage', () => {
     const diagnostics = lint(preset(), 'type-aware.ts');
 
-    expect(diagnostics).toEqual(
-      expect.arrayContaining([
-        'type-aware.ts typescript(prefer-string-starts-ends-with)',
-        'type-aware.ts typescript(only-throw-error)',
-        'type-aware.ts typescript(no-this-alias)',
-      ]),
-    );
-    expect(diagnostics).not.toContain('type-aware.ts unicorn(prefer-string-starts-ends-with)');
-    expect(diagnostics).not.toContain('type-aware.ts eslint(no-throw-literal)');
-    expect(diagnostics).not.toContain('type-aware.ts unicorn(no-this-assignment)');
+    expect(diagnostics).toEqual([
+      'type-aware.ts eslint(no-ternary)',
+      'type-aware.ts typescript(only-throw-error)',
+      'type-aware.ts typescript(prefer-nullish-coalescing)',
+      'type-aware.ts typescript(prefer-string-starts-ends-with)',
+      'type-aware.ts typescript(strict-void-return)',
+    ]);
   });
 
   // `settings` has no observable effect because no bundled rule reads it. It rides along here to
@@ -266,5 +263,104 @@ describe('preset profiles', () => {
       'root-fields/keep/app.js eslint(no-global-assign)',
       'root-fields/keep/app.js eslint(no-global-assign)',
     ]);
+  });
+
+  it('enforces opt-in baseline safety rules and skips excluded pedantic/suspicious rules', () => {
+    expect(lint(preset({ typeAware: false }), 'policy/baseline.ts')).toEqual([
+      'policy/baseline.ts eslint(no-var)',
+      'policy/baseline.ts eslint(prefer-const)',
+      'policy/baseline.ts typescript(no-explicit-any)',
+    ]);
+    expect(lint(preset({ typeAware: false }), 'policy/useless-return.ts')).toEqual([
+      'policy/useless-return.ts eslint(no-useless-return)',
+    ]);
+    expect(lint(preset({ typescript: false }), 'policy/block-var.js')).toEqual([
+      'policy/block-var.js eslint(no-var)',
+    ]);
+    expect(lint(preset({ typeAware: false, react: true }), 'policy/allowed.tsx')).toEqual([]);
+    expect(lint(preset(), 'policy/type-aware-allowed.ts')).toEqual([]);
+  });
+
+  it('exempts TypeScript and declaration files only where the compiler covers the rule', () => {
+    // The TypeScript-only `no-redeclare` exemption keeps the rule for JavaScript files.
+    for (const options of [{ typescript: false }, { typeAware: false }]) {
+      expect(lint(preset(options), 'policy/redeclare.js')).toContain(
+        'policy/redeclare.js eslint(no-redeclare)',
+      );
+    }
+    // Declaration-file exemptions hold with and without the typescript profile.
+    for (const options of [{}, { typescript: false }]) {
+      for (const file of ['policy/ambient.d.ts', 'policy/merge.d.ts', 'policy/global.d.ts']) {
+        expect(lint(preset(options), file)).toEqual([]);
+      }
+    }
+  });
+
+  it('keeps JavaScript fallbacks wherever type-aware rules do not replace them', () => {
+    expect(lint(preset({ typescript: false }), 'policy/js-fallbacks.js')).toEqual([
+      'policy/js-fallbacks.js eslint(no-promise-executor-return)',
+      'policy/js-fallbacks.js eslint(no-throw-literal)',
+      'policy/js-fallbacks.js eslint(prefer-promise-reject-errors)',
+      'policy/js-fallbacks.js eslint(require-await)',
+      'policy/js-fallbacks.js unicorn(explicit-length-check)',
+      'policy/js-fallbacks.js unicorn(no-new-buffer)',
+    ]);
+    // Type-aware linting replaces `unicorn/no-new-buffer` in TypeScript files only.
+    expect(lint(preset(), 'policy/js-fallbacks.js')).toContain(
+      'policy/js-fallbacks.js unicorn(no-new-buffer)',
+    );
+    expect(lint(preset({ typeAware: false }), 'policy/buffer.ts')).toEqual([
+      'policy/buffer.ts unicorn(no-new-buffer)',
+    ]);
+    expect(lint(preset(), 'policy/buffer.ts')).not.toContain(
+      'policy/buffer.ts unicorn(no-new-buffer)',
+    );
+  });
+
+  it('lets Next.js Route Handlers stay async without await', () => {
+    expect(lint(preset({ nextjs: true }), 'policy/next-action.ts')).toEqual([]);
+    expect(lint(preset({ nextjs: true, typeAware: false }), 'policy/next-action.ts')).toEqual([]);
+  });
+
+  it('enables the React rules picked from pedantic and allows expression fragments', () => {
+    expect(lint(preset({ react: true, typeAware: false }), 'policy/react-optins.tsx')).toEqual([
+      'policy/react-optins.tsx react(checked-requires-onchange-or-readonly)',
+      'policy/react-optins.tsx react(jsx-no-target-blank)',
+      'policy/react-optins.tsx react(jsx-no-useless-fragment)',
+      'policy/react-optins.tsx react-hooks(rules-of-hooks)',
+    ]);
+  });
+
+  it('allows the explicit any that NestJS CLI generators emit', () => {
+    expect(lint(preset({ typeAware: false }), 'policy/nest')).toEqual([
+      'policy/nest/validation.pipe.ts typescript(no-explicit-any)',
+    ]);
+    expect(lint(preset({ nestjs: true, typeAware: false }), 'policy/nest')).toEqual([]);
+  });
+
+  it('declares no type-aware rule when type-aware linting is off', () => {
+    const { stdout } = spawnSync(process.execPath, [oxlintBin, '--rules', '--format=json'], {
+      encoding: 'utf8',
+    });
+    const typeAwareRules = new Set(
+      (JSON.parse(stdout) as { scope: string; value: string; type_aware: boolean }[])
+        .filter((rule) => rule.type_aware)
+        .map((rule) => `${rule.scope}/${rule.value}`),
+    );
+    // Every rule key a config declares, including those in its extended configs and overrides.
+    const declaredTypeAware = (config: OxlintConfig): string[] =>
+      [config, ...(config.extends ?? [])]
+        .flatMap((entry) =>
+          (entry.overrides ?? []).map((override) => override.rules ?? {}).concat(entry.rules ?? {}),
+        )
+        .flatMap((rules) => Object.keys(rules))
+        .filter((rule) => typeAwareRules.has(rule));
+    const profiles = { react: true, nextjs: true, server: true, vitest: true };
+
+    expect(declaredTypeAware(preset({ ...profiles, nestjs: true }))).toContain(
+      'typescript/no-floating-promises',
+    );
+    expect(declaredTypeAware(preset({ ...profiles, nestjs: true, typeAware: false }))).toEqual([]);
+    expect(declaredTypeAware(preset({ ...profiles, typescript: false }))).toEqual([]);
   });
 });

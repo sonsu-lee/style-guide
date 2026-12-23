@@ -50,7 +50,6 @@ These suppressions apply only to this repository's own code and are not consumer
 | `typescript/no-unsafe-type-assertion` | `packages/eslint-plugin/src/index.ts` | Asserting the typed plugin as the intersection of the two plugin types. | The declarations disagree on rule contexts, but both provide `sourceCode` and `report()`. | The plugin declarations become compatible. |
 | `typescript/no-unsafe-assignment` | `packages/scenarios/src/lint.ts` (`runOxlint`) | Assigning the parsed Oxlint stdout to `{ diagnostics: Diagnostic[] }`. | Oxlint defines the JSON report shape, but `JSON.parse` returns `any`. | The runner validates the report shape or uses a typed API. |
 | `typescript/no-unsafe-assignment` | `packages/scenarios/src/lint.ts` (`runEslint`) | Assigning the parsed ESLint stdout to `EslintResult[]`. | ESLint defines the JSON report shape, but `JSON.parse` returns `any`. | The runner validates the report shape or uses a typed API. |
-| `vitest/no-conditional-in-test` | `packages/scenarios/src/scenarios.test.ts` | Using `some` on expected diagnostics to compute the Oxlint exit status. | The fixture's expected Oxlint errors determine the expected exit status. | The fixtures specify the expected exit status directly. |
 
 ## Profile relaxations
 
@@ -58,5 +57,7 @@ These are not suppressions. The profile turns the rule off because the stack's o
 
 | Rule | Profile | Reason |
 | --- | --- | --- |
-| `require-await` (core and typescript) | `server` | Nest and Hono documentation declare route handlers `async` even when they return a value without an `await`. |
+| `require-await` (core and typescript) | `server`, `nextjs` | Nest and Hono route handlers, and Next.js App Router Route Handlers and `'use server'` Server Functions, are declared `async` even when returning a value without an `await`. |
+| `typescript/no-explicit-any` | `nestjs` | The NestJS CLI generates `any` in pipes, middleware, interceptors, and gateways, and its own template turns the rule off. |
+| `typescript/no-unsafe-assignment` | `vitest` (test files) | Vitest's asymmetric matchers such as `expect.any(String)` return `any`, and its documentation places them inside expected objects. |
 | `@tanstack/query/no-rest-destructuring` | `tanstackQuery` | The upstream rule reports a copied `useQueries` array (#12419), so the profile turns it off. The typed `sonsu-lee-eslint/no-query-rest-destructuring` covers object rest in TypeScript files when the project runs ESLint with `@sonsu-lee/eslint-config`. |

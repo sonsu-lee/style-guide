@@ -9,8 +9,8 @@ pnpm add -D oxlint oxlint-tsgolint @sonsu-lee/oxlint-config
 ```
 
 - **Node.js**: Requires Node.js 20.6+ (for `import.meta.resolve`) and Node.js 22.18+ when loading `.ts`/`.mts` configs directly. JSON configs cannot call `preset()`.
-- **TypeScript 7 tsconfig**: Type-aware linting is enabled by default via `oxlint-tsgolint`, which bundles TypeScript 7. Remove options dropped in TypeScript 7 from your `tsconfig.json`, such as `baseUrl` and `moduleResolution: "node"`. If you drop `baseUrl`, fold its prefix into relative `paths` entries, and switch `moduleResolution` to `bundler` or `nodenext`. Your project's own `typescript` package can stay on an older version. For plain JavaScript, pass `typescript: false` (`oxlint-tsgolint` is still required as a peer).
-- **Upgrade as a pair**: Always upgrade `oxlint` and `oxlint-tsgolint` together so they match Oxlint's peer range (1.90.0–1.93.0: `7.0.2005`, 1.94.0: `7.0.2007`, 1.95.0+: `7.0.2008`). If `oxlint-tsgolint` falls behind, it can panic and exit without printing a report while pnpm only logs a peer warning.
+- **TypeScript 7 tsconfig**: Type-aware linting is enabled by default via `oxlint-tsgolint` (an optional peer dependency), which bundles TypeScript 7. Remove options dropped in TypeScript 7 from your `tsconfig.json`, such as `baseUrl` and `moduleResolution: "node"`. If you drop `baseUrl`, fold its prefix into relative `paths` entries, and switch `moduleResolution` to `bundler` or `nodenext`. Your project's own `typescript` package can stay on an older version. For plain JavaScript (`typescript: false`) or when `typeAware: false`, you do not need to install `oxlint-tsgolint`.
+- **Upgrade as a pair**: Always upgrade `oxlint` and `oxlint-tsgolint` together so `oxlint-tsgolint` satisfies the installed Oxlint release's peer range. If `oxlint-tsgolint` falls behind, it can panic and exit without printing a report while package managers only log a peer warning.
 
 ## Usage
 
@@ -58,13 +58,13 @@ This package ships a setup skill at `skills/sonsu-lee-lint-setup/SKILL.md`. Ask 
 
 ### `preset(options?, userConfig?)`
 
-Returns a complete Oxlint root config. For every plugin enabled by the selected profiles, Oxlint's `correctness`, `suspicious`, `perf`, and `pedantic` categories are turned on, while `style`, `restriction`, and `nursery` remain off.
+Returns a complete Oxlint root config. For every plugin enabled by the selected profiles, Oxlint's `correctness`, `suspicious`, and `perf` categories are turned on, while `pedantic`, `style`, `restriction`, and `nursery` remain off; high-value rules from `pedantic` (such as `eqeqeq`, `typescript/no-unsafe-*`, and `react/rules-of-hooks`) are opted in individually per profile.
 
 | Option | Default | Dependencies / Peers | Summary |
 | --- | --- | --- | --- |
 | [`ignores`](#base--ignores) | `[]` | — | Extra ignore globs appended after `**/dist/**`, `**/coverage/**`, and `**/*.astro` |
 | [`typescript`](#typescript) | `true` | — | TypeScript plugin |
-| [`typeAware`](#typeaware) | `typescript` | Requires `typescript`, `oxlint-tsgolint` | Type-aware rules replacing overlapping core rules |
+| [`typeAware`](#typeaware) | `typescript` | Requires `typescript`; optional peer `oxlint-tsgolint` | Type-aware rules replacing overlapping core rules |
 | [`browser`](#browser) | `false` | — | Browser globals (`env.browser`) |
 | [`node`](#node) | `false` | — | Node.js plugin and globals |
 | [`server`](#server) | `false` | — | Long-running server handler and promise rules |
@@ -103,17 +103,31 @@ If an `extends` entry omits `plugins`, Oxlint re-enables its default plugins (`u
 
 ### Base & ignores
 
-Every project starts from Oxlint's `correctness`, `suspicious`, `perf`, and `pedantic` categories across ESLint core, `unicorn`, and `oxc`. The `style`, `restriction`, and `nursery` categories stay off: `style` overlaps with `oxfmt`, `restriction` bans language features wholesale, and `nursery` is unstable.
+Every project starts from Oxlint's `correctness`, `suspicious`, and `perf` categories across ESLint core, `unicorn`, and `oxc`. The `pedantic`, `style`, `restriction`, and `nursery` categories stay off: `pedantic` mixes critical bug/type rules with stylistic preferences and cross-plugin duplicates (so its high-value rules are opted in explicitly per profile instead), `style` overlaps with `oxfmt`, `restriction` bans language features wholesale, and `nursery` is unstable.
 
 Default ignores exclude `**/dist/**`, `**/coverage/**`, and `**/*.astro`. Oxlint parses `.astro` files as plain JavaScript and produces false positives, so Astro files are linted through `@sonsu-lee/eslint-config/astro` instead.
 
-Key baseline rules:
+Key opt-in baseline rules:
 
+- `no-var` (`error`): Disallows function-scoped `var` declarations that hoist silently; use `const` or `let`.
+- `prefer-const` (`error`): Keeps bindings immutable unless reassigned.
 - `no-ternary` (`error`, including JSX): Prevents nested or hard-to-scan conditional expressions (`no-unneeded-ternary` is turned `off` because it is a subset).
 - `no-implicit-coercion` (`error`, `{ boolean: true, number: false, string: false }`): Requires explicit `Boolean(value)` instead of `!!value`, while allowing numeric and string shorthand such as `+quantityText`.
 - `sonsu-lee/no-double-assertion` (`error`): Blocks `value as unknown as Foo` everywhere, including tests and lines where `typescript/no-unsafe-type-assertion` is disabled.
-- `unicorn/no-useless-undefined` (`error`, `{ checkArrowFunctionBody: false }`): Allows `() => undefined` as an explicit recovery fallback so developers do not replace it with an empty catch block.
 - `sonsu-lee/prefer-named-conditions` (`warn`): Flags mixed boolean operators or multi-predicate inline conditions for readability review. It stays a warning because extracting a helper can obscure short-circuit order.
+- Selected defect-prevention rules from `pedantic`: core safety checks (`eqeqeq`, `array-callback-return`, `no-array-constructor`, `no-case-declarations`, `no-constructor-return`, `no-fallthrough`, `no-loop-func`, `no-new-wrappers`, `no-object-constructor`, `no-prototype-builtins`, `no-redeclare` (off in TypeScript files; see below), `no-self-compare`, `no-useless-return`, `radix`, plus `no-promise-executor-return`/`no-throw-literal`/`prefer-promise-reject-errors`/`require-await` as JS/`typeAware: false` fallbacks), `oxc/branches-sharing-code` (keeping all non-restriction `oxc` rules except the Express v4 check below), and targeted `unicorn` checks (`no-array-callback-reference`, `no-negation-in-equality-check`, `explicit-length-check` and `no-new-buffer` as JS/`typeAware: false` fallbacks (the former catches `{items.length && <List />}`, which renders `0`), `no-object-as-default-parameter`, `no-useless-promise-resolve-reject`, `prefer-array-some`, `prefer-date-now`, `prefer-regexp-test`). Stylistic and overlapping `pedantic` rules (such as line-count caps, comment bans, `unicorn/new-for-builtins`, `unicorn/no-useless-switch-case`, `unicorn/no-useless-undefined`, and DOM/API style preferences like `unicorn/prefer-query-selector` or `unicorn/prefer-number-coercion`) stay off without needing per-rule suppressions.
+
+Excluded from `suspicious` (`off`):
+
+- `no-underscore-dangle`: Conflicts with `no-unused-vars`'s `_` prefix convention and rejects standard keys such as `_id` or `__typename`.
+- `block-scoped-var`: `no-var` already reports every `var` this rule could report.
+- `oxc/no-async-endpoint-handlers`: Targets Express v4's unhandled async rejections; modern servers (Express v5, Hono, NestJS) handle async handlers natively and the rule runs globally outside Express apps.
+- `unicorn/consistent-function-scoping`: Keeping a stateless helper scoped inside a component or test is often intentional locality.
+
+File-type exemptions, which apply with or without the `typescript` profile:
+
+- `**/*.{ts,tsx,mts,cts}`: `no-redeclare` is `off` because TypeScript catches true redeclarations and allows value+type merging (`const User = ...; type User = ...`), which the core rule rejects. JavaScript files keep the rule.
+- `**/*.d.{ts,mts,cts}`: `no-var` and `unicorn/require-module-specifiers` are `off` so script-context ambient declarations (`declare var ...`) and the `export {}` that makes a declaration file a module stay valid.
 
 **Limits**: `no-ternary` and `prefer-named-conditions` inspect syntax only and cannot judge domain clarity or short-circuit cost. `Boolean({ ok: false })` still evaluates to `true`.
 
@@ -123,9 +137,12 @@ Key baseline rules:
 
 Enables Oxlint's `typescript` plugin so the base categories cover TypeScript syntax and safety checks. It is on by default; pass `typescript: false` for plain JavaScript projects.
 
-Uses category defaults for `typescript`, with `typescript/ban-types` turned `off` because it is deprecated and duplicates `typescript/no-wrapper-object-types` and `typescript/no-unsafe-function-type`.
+Uses the enabled categories (`correctness`, `suspicious`, `perf`) for `typescript`, plus:
 
-**Limits**: Without `typeAware`, rules that depend on the TypeScript type checker do not run.
+- `typescript/no-explicit-any` (`error`, `{ ignoreRestArgs: true }`): Opted in from `restriction` because explicit `any` turns off type checking and hides promises from type-aware rules such as `no-floating-promises`; rest args stay allowed for contravariant generic function constraints (`(...args: any[]) => unknown`) and mixin constructors. With `typeAware` on, `value as any` and `.catch((error: any) => …)` are also reported by `no-unsafe-type-assertion` and `use-unknown-in-catch-callback-variable`. The `nestjs` profile turns this rule off.
+- `typescript/ban-ts-comment`, `typescript/no-unsafe-function-type` (`error`): Syntax-only safety rules opted in from `pedantic` (`ban-ts-comment` already forbids `@ts-ignore` in favor of `@ts-expect-error`).
+
+**Limits**: Without `typeAware`, rules that depend on the TypeScript type checker do not run. `no-var` still reports `declare var` outside `.d.ts` files; declare such globals in a `.d.ts` file, or in `declare global` inside a module that imports or exports something (outside declaration files, a bare `export {}` reports `unicorn/require-module-specifiers`).
 
 #### `typeAware`
 
@@ -136,9 +153,10 @@ Key rules:
 - `typescript/no-floating-promises` (`error`, `{ ignoreVoid: false }`): Disallows `void promise()` so rejections are never silently dropped.
 - `typescript/strict-boolean-expressions` (`error`, `{ allowNumber: false, allowNullableBoolean: false }`): Catches `0` treated as falsy (including React `{count && <List />}`) and optional booleans whose missing value silently picks a branch. Strings stay allowed because `""` is the only falsy string.
 - `typescript/no-misused-promises` (`error`, `checksVoidReturn` off except `inheritedMethods: true`): Prevents duplicate diagnostics alongside `strict-void-return` on JSX handlers and `forEach`, while keeping interface signature checks intact.
-- `typescript/use-unknown-in-catch-callback-variable`, `typescript/prefer-optional-chain`, `typescript/prefer-string-starts-ends-with` (`error`): Cherry-picked from `typescript-eslint`'s strict and stylistic type-checked sets.
-- `typescript/prefer-readonly-parameter-types` (`off`): Too noisy for plain option objects, third-party types, and DI constructors.
-- Replaces overlapping core and `unicorn` rules (`no-implied-eval`, `prefer-promise-reject-errors`, `no-throw-literal`, `require-await`, `unicorn/explicit-length-check`, `unicorn/no-this-assignment`, `unicorn/prefer-string-starts-ends-with`), which are turned `off`.
+- `typescript/use-unknown-in-catch-callback-variable`, `typescript/prefer-optional-chain`, `typescript/prefer-string-starts-ends-with` (`error`): Cherry-picked from `typescript-eslint`'s strict and stylistic type-checked sets (`prefer-optional-chain` is opted in individually even though Oxlint currently classifies it under `nursery`).
+- Type-aware `pedantic` safety rules opted in explicitly (`no-confusing-void-expression` with `{ ignoreArrowShorthand: true }` so concise callbacks such as `items.forEach((item) => log(item))` and `onClick={() => setCount(count + 1)}` pass, `no-deprecated`, `no-mixed-enums`, `no-unsafe-*`, `only-throw-error`, `prefer-includes`, `prefer-nullish-coalescing` with `{ ignoreTernaryTests: true }` so `no-ternary` is not duplicated (it still reports nullable primitives in `||` alongside `strict-boolean-expressions` because it is the only rule that catches `||=`), `prefer-promise-reject-errors`, `related-getter-setter-pairs`, `require-await`, `restrict-plus-operands`, `return-await`, `strict-void-return`, `switch-exhaustiveness-check`); `prefer-readonly-parameter-types` stays out.
+- Excluded from `suspicious` (`off`): `typescript/consistent-return` (TypeScript's return-type checks and `noImplicitReturns` already validate return paths) and `typescript/no-unnecessary-type-parameters` (flags legitimate single-use type parameters in typed parsers/helpers such as `parse<T>(json: string): T`).
+- Turns off overlapping core and `unicorn` rules (`no-implied-eval`, `prefer-promise-reject-errors`, `no-throw-literal`, `require-await`, `unicorn/prefer-string-starts-ends-with`, plus `no-promise-executor-return` covered by `strict-void-return`, `unicorn/explicit-length-check` covered by `strict-boolean-expressions`, and, in TypeScript files, `unicorn/no-new-buffer` covered by `typescript/no-deprecated`).
 
 ```ts
 // Reported
@@ -150,13 +168,13 @@ await pushToWarehouse(order);
 if (flags.betaCheckout === true) enable();
 ```
 
-**Limits**: Expressions typed as `any` bypass promise and boolean checks. Custom rules that need the TypeScript type checker, such as `no-ignored-rejection`, cannot run in Oxlint JS plugins and live in `@sonsu-lee/eslint-config`.
+**Limits**: Expressions typed as `any` bypass promise checks such as `no-floating-promises`, although `typescript/strict-boolean-expressions` still reports them in conditions. Custom rules that need the TypeScript type checker, such as `no-ignored-rejection`, cannot run in Oxlint JS plugins and live in `@sonsu-lee/eslint-config`. JavaScript files are type-checked too: untyped parameters are implicit `any`, and files outside the tsconfig (such as `scripts/*.mjs`) are checked without `@types/node`, so Node built-in imports resolve to error types. `no-unsafe-*` rules and `typescript/strict-boolean-expressions` report both; if the project does not type its JavaScript, turn these rules off for JavaScript files in `userConfig.overrides`.
 
 ### Runtime
 
 #### `browser`
 
-Turns on root `env.browser: true` so `no-undef` and `no-global-assign` recognize browser globals (`window`, `document`, etc.). It adds no plugins or rule overrides.
+Turns on root `env.browser: true` so `no-global-assign` recognizes browser globals (`window`, `document`, etc.). It adds no plugins or rule overrides.
 
 **Limits**: Applies globals across the entire config. Avoid enabling it in mixed server/client repositories unless client files use a separate config.
 
@@ -164,7 +182,7 @@ Turns on root `env.browser: true` so `no-undef` and `no-global-assign` recognize
 
 Enables Oxlint's `node` plugin and Node.js globals (`env.node: true`) to catch Node API misuse and blocking synchronous I/O.
 
-Uses category defaults for `node`, relaxing `node/no-sync` to `warn` because synchronous reads are normal during startup bootstrap even though they block request handlers. Test files (`*.{test,spec,e2e-spec}.*`) disable `node/no-sync` completely for fixture setup.
+Uses category defaults for `node` and opts in `node/no-sync` (`style`) as `warn`, because synchronous reads are normal during startup bootstrap even though they block request handlers. Test files (`*.{test,spec,e2e-spec}.*`) disable `node/no-sync` completely for fixture setup.
 
 **Limits**: Static analysis cannot tell startup bootstrap code apart from a live request handler, which is why `node/no-sync` stays a warning.
 
@@ -194,12 +212,13 @@ app.get('/health', async (context) => context.json({ status: 'ok' }));
 
 #### `react`
 
-Enables Oxlint's `react` plugin (including React Hooks rules) and requires every Effect to document the external system it synchronizes with.
+Enables Oxlint's `react` plugin (including React Hooks and React Compiler rules such as `purity`, `immutability`, `refs`, `static-components`, and `capitalized-calls`) and requires every Effect to document the external system it synchronizes with.
 
-- Follows upstream React Hooks recommended severities: `react/rules-of-hooks`, `react/set-state-in-effect`, and `react/set-state-in-render` are `error`; `react/exhaustive-deps` and `react/incompatible-library` are `warn`.
-- Disables duplicate and legacy rules (`react/hooks`, `react/react-in-jsx-scope`, `react/exhaustive-effect-dependencies`, `react/memo-dependencies`, `react/no-deriving-state-in-effects`).
+- Explicitly enables high-value `pedantic` React rules (`react/rules-of-hooks`, `react/jsx-no-target-blank`, `react/checked-requires-onchange-or-readonly`, and `react/jsx-no-useless-fragment` with `{ allowExpressions: true }` so `<>{children}</>` passes) and follows upstream React Hooks recommended severities (`react/set-state-in-effect` and `react/set-state-in-render` are `error`; `react/exhaustive-deps` and `react/incompatible-library` are `warn`).
+- Disables duplicate and legacy rules (`react/hooks`, `react/react-in-jsx-scope`, `react/exhaustive-effect-dependencies`, `react/memo-dependencies`, `react/no-deriving-state-in-effects`). `react/display-name` stays off because a missing display name only affects debugging labels such as React DevTools names.
+- `react/jsx-no-target-blank` keeps eslint-plugin-react's recommended `error`, so scaffolds that write `target="_blank"` without `rel` (such as the `create-vite` React template) need `rel="noreferrer"`. The `nextjs` profile turns it off to match `eslint-config-next`.
+- `no-shadow` (from `suspicious`) reports a state updater whose parameter repeats the state name, such as the same template's `setCount((count) => count + 1)`. React's documentation lists that spelling alongside first-letter and `prev`-prefixed names, which pass (`setCount((c) => c + 1)`).
 - `sonsu-lee/require-effect-reason` (`error`): Requires a `// effect: <reason>` comment above `useEffect`, `useLayoutEffect`, and `useInsertionEffect`.
-- `typescript/no-confusing-void-expression` (`error`, `{ ignoreArrowShorthand: true }`): Allows concise JSX handlers like `onClick={() => setCount(count + 1)}`.
 
 ```tsx
 // Allowed
@@ -213,9 +232,9 @@ useEffect(() => connect(roomId), [roomId]);
 
 Enables Oxlint's `nextjs` plugin and turns on `react`, matching the severities of `@next/eslint-plugin-next`'s `core-web-vitals` config.
 
-Critical rules (`no-sync-scripts`, `no-html-link-for-pages`, `no-head-import-in-document`, and peers) stay `error`. Upstream warning rules (`no-img-element`, `no-head-element`, `no-async-client-component`, `google-font-display`, and the rest) are relaxed to `warn`, and `react/jsx-no-target-blank` is turned `off` to match `eslint-config-next`.
+Critical rules (`no-sync-scripts`, `no-html-link-for-pages`, `no-head-import-in-document`, and peers) stay `error`. Upstream warning rules (`no-img-element`, `no-head-element`, `no-async-client-component`, `google-font-display`, and the rest) are relaxed to `warn`, `react/jsx-no-target-blank` is turned `off` to match `eslint-config-next`, and `require-await` (plus `typescript/require-await` when `typeAware` is on) is turned `off` because `'use server'` Server Functions must be `async` and App Router Route Handlers are conventionally declared `async`, even without an `await`.
 
-**Limits**: Does not include `jsx-a11y` or import rules, and does not set a global `env` because Next.js mixes server and client files.
+**Limits**: Does not include `jsx-a11y` or import rules, and does not set a global `env` because Next.js mixes server and client files. Templates can lag behind their own deprecations: with `typeAware` on, `typescript/no-deprecated` reports the `<Image priority />` that recent `create-next-app` templates write, because Next.js replaced `priority` with `preload`.
 
 #### `tanstackQuery`
 
@@ -271,7 +290,7 @@ Loads `@stylexjs/eslint-plugin` (peer) because invalid StyleX properties, multi-
 Enables Oxlint's `vitest` plugin only on test files (`**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}` and `**/*.e2e-spec.{js,jsx,ts,tsx,mjs,cjs,mts,cts}`), while relaxing production rules that get in the way of clear tests and stubs.
 
 - Applies category defaults for `vitest`, configuring `vitest/expect-expect` to recognize supertest chains (`request.**.expect`) alongside Vitest's built-in assertions.
-- Disables `typescript/no-unsafe-type-assertion` (tests routinely stub partial objects and parsed JSON; `sonsu-lee/no-double-assertion` remains `error`) and `max-lines-per-function` (`describe` blocks regularly exceed 50 lines).
+- When `typeAware` is on, disables `typescript/no-unsafe-type-assertion` (tests routinely stub partial objects and parsed JSON; `sonsu-lee/no-double-assertion` remains `error`) and `typescript/no-unsafe-assignment` (asymmetric matchers such as `expect.any(String)` return `any` inside expected objects).
 
 **Limits**: Because the `vitest` plugin is added inside an override, changing any `vitest/*` rule from `userConfig` requires an override entry that also declares `plugins: ['vitest']`.
 
@@ -280,9 +299,10 @@ Enables Oxlint's `vitest` plugin only on test files (`**/*.{test,spec}.{js,jsx,t
 Adapts TypeScript and server rules for NestJS CLI (`@nestjs/schematics`) conventions so decorated empty module classes and CommonJS `main.ts` bootstrap files pass without inline suppressions. Requires `typescript` and turns on both `node` and `server`.
 
 - Sets `typescript/no-extraneous-class` to `error` with `{ allowWithDecorator: true }` so `@Module({}) export class AppModule {}` is valid.
-- On `**/main.ts`: disables `unicorn/prefer-top-level-await` and, when `typeAware` is enabled, sets `typescript/no-floating-promises` to `{ ignoreVoid: true }` so `void bootstrap()` is accepted.
+- Turns `typescript/no-explicit-any` off: the NestJS CLI generates `any` in pipes, middleware, interceptors, and gateways (`transform(value: any, …)`, `use(req: any, res: any, …)`), and its own template disables the rule. Type-aware `no-unsafe-*` rules still report unsafe uses of those values.
+- On `**/main.ts` (when `typeAware` is enabled): sets `typescript/no-floating-promises` to `{ ignoreVoid: true }` so CommonJS templates ending in `void bootstrap()` are accepted.
 
-**Limits**: Setting `ignoreVoid: true` on `**/main.ts` allows any voided promise in that file, not only `bootstrap()`.
+**Limits**: Setting `ignoreVoid: true` on `**/main.ts` allows any voided promise in that file, not only `bootstrap()`. Generator stubs are placeholders: `nest g` output for resources, pipes, guards, filters, and gateways reports until implemented, through unused stub parameters, empty DTO classes (`typescript/no-extraneous-class`), and a pipe's pass-through `return value` (`typescript/no-unsafe-return`). On Oxlint 1.95 and later, `typescript/no-unsafe-class-instance-assignment` (`suspicious`) reports options objects passed to `NestFactory.create`, such as `{ cors: true }` or the `instrument` option that `nest new` writes when it sets up `@nestjs/observe`, because Nest declares its application options as a class. The rule is newer than the oldest supported Oxlint, so the profile cannot declare it; turn it off for `**/main.ts` in `userConfig.overrides`.
 
 ## Import boundaries
 

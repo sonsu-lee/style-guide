@@ -7,35 +7,41 @@ const testFiles = [
 ];
 
 // The plugin is enabled for test files only; base's categories decide which of its rules run there.
-export const vitest: OxlintConfig = {
-  plugins: [],
-  overrides: [
-    {
-      files: testFiles,
-      plugins: ['vitest'],
-      rules: {
-        // Tests often stub objects and parse JSON output with assertions. typescript-eslint's
-        // docs suggest turning this off for test files.
-        'typescript/no-unsafe-type-assertion': 'off',
-        // A `describe` callback holds every test in it, so suites pass the 50-line default.
-        'max-lines-per-function': 'off',
-        // HTTP tests assert through supertest, as NestJS e2e tests do:
-        // `request(app.getHttpServer()).get('/').expect(200)`. The other names are Vitest's
-        // defaults. Set here because a later override that does not enable the vitest plugin
-        // cannot configure its rules.
-        'vitest/expect-expect': [
-          'error',
-          {
-            assertFunctionNames: [
-              'expect',
-              'expectTypeOf',
-              'assert',
-              'assertType',
-              'request.**.expect',
-            ],
-          },
+export function vitest(typeAware: boolean): OxlintConfig {
+  const rules: NonNullable<OxlintConfig['rules']> = {
+    // HTTP tests assert through supertest, as NestJS e2e tests do:
+    // `request(app.getHttpServer()).get('/').expect(200)`. The other names are Vitest's
+    // defaults. Set here because a later override that does not enable the vitest plugin
+    // cannot configure its rules.
+    'vitest/expect-expect': [
+      'error',
+      {
+        assertFunctionNames: [
+          'expect',
+          'expectTypeOf',
+          'assert',
+          'assertType',
+          'request.**.expect',
         ],
       },
-    },
-  ],
-};
+    ],
+  };
+  // Type-aware, so guarded: a non-type-aware config should not declare inert type-aware rules.
+  if (typeAware) {
+    // Tests often stub objects and parse JSON output with assertions.
+    rules['typescript/no-unsafe-type-assertion'] = 'off';
+    // Asymmetric matchers such as `expect.any(String)` return `any`, and Vitest's documentation
+    // places them inside expected objects: `toEqual({ id: expect.any(String) })`.
+    rules['typescript/no-unsafe-assignment'] = 'off';
+  }
+  return {
+    plugins: [],
+    overrides: [
+      {
+        files: testFiles,
+        plugins: ['vitest'],
+        rules,
+      },
+    ],
+  };
+}

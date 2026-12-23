@@ -20,7 +20,6 @@ for (const app of readdirSync(apps, { withFileTypes: true })) {
       expected.map((finding) => formatFinding(finding)).toSorted(),
     );
     expect(actual.status).toBe(
-      // oxlint-disable-next-line vitest/no-conditional-in-test -- The fixture determines the expected exit status.
       Number(expected.some(({ severity, code }) => severity === 'error' && code.endsWith(')'))),
     );
   });

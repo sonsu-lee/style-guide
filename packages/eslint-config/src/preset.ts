@@ -9,7 +9,12 @@ const typedRuleSet = new Set<string>(typedRuleNames);
 
 export function preset(...userConfigs: Linter.Config[]): Linter.Config[] {
   return [
-    { name: 'sonsu-lee/ignores', ignores: ['**/dist/**', '**/coverage/**'] },
+    {
+      name: 'sonsu-lee/ignores',
+      // Oxlint config files are added alongside this preset and are often outside tsconfig.json
+      // (or in plain JS projects with no tsconfig), which would fail `projectService`.
+      ignores: ['**/dist/**', '**/coverage/**', '**/oxlint.config.{ts,mts}'],
+    },
     {
       name: 'sonsu-lee/base',
       // Oxlint-only directives must use `oxlint-disable`; ESLint rejects unknown rule IDs.
@@ -18,7 +23,7 @@ export function preset(...userConfigs: Linter.Config[]): Linter.Config[] {
     },
     {
       name: 'sonsu-lee/javascript',
-      files: ['**/*.{js,mjs,cjs}'],
+      files: ['**/*.{js,jsx,mjs,cjs}'],
       languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
     },
     {

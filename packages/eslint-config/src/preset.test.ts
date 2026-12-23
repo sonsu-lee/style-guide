@@ -1,3 +1,7 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
@@ -40,13 +44,17 @@ describe('preset', () => {
     expect(result?.messages).toMatchObject([{ ruleId: 'eqeqeq', severity: 1 }]);
   });
 
-  it('parses JSX in a JavaScript file', async () => {
+  it('parses JSX in JavaScript and JSX files', async () => {
     const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: preset() });
 
-    const [result] = await eslint.lintText('export const Order = () => <div />;', {
+    const [jsResult] = await eslint.lintText('export const Order = () => <div />;', {
       filePath: 'src/order.js',
     });
-    expect(result?.messages).toEqual([]);
+    const [jsxResult] = await eslint.lintText('export const Order = () => <div />;', {
+      filePath: 'src/order.jsx',
+    });
+    expect(jsResult?.messages).toEqual([]);
+    expect(jsxResult?.messages).toEqual([]);
   });
 
   it('does not report unused disable directives in JavaScript configs', async () => {
@@ -66,11 +74,29 @@ describe('preset', () => {
     expect(results.flatMap(({ messages }) => messages)).toEqual([]);
   }, 15_000);
 
-  it('ignores build and coverage output at any depth', async () => {
+  it('ignores build output, coverage, and oxlint config files at any depth', async () => {
     const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: preset() });
 
     await expect(eslint.isPathIgnored('packages/orders/dist/order.ts')).resolves.toBe(true);
     await expect(eslint.isPathIgnored('packages/orders/coverage/order.ts')).resolves.toBe(true);
+    await expect(eslint.isPathIgnored('oxlint.config.ts')).resolves.toBe(true);
+    await expect(eslint.isPathIgnored('packages/orders/oxlint.config.mts')).resolves.toBe(true);
     await expect(eslint.isPathIgnored('packages/orders/src/order.ts')).resolves.toBe(false);
+  });
+
+  it('lints a plain JS/JSX project cleanly when oxlint.config.ts sits at the root', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'eslint-config-js-'));
+    try {
+      mkdirSync(join(dir, 'src'), { recursive: true });
+      writeFileSync(join(dir, 'oxlint.config.ts'), 'export default {};\n');
+      writeFileSync(join(dir, 'src/App.jsx'), 'export const App = () => <main>Hello</main>;\n');
+
+      const eslint = new ESLint({ cwd: dir, overrideConfigFile: true, overrideConfig: preset() });
+      const results = await eslint.lintFiles(['.']);
+      expect(results.map(({ filePath }) => filePath)).toEqual([join(dir, 'src/App.jsx')]);
+      expect(results.flatMap(({ messages }) => messages)).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -85,7 +85,7 @@ Follow the decision flow in [ARCHITECTURE.md](ARCHITECTURE.md#where-a-new-rule-g
 
 For a custom rule that reads types, put its examples in `packages/eslint-plugin/docs/rules/` and its implementation and `@typescript-eslint/rule-tester` tests in `packages/eslint-plugin/src/rules/`. Register it in the plugin's `src/index.ts` and add its name to `typedRuleNames` in `packages/eslint-config/src/typed-rules.ts`. Both `preset.ts` and `astro.ts` use that list.
 
-Add the rule to its plugin package's README rules table and, for Oxlint rules, to the relevant profile section of `packages/oxlint-config/README.md`. If a finding depends on context, add an entry to [lint exceptions](docs/reference/lint-exceptions.md).
+Add the rule to its plugin package's README rules table and, for Oxlint rules, explain any non-obvious rule choice in the relevant profile section of `packages/oxlint-config/README.md`. If a finding depends on context, add an entry to [lint exceptions](docs/reference/lint-exceptions.md).
 
 In a scenario fixture, write `// expect: <error|warning> <code>`, `{/* expect: <error|warning> <code> */}`, or `<!-- expect: <error|warning> <code> -->` on its own line. Markers apply to the next code line, skipping blank lines and comments. Stack markers on separate lines to expect multiple diagnostics on the same line. The expected Oxlint exit status is 1 only if an `error` marker's code ends in `)`; otherwise it is 0. See [markers.ts](packages/scenarios/src/markers.ts).
 
@@ -143,10 +143,32 @@ The published packages version together: one version, one tag. To release:
 
 Publishing needs an `NPM_TOKEN` repository secret with rights for the `@sonsu-lee` scope; the workflow fails before the registry is touched when it is missing. `--provenance` signs each tarball with the run's OIDC identity, which is why the job asks for `id-token: write`. npm's trusted publishing would remove the token, but pnpm 12 documents `--provenance` and not that exchange, so switching to it means publishing with the npm CLI. The published packages set `publishConfig.access` to `public`, so a publish by hand does not default a scoped package to restricted.
 
-## Updating ground docs
+## Documentation
 
-Keep the ground documents reflecting the current design rather than append-only decision logs:
+Keep documentation small and current. Prefer living ground documents updated in place over append-only logs, and avoid duplicating the same facts across files.
 
-- Update [ARCHITECTURE.md](ARCHITECTURE.md) when package boundaries, invariants, merge behavior, or the rule policy change.
-- Update [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md) when upstream Oxlint, tsgolint, ESLint, or formatter behavior changes.
-- Update [docs/reference/lint-exceptions.md](docs/reference/lint-exceptions.md) when an approved suppression, warning rationale, or profile relaxation changes.
+### Ground documents
+
+Each document owns one topic:
+
+| Document | Owns | Do not put here |
+| --- | --- | --- |
+| `README.md` (`README.ko.md`, `README.ja.md`) | Repository entry point: overview, identity, design principles, quick start, and links to docs | Exhaustive option tables, per-rule rationale, or upstream version matrices |
+| `packages/*/README.md` | Self-contained consumer reference for npm and `node_modules`: install, usage, option/rule tables, non-obvious rule rationales, limits, and AI agent setup | Contributor workflow, internal invariants, or hardcoded upstream patch tables |
+| `ARCHITECTURE.md` | Package boundaries, rule policy, code map, invariants, `userConfig` merge rules, and cross-cutting concerns | Per-rule examples or historical decision logs |
+| `CONTRIBUTING.md` | Local setup, commit/branch conventions, rule authoring, verification, releasing, and documentation policy | Consumer installation or usage guides |
+| `docs/reference/lint-exceptions.md` | Approved error suppressions, warning contexts, repository suppressions, and profile relaxations | General rule rationale already covered by a profile README |
+| `docs/reference/oxlint-constraints.md` | Verified upstream Oxlint, tsgolint, ESLint, oxfmt, and Astro behavior with dates and evidence tags | Unverified assumptions or policy decisions |
+| `packages/*-plugin/docs/rules/<rule-id>.md` | Single-rule specification: behavior, reported/allowed examples, options, and what the rule cannot see | Preset-wide policy or cross-package setup |
+
+### Writing rules
+
+- **Update ground docs in place** when behavior, invariants, constraints, or exceptions change.
+- **Explain non-obvious rule choices.** Self-evident `correctness` rules need no prose. Any rule a reader could reasonably question ("why is this on, off, or a warning?") must carry a brief inline reason in `packages/oxlint-config/src/configs/` and a matching note in `packages/oxlint-config/README.md`.
+- **Avoid version pin drift.** Reference peer ranges or `pnpm-workspace.yaml` instead of hardcoding upstream patch tables in prose, except in dated experiment notes in `docs/reference/oxlint-constraints.md`.
+- **Match code and tests.** Document real behavior and concrete limits; never describe planned behavior as implemented.
+
+### README conventions
+
+- **Root README:** Keep the order Overview (with `So... what is this?`), What it aims to do, Getting Started, Docs. Link to package READMEs for profile and layer details.
+- **Package READMEs:** Must stand alone when read from npm or `node_modules/@sonsu-lee/*/README.md`. Open with a one-line summary, Install, and Usage; close with Related and License. In between, cover the options or rules, with the rationale and `**Limits**` for non-obvious behavior. Config packages also explain severity, inline suppressions, and AI agent setup. Use absolute GitHub URLs for files outside the published tarball.

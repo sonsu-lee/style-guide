@@ -4,7 +4,7 @@ Report TanStack Query `queryFn` functions that resolve with `void` or `undefined
 
 ## Rule details
 
-The query cache treats a missing value as a successful result. A function that logs, saves, or otherwise finishes without returning data leaves the component with `undefined` and no error. The rule checks the return type through TypeScript, including the awaited type of a Promise and every callable member of a union, so a conditional query using `skipToken` is still checked when enabled.
+TanStack Query rejects `undefined` as query data and treats the query as failed. A function that logs, saves, or otherwise finishes without returning data causes the query to fail at runtime instead of populating the cache. The rule checks the return type through TypeScript, including the awaited type of a Promise and every callable member of a union, so a conditional query using `skipToken` is still checked when enabled.
 
 Examples of code that this rule reports:
 

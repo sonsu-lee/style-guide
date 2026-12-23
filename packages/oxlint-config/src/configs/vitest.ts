@@ -17,8 +17,6 @@ export const vitest: OxlintConfig = {
         // Tests often stub objects and parse JSON output with assertions. typescript-eslint's
         // docs suggest turning this off for test files.
         'typescript/no-unsafe-type-assertion': 'off',
-        // A `describe` callback holds every test in it, so suites pass the 50-line default.
-        'max-lines-per-function': 'off',
         // HTTP tests assert through supertest, as NestJS e2e tests do:
         // `request(app.getHttpServer()).get('/').expect(200)`. The other names are Vitest's
         // defaults. Set here because a later override that does not enable the vitest plugin

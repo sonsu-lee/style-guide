@@ -109,7 +109,7 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
     [selected.typeAware, () => typeAware],
     [selected.node, () => node],
     [selected.server, () => server(selected.typeAware)],
-    [selected.react, () => react],
+    [selected.react, () => react(selected.typeAware)],
     [selected.nextjs, () => nextjs],
     [selected.tanstackQuery, tanstackQuery],
     [selected.tanstackRouter, tanstackRouter],

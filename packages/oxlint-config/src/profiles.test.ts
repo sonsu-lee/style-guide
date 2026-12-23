@@ -267,4 +267,13 @@ describe('preset profiles', () => {
       'root-fields/keep/app.js eslint(no-global-assign)',
     ]);
   });
+
+  it('enforces opt-in baseline safety rules and skips excluded pedantic/suspicious rules', () => {
+    expect(lint(preset({ typeAware: false }), 'policy/baseline.ts')).toEqual([
+      'policy/baseline.ts eslint(no-var)',
+      'policy/baseline.ts eslint(prefer-const)',
+      'policy/baseline.ts typescript(no-explicit-any)',
+    ]);
+    expect(lint(preset({ typeAware: false, react: true }), 'policy/allowed.tsx')).toEqual([]);
+  });
 });

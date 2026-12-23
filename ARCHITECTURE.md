@@ -50,8 +50,8 @@ An external ESLint plugin is enabled in exactly one of `oxlint-config` and `esli
 
 ### Rule sources
 
-- `base` starts from Oxlint's `correctness`, `suspicious`, and `perf` categories for the plugins of every selected profile, and explicitly disables the few `suspicious` rules that conflict with conventions or modern runtimes.
-- Profiles [select `pedantic` rules individually](docs/decisions/0001-explicit-pedantic-rules.md) because the category mixes safety checks such as `eqeqeq` and `react/rules-of-hooks` with style preferences and duplicate checks across plugins. `style` stays off because its rules hold opposing preferences and overlap with oxfmt. `restriction` stays off because it bans language features wholesale. `nursery` stays off because its rules are unstable.
+- `base` starts from Oxlint's `correctness`, `suspicious`, and `perf` categories for the plugins of every selected profile, and explicitly disables the few `suspicious` rules that conflict with conventions or modern runtimes. These stay on as categories so that new upstream checks apply without a change here. The cost is that an Oxlint upgrade can bring in rules this repository has not reviewed.
+- `pedantic` stays off as a category, and profiles opt in to its useful rules one by one, because it mixes safety checks such as `eqeqeq` and `react/rules-of-hooks` with style preferences and duplicate checks across plugins. `style` stays off because its rules hold opposing preferences and overlap with oxfmt. `restriction` stays off because it bans language features wholesale. `nursery` stays off because its rules are unstable.
 - Rules outside the enabled categories (including cherry-picked `pedantic` rules, baseline safety rules like `no-var`, `prefer-const`, and `typescript/no-explicit-any`, and deliberate conventions like `no-ternary`) are enabled individually with the reason next to the rule in `packages/oxlint-config/src/configs/` and in `packages/oxlint-config/README.md`.
 
 ### Selection and relaxation criteria

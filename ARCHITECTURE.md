@@ -17,7 +17,7 @@ Packages are split by the linter that runs them, not by rule topic.
 | Package | Rule namespace | What it provides |
 | --- | --- | --- |
 | `@sonsu-lee/oxlint-config` | — | Preset with selectable profiles |
-| `@sonsu-lee/oxlint-plugin` | `sonsu-lee` | AST rules for assertions, conditions, Effects, XState, TanStack Query, TanStack Router, React Router route modules, and `fetch` |
+| `@sonsu-lee/oxlint-plugin` | `sonsu-lee` | AST rules for assertions, conditions, Effects, XState, TanStack Query, TanStack Router, React Router route modules, Panda CSS class names, and `fetch` |
 | `@sonsu-lee/eslint-plugin` | `sonsu-lee-eslint` | Typed rules: `no-ignored-rejection`, `no-query-rest-destructuring`, and `no-void-query-fn` |
 | `@sonsu-lee/eslint-config` | — | Flat config for TypeScript files, with an Astro subpath |
 | `@sonsu-lee/oxfmt-config` | — | Planned when formatter settings need to be shared |

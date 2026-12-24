@@ -17,7 +17,7 @@ TypeScript プロジェクト向けの厳格な lint プリセットと自作ル
 
 | パッケージ | 役割 |
 | --- | --- |
-| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 15 種類のスタック・ランタイムプロファイルを備えた Oxlint ルート設定プリセット（`@sonsu-lee/oxlint-plugin` を同梱） |
+| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 16 種類のスタック・ランタイムプロファイルを備えた Oxlint ルート設定プリセット（`@sonsu-lee/oxlint-plugin` を同梱） |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin/README.md) | Oxlint の JS プラグインとして動く自作 AST ルール（ESLint でも利用可能） |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config/README.md) | 型情報を使う自作ルールと Astro コンポーネント向けの ESLint flat config（`@sonsu-lee/eslint-plugin` を同梱） |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin/README.md) | 型情報を使う自作ルール（`no-ignored-rejection`、`no-query-rest-destructuring`、`no-void-query-fn`） |
@@ -28,7 +28,7 @@ TypeScript プロジェクト向けの厳格な lint プリセットと自作ル
 新しいプロジェクトを始めるたびに lint 設定を一から組み直すのは手間がかかり、リポジトリごとにルールも少しずつずれていきます。このリポジトリは個人用の lint 設定をモジュール化し、どのプロジェクトでも同じ基準を保つための **厳格なハーネス**（strict harness）としてまとめたものです。人間だけでなく、AI コーディングエージェントにも同じガードレールを適用します。
 
 - **フォーマッターやスターターテンプレートではありません。** フォーマットは `oxfmt` に任せ、lint は実際の不具合や意図的に決めた規約に絞っています。
-- **すべてを詰め込んだ一枚岩のルールセットではありません。** TypeScript を基本に据えつつ、スタック固有のルール（`node`、`server`、`react`、`nextjs`、`tanstackQuery`、`tanstackRouter`、`reactRouter`、`xstate`、`stylex`、`vitest`、`nestjs`、Astro）をオプトインのプロファイルに分けています。実際に使うスタックだけを有効にできます。
+- **すべてを詰め込んだ一枚岩のルールセットではありません。** TypeScript を基本に据えつつ、スタック固有のルール（`node`、`server`、`react`、`nextjs`、`tanstackQuery`、`tanstackRouter`、`reactRouter`、`xstate`、`stylex`、`panda`、`vitest`、`nestjs`、Astro）をオプトインのプロファイルに分けています。実際に使うスタックだけを有効にできます。
 
 ## 目指していること
 
@@ -71,7 +71,7 @@ export default defineConfig(preset({ node: true, vitest: true }));
 pnpm exec oxlint
 ```
 
-> `.ts`/`.mts` 形式の設定ファイルには Node.js 22.18 以上と TypeScript 7 互換の `tsconfig.json` が必要です。`oxlint` と `oxlint-tsgolint` は常に一緒に更新してください。全 15 オプションの一覧と採用理由は [@sonsu-lee/oxlint-config](packages/oxlint-config/README.md)（英語）で確認できます。
+> `.ts`/`.mts` 形式の設定ファイルには Node.js 22.18 以上と TypeScript 7 互換の `tsconfig.json` が必要です。`oxlint` と `oxlint-tsgolint` は常に一緒に更新してください。全 16 オプションの一覧と採用理由は [@sonsu-lee/oxlint-config](packages/oxlint-config/README.md)（英語）で確認できます。
 
 ### 追加レイヤー（任意）
 

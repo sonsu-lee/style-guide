@@ -4,6 +4,7 @@ import { base } from './configs/base.ts';
 import { nestjs } from './configs/nestjs.ts';
 import { nextjs } from './configs/nextjs.ts';
 import { node } from './configs/node.ts';
+import { panda } from './configs/panda.ts';
 import { reactRouter } from './configs/react-router.ts';
 import { react } from './configs/react.ts';
 import { server } from './configs/server.ts';
@@ -46,6 +47,8 @@ export interface Options {
   xstate?: boolean;
   /** StyleX rules; needs @stylexjs/eslint-plugin. */
   stylex?: boolean;
+  /** Panda CSS v2 rules; needs @pandacss/eslint-plugin and a panda.config file. */
+  panda?: boolean;
   /** Vitest rules for test files. */
   vitest?: boolean;
   /** Adjusts the TypeScript rules for NestJS. Needs `typescript` and turns on `node` and `server`. */
@@ -74,6 +77,7 @@ function selectProfiles(
     reactRouter: options.reactRouter ?? false,
     xstate: options.xstate ?? false,
     stylex: options.stylex ?? false,
+    panda: options.panda ?? false,
     vitest: options.vitest ?? false,
     nestjs: options.nestjs ?? false,
   };
@@ -116,6 +120,7 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
     [selected.reactRouter, () => reactRouter],
     [selected.xstate, () => xstate],
     [selected.stylex, stylex],
+    [selected.panda, panda],
     [selected.vitest, () => vitest(selected.typeAware)],
     [selected.nestjs, () => nestjs(selected.typeAware)],
   ];

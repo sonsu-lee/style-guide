@@ -71,6 +71,13 @@ export const fixtures: Record<string, string> = {
     "import * as stylex from '@stylexjs/stylex';\n" +
     "export const styles = stylex.create({ root: { disply: 'flex', padding: '1px 2px' } });\n" +
     'export const Row = () => <div {...stylex.props(styles.root)} className="row" />;\n',
+  'panda.config.mjs': "export default { include: ['src/**/*.jsx'] };\n",
+  // Breaks three Panda rules at once: a selector without `&`, a value known only at run time, and
+  // joined classes that set the same property.
+  'src/panda-card.jsx':
+    "import { css, cx } from '../styled-system/css';\n" +
+    "const base = css({ color: 'ink', ':hover': { color: 'accent' } });\n" +
+    "export const Card = ({ width }) => <div className={cx(base, css({ color: 'accent', width }))} />;\n",
   'type-aware.ts': [
     'export const isApiPath = (path: string) => /^\\/api/.test(path);',
     "export function fail() { throw 'boom'; }",
@@ -93,6 +100,9 @@ export const fixtures: Record<string, string> = {
   'root-fields/keep/app.js': 'window = {};\n__APP__ = 1;\n',
   'root-fields/off/app.js': 'window = {};\n__APP__ = 1;\n',
   'root-fields/nested/app.js': '__NESTED__ = 1;\n',
+  // The Panda config includes only src/.
+  'policy/panda-outside.jsx':
+    "import { css } from '../styled-system/css';\nexport const card = css({ color: 'ink' });\n",
   'policy/baseline.ts': [
     'var legacy = 1;',
     'let fixed = 2;',

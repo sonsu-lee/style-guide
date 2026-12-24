@@ -1,5 +1,6 @@
-import type { Context, ESTree, Scope } from '@oxlint/plugins';
+import type { Context, ESTree } from '@oxlint/plugins';
 
+import { constInitializer } from './const-initializer.ts';
 import { importedName } from './imported-name.ts';
 
 /** Finds the XState `setup` call behind an expression or a same-file `const`. */
@@ -15,18 +16,10 @@ function resolvesSetupBinding(
   identifier: ESTree.IdentifierReference,
   seen: Set<ESTree.Node>,
 ): ESTree.CallExpression | null {
-  let scope: Scope | null = context.sourceCode.getScope(identifier);
-  while (scope && !scope.set.has(identifier.name)) scope = scope.upper;
-  const definition = scope?.set.get(identifier.name)?.defs[0];
-  if (definition?.type !== 'Variable' || definition.node.type !== 'VariableDeclarator') return null;
-  if (definition.node.id.type !== 'Identifier') return null;
-  if (definition.parent?.type !== 'VariableDeclaration' || definition.parent.kind !== 'const')
-    return null;
-
+  const init = constInitializer(context, identifier);
   // `extend()` chains resolve through other setup results, so stop on a cycle.
-  const { init } = definition.node;
-  if (init?.type !== 'CallExpression' || seen.has(definition.node)) return null;
-  seen.add(definition.node);
+  if (init?.type !== 'CallExpression' || seen.has(init)) return null;
+  seen.add(init);
   return resolveSetup(context, init, seen);
 }
 

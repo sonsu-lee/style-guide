@@ -25,10 +25,10 @@ overrides:
 # Versions shared by every package. Bump oxlint, @oxlint/plugins, and oxlint-tsgolint together:
 # JS plugins are still alpha, and an older oxlint-tsgolint can panic and leave Oxlint without a report.
 catalog:
-  '@oxlint/plugins': ^1.98.0
+  '@oxlint/plugins': ^1.99.0
   '@types/node': 26.6.12
   oxfmt: 0.83.0
-  oxlint: 1.98.0
+  oxlint: 1.99.0
   oxlint-tsgolint: 7.1.2000
   tsdown: 0.23.11
   typescript: 7.1.2

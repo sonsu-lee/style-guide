@@ -32,6 +32,7 @@
     "@sonsu-lee/oxlint-plugin": "workspace:^"
   },
   "devDependencies": {
+    "@pandacss/eslint-plugin": "2.7.0",
     "@stylexjs/eslint-plugin": "0.19.2",
     "@tanstack/eslint-plugin-query": "5.108.9",
     "@tanstack/eslint-plugin-router": "1.163.0",
@@ -43,6 +44,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@pandacss/eslint-plugin": "^2.6.0",
     "@stylexjs/eslint-plugin": "^0.19.0",
     "@tanstack/eslint-plugin-query": "^5.108.0",
     "@tanstack/eslint-plugin-router": "^1.162.0",
@@ -50,6 +52,9 @@
     "oxlint-tsgolint": "^7.0.0"
   },
   "peerDependenciesMeta": {
+    "@pandacss/eslint-plugin": {
+      "optional": true
+    },
     "@stylexjs/eslint-plugin": {
       "optional": true
     },

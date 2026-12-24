@@ -16,7 +16,7 @@ description: >-
 ## Detect
 
 1. Read the consumer's manifests, lockfile, Node pin, workspace layout, lint configs, scripts, and CI. Choose the package or workspace that owns each config.
-2. Check source extensions, framework dependencies, and tsconfig coverage. Identify JavaScript, TypeScript, Astro, CSS, and Tailwind CSS v4.
+2. Check source extensions, framework dependencies, and tsconfig coverage. Identify JavaScript, TypeScript, Astro, CSS, Tailwind CSS v4, StyleX, and Panda CSS.
 3. In a migration, keep project-specific rules, ignores, and globals. Remove replaced configs and dependencies and update scripts and CI.
 
 ## Decision table
@@ -28,6 +28,8 @@ description: >-
 | Runtime or framework | Select only matching profiles. Read the option table in the installed `node_modules/@sonsu-lee/oxlint-config/README.md`: options missing from the installed version are ignored without an error. |
 | Next.js or TanStack Query | Select `nextjs` or `tanstackQuery`. Both enable and require `react`. |
 | NestJS | Select `nestjs`. It requires `typescript` and enables and requires `node` (and `server` on 0.2.0+). |
+| StyleX | Select `stylex`. StyleX is the styling library this preset recommends for a new project, but do not add or replace a styling library to set up linting. |
+| Panda CSS v2 | Select `panda` and install `@pandacss/eslint-plugin`. If the installed README has no `panda` option, report that instead of configuring it. Report that the `@pandacss` rules do not check `.vue`, `.svelte`, and `.astro` components. For Panda CSS v1, report that no profile covers it. |
 | TypeScript with `sonsu-lee-eslint` typed rules needed for ignored rejections, TanStack Query rest destructuring, or void `queryFn` | Add `@sonsu-lee/eslint-config` by default when `tanstackQuery` is selected in a TypeScript project; otherwise add the typed layer only on request. |
 | Astro components | Use the ESLint `./astro` export if supported. |
 | CSS, CSS Modules, Tailwind CSS v4, or Astro styles | Add `@sonsu-lee/stylelint-config`. Astro styles require 0.2.0+. |
@@ -95,6 +97,7 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 - With type-aware Oxlint on, tsgolint uses bundled TypeScript 7. If the tsconfig sets `rootDir` (such as `"rootDir": "./src"` in `create-hono` templates) without `include`, a root `oxlint.config.ts`/`oxlint.config.mts` triggers `tsconfig-error`; add `"include": ["src"]` (or exclude the config file) in `tsconfig.json`, or use `oxlint.config.mjs` with `-c oxlint.config.mjs`. If the tsconfig has `baseUrl`, fold its prefix into `paths` (e.g. `"@/*": ["*"]` under `baseUrl: './src'` becomes `"@/*": ["./src/*"]`) and remove `baseUrl`. If it has `moduleResolution: node`, use `bundler` or `nodenext` to match the project. After edits, run the project's typecheck and build. If the tsconfig cannot change, set `typeAware: false` and report it.
 - Run ESLint from the project root with paths covered by the tsconfig, for example `eslint src`. Do not run bare `eslint`: it can pick up config files outside the tsconfig. For Astro without typed linting and no tsconfig, target the component directory.
 - In a monorepo, run Oxlint per package for package-specific profiles, or use `--disable-nested-config` for a single root config. A nested config with `options.typeAware` fails to load.
+- With `panda`, run Oxlint from the folder that holds `panda.config`, also in a monorepo. The plugin resolves the Panda `include` from the folder Oxlint runs in, and Oxlint does not lint at all when it finds no config. To lint packages one by one with a shared root `panda.config`, set `cwd: import.meta.dirname` in that config (`@pandacss/eslint-plugin` 2.7.0 or later). Run `panda codegen` before type-aware linting, in CI too, and keep `styled-system` ignored.
 - When ESLint also runs, it reports an `eslint-disable` naming an Oxlint-only rule as an unknown rule. Use `// oxlint-disable-next-line <rule> -- <reason>` instead.
 
 ## Verify

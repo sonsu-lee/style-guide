@@ -171,6 +171,16 @@ const cases: { options: Options; expected: string[] }[] = [
       'src/theme.jsx stylex(valid-styles)',
     ],
   },
+  {
+    options: { typescript: false, panda: true },
+    expected: [
+      'src/base.js unicorn(no-new-array)',
+      'src/panda-card.jsx @pandacss(no-dynamic-styling)',
+      'src/panda-card.jsx @pandacss(no-invalid-nesting)',
+      'src/panda-card.jsx sonsu-lee(no-panda-class-conflict)',
+      'src/stub.test.ts sonsu-lee(no-double-assertion)',
+    ],
+  },
 ];
 
 describe('React Router route modules', () => {
@@ -328,6 +338,19 @@ describe('preset profiles', () => {
       'policy/react-optins.tsx react(jsx-no-target-blank)',
       'policy/react-optins.tsx react(jsx-no-useless-fragment)',
       'policy/react-optins.tsx react-hooks(rules-of-hooks)',
+    ]);
+  });
+
+  // The rule reports on the first line, where a scenario marker cannot point.
+  it('warns about a Panda file outside the config include', () => {
+    const config = preset({ typescript: false, panda: true });
+    const { stdout } = runOxlint(config, ['--format', 'json', 'policy/panda-outside.jsx']);
+    const { diagnostics } = JSON.parse(stdout) as {
+      diagnostics: { severity: string; code: string }[];
+    };
+
+    expect(diagnostics.map(({ severity, code }) => `${severity} ${code}`)).toEqual([
+      'warning @pandacss(file-not-included)',
     ]);
   });
 

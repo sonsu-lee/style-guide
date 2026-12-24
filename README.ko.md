@@ -17,7 +17,7 @@ TypeScript 프로젝트를 위한 엄격한 스택별 린트 프리셋과 커스
 
 | 패키지 | 역할 |
 | --- | --- |
-| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 15개 스택·런타임 프로필을 지원하는 Oxlint 루트 프리셋 팩토리 (`@sonsu-lee/oxlint-plugin` 포함) |
+| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 16개 스택·런타임 프로필을 지원하는 Oxlint 루트 프리셋 팩토리 (`@sonsu-lee/oxlint-plugin` 포함) |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin/README.md) | Oxlint JS 플러그인으로 동작하는 커스텀 AST 규칙 (ESLint 호환) |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config/README.md) | 타입 기반 커스텀 규칙과 Astro 컴포넌트용 ESLint flat config (`@sonsu-lee/eslint-plugin` 포함) |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin/README.md) | 타입 기반 커스텀 규칙 (`no-ignored-rejection`, `no-query-rest-destructuring`, `no-void-query-fn`) |
@@ -28,7 +28,7 @@ TypeScript 프로젝트를 위한 엄격한 스택별 린트 프리셋과 커스
 새 프로젝트를 시작할 때마다 린트 설정을 처음부터 다시 맞추는 일은 번거롭고, 저장소마다 규칙이 조금씩 어긋나기 쉽습니다. 이 레포지토리는 개인적으로 쓰는 린트 구성을 모듈형 패키지로 묶어, 어느 프로젝트에 붙여도 같은 수준의 기준을 유지하는 **엄격한 하네스**(strict harness)로 쓰기 위해 만들었습니다. 사람뿐 아니라 AI 코딩 에이전트에게도 동일한 가드레일을 적용합니다.
 
 - **포매터나 올인원 템플릿이 아닙니다.** 코드 포매팅은 `oxfmt`에 맡기고, 린트 규칙은 실제 결함과 의도적으로 정한 규칙에만 집중합니다.
-- **하나의 거대한 규칙 묶음이 아닙니다.** TypeScript를 기본으로 두고, 런타임과 프레임워크별 규칙(`node`, `server`, `react`, `nextjs`, `tanstackQuery`, `tanstackRouter`, `reactRouter`, `xstate`, `stylex`, `vitest`, `nestjs`, Astro)은 선택 옵션으로 분리했습니다. 실제로 쓰는 스택만 골라 켤 수 있습니다.
+- **하나의 거대한 규칙 묶음이 아닙니다.** TypeScript를 기본으로 두고, 런타임과 프레임워크별 규칙(`node`, `server`, `react`, `nextjs`, `tanstackQuery`, `tanstackRouter`, `reactRouter`, `xstate`, `stylex`, `panda`, `vitest`, `nestjs`, Astro)은 선택 옵션으로 분리했습니다. 실제로 쓰는 스택만 골라 켤 수 있습니다.
 
 ## 하려고 하는 일
 
@@ -71,7 +71,7 @@ export default defineConfig(preset({ node: true, vitest: true }));
 pnpm exec oxlint
 ```
 
-> `.ts`/`.mts` 설정 파일을 쓰려면 Node.js 22.18 이상과 TypeScript 7 호환 `tsconfig.json`이 필요합니다. `oxlint`와 `oxlint-tsgolint`는 항상 함께 업데이트하세요. 15개 전체 옵션과 선택 기준은 [@sonsu-lee/oxlint-config](packages/oxlint-config/README.md)(영어)에서 확인할 수 있습니다.
+> `.ts`/`.mts` 설정 파일을 쓰려면 Node.js 22.18 이상과 TypeScript 7 호환 `tsconfig.json`이 필요합니다. `oxlint`와 `oxlint-tsgolint`는 항상 함께 업데이트하세요. 16개 전체 옵션과 선택 기준은 [@sonsu-lee/oxlint-config](packages/oxlint-config/README.md)(영어)에서 확인할 수 있습니다.
 
 ### 선택 레이어
 

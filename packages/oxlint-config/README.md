@@ -74,7 +74,8 @@ Returns a complete Oxlint root config. For every plugin enabled by the selected 
 | [`tanstackRouter`](#tanstackrouter) | `false` | Peer `@tanstack/eslint-plugin-router` | TanStack Router property-order, param, and import rules |
 | [`reactRouter`](#reactrouter) | `false` | — | React Router route-module rules (`**/app/routes/**`) and `react-router-dom` ban |
 | [`xstate`](#xstate) | `false` | — | Five XState v5 machine rules (React-independent) |
-| [`stylex`](#stylex) | `false` | Peer `@stylexjs/eslint-plugin` | StyleX compilation and prop-conflict rules |
+| [`stylex`](#stylex) | `false` | Peer `@stylexjs/eslint-plugin` | StyleX compilation and prop-conflict rules; the recommended styling library for new projects |
+| [`panda`](#panda) | `false` | Peer `@pandacss/eslint-plugin`; needs a `panda.config` file | Panda CSS v2 extraction, token, and class-conflict rules |
 | [`vitest`](#vitest) | `false` | — | Vitest rules for `*.test.*`, `*.spec.*`, and `*.e2e-spec.*` |
 | [`nestjs`](#nestjs) | `false` | Requires `typescript`; enables & requires `node`, `server` | Adapts TS and `main.ts` rules for NestJS CLI patterns |
 
@@ -275,13 +276,97 @@ Enables five XState v5 AST rules from `@sonsu-lee/oxlint-plugin` (without requir
 
 #### `stylex`
 
-Loads `@stylexjs/eslint-plugin` (peer) because invalid StyleX properties, multi-value shorthands, and conflicting `className`/`style` props compile silently into broken CSS.
+Loads `@stylexjs/eslint-plugin` (peer) because invalid StyleX properties, multi-value shorthands, and conflicting `className`/`style` props compile silently into broken CSS. StyleX is the styling library this preset recommends for a new project. If your project already uses Panda CSS, select [`panda`](#panda) instead.
 
 - `error`: `stylex/valid-styles`, `valid-shorthands`, `no-conflicting-props`, `no-nonstandard-styles`, `no-legacy-contextual-styles`, and `no-unused`.
 - `warn`: `stylex/no-lookahead-selectors` (browser `:has()` support is a project decision rather than a code defect).
 - `off`: `stylex/sort-keys` (formatter concern) and `stylex/enforce-extension` (file-naming layout choice).
 
 **Limits**: Does not trace style objects imported across files; any exported style object is treated as used by `no-unused`.
+
+#### `panda`
+
+Loads `@pandacss/eslint-plugin` (peer) for Panda CSS v2. Panda generates CSS at build time: when it cannot read a style, the element keeps a class name that has no CSS, and the build still succeeds.
+
+Setup:
+
+- Install `@pandacss/eslint-plugin` 2.6.0 or later. It needs Node.js 22 or later. By default, npm and pnpm also install ESLint, a required peer of the plugin. The profile loads the plugin's Oxlint entry point, so ESLint does not run and needs no config.
+- Run Oxlint from the folder that holds `panda.config`. Through 2.8.0, the plugin loads one config, from that folder or the nearest parent, and resolves its `include` from the folder Oxlint runs in. To run from another folder, set `PANDA_CONFIG_PATH` to the config, and set `cwd: import.meta.dirname` in it so that `include` resolves from the config's folder (from 2.7.0).
+- When the config is missing or does not load, the CLI fails without linting, and an editor shows an error and falls back to Oxlint's default rules. Restart the editor's Oxlint server after you change `panda.config`.
+- Run `panda codegen` before type-aware linting, and keep `styled-system` in `.gitignore` or `ignores`.
+
+Rules:
+
+- `error`: `@pandacss/no-invalid-token-paths`, `@pandacss/no-invalid-nesting` (styles under a selector without `&` never apply), and `sonsu-lee/no-panda-class-conflict` (`cx()` does not merge classes, so the stylesheet order decides which value applies).
+- `warn`, as upstream recommends: `@pandacss/no-dynamic-styling`, `extraction-diagnostics`, `no-unsafe-token-fn-usage`, `no-debug`, `prefer-token` for colors, and `no-deprecated` for tokens, recipes, and patterns (`extraction-diagnostics` already reports deprecated utilities).
+- `warn`, chosen here: `@pandacss/file-not-included` (upstream uses `error`, but the rule also reports files that have no Panda styles, and an inline comment cannot turn it off), `no-important` (`!important` reverses the cascade layer order, so it still loses to one in a config recipe), and `no-descendant-selectors` (the style depends on the markup around the element).
+- Left out: `sort-properties` (formatter concern), `no-shorthand-longhand-mix` (the order that Panda generates decides the result, not the source order), and `no-primitive-token`, `prefer-text-style`, `no-margin-properties`, `no-physical-properties`, and `consistent-property-style` (design system choices).
+
+Some token mistakes get two reports, such as `'{colors.missing}'` from `no-invalid-token-paths` and `prefer-token`. Each rule also finds mistakes that the other misses.
+
+Some warnings are about correct code. Common cases:
+
+- `no-dynamic-styling` on `css()` that merges the `raw()` styles of a `cva` or `sva` recipe or of a pattern, such as `css(recipe.raw(), styles)`.
+- `no-dynamic-styling` on styles that a component forwards, such as `css(styles, props.css)`. Check the callers: Panda does not read a plain style object there unless the config sets `jsxFramework` and the prop is named `css` or ends in `Css`. With `css.raw()`, any prop name works.
+- `no-dynamic-styling` on the `shouldForwardProp` option of `styled()`.
+- `extraction-diagnostics` on the order of two conditions that never match the same element, such as `&[data-state=open]` and `&[data-state=closed]`.
+- `extraction-diagnostics` and `prefer-token` on a `background` value that is not a color, such as `url(/hero.png) center / cover`.
+
+Code to write instead:
+
+```tsx
+// Share styles with css.raw(): css() drops a class name that another css() call returned.
+const card = css.raw({ color: 'gray.900', px: '4' });
+const button = cva({
+  base: { bg: 'red.500' },
+  variants: { isWide: { true: { width: 'full' } } },
+});
+
+// Merge style objects in one css() call instead of joining classes with cx().
+css(card, isActive && { color: 'blue.500' });
+css(button.raw({ isWide }), { bg: 'orange.500' });
+
+// A recipe from the Panda config is in an earlier cascade layer, so a joined class overrides it.
+cx(badge(), css({ color: 'blue.500' }));
+
+// Pass a value known only at run time through a CSS variable.
+<div className={css({ width: 'var(--percent)' })} style={{ '--percent': `${percent}%` }} />;
+```
+
+TypeScript rejects CSS variables in `style` until a module that imports React declares them:
+
+```ts
+import 'react';
+
+declare module 'react' {
+  interface CSSProperties {
+    [name: `--${string}`]: string | number | undefined;
+  }
+}
+```
+
+With `jsxFramework` in the Panda config, Panda by default reads style props on any component, so a rule can report one that is not Panda's, such as `<Banner content="Hello {user.name}" />`. Exclude it in the Panda config, which also stops Panda from generating CSS for it:
+
+```ts
+jsxMatchTag: [
+  { tag: 'Banner', ignore: true },
+  { from: '@react-email/components', ignore: true },
+],
+```
+
+For a component that also takes Panda style props, list those props with `props: ['px']` instead of `ignore: true`.
+
+**Limits**:
+
+- The `@pandacss` rules check only JavaScript and TypeScript files. They report nothing in `.vue` files, and in `.svelte` files `extraction-diagnostics` can report false parse errors. The preset ignores `.astro` files.
+- A spread that Panda cannot read, such as `css({ ...props.styles })`, gets no CSS and no report.
+- `file-not-included` also reports a file that only calls `token()`, and inline comments do not turn it off. Add the file to `include`.
+- Plain token names are checked only for colors, so `fontSize: 'xll'` passes. `strictTokens: true` in the Panda config makes it a type error.
+- `sonsu-lee/no-panda-class-conflict` only follows imports from a path that ends in `styled-system/css`.
+- Styles inside `panda.config` and config recipes are not checked. `panda doctor --max-warnings 0` catches some mistakes there, such as an unknown condition, but not a mistyped token in a recipe.
+- List the run-time variants of a config recipe in `staticCss`, and do not pass its `raw()` to `css()`: lint does not catch either mistake reliably.
+- In `panda.config.ts`, add your own types to the `value` parameter of a utility's `transform` and to both parameters of a pattern's `transform`. Without them, the values are `any`, which `typescript/no-unsafe-assignment` reports.
+- npm refuses to install this preset next to the plugin for Panda v1 (`0.3.x`), even with `panda` off.
 
 ### Testing & backend
 

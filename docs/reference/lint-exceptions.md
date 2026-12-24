@@ -16,12 +16,16 @@ For an ESLint rule, use the same shape with an `eslint-disable-next-line` commen
 | --- | --- | --- | --- |
 | `sonsu-lee-eslint/no-void-query-fn` | None. A `queryFn` that resolves `undefined` is always a defect. | React Query treats the query as failed. | Never. |
 | `sonsu-lee/no-action-only-route` | A resource route that is only posted to through `useFetcher` or `fetcher.Form` and is never navigated to. | The rule cannot know navigation intent, and React Router documents fetcher-only resource routes. | The route gains a loader or a component, or the route is removed. |
+| `sonsu-lee/no-panda-class-conflict` | Two values of one utility that set different CSS properties, such as the values of a custom utility. | The rule compares names and values as written and cannot read the Panda config, so it cannot tell that both classes apply. | The values set the same CSS property, or the classes are no longer joined. |
+| `@pandacss/no-invalid-token-paths`, `@pandacss/no-invalid-nesting` | None. Exclude a component that is not Panda's with `jsxMatchTag` in the Panda config. | With `jsxFramework`, Panda by default reads style props on any component and generates CSS for them, so excluding the component removes the report and the unused CSS. | Never. |
 
 ## Warning rules
 
 These rules stay warnings; they do not need a suppression to pass. Record a suppression only when the warning should be explained in place.
 
 The `react` and `nextjs` profiles keep upstream recommended warnings: `react/exhaustive-deps`, `react/incompatible-library`, and the Next.js rules that `core-web-vitals` ships as warnings. Give the reason for any allowed suppression in place; these rules are not listed in the table. Do not suppress `react/exhaustive-deps`; fix the dependency array. For an Effect, name the external system with `sonsu-lee/require-effect-reason`.
+
+The `panda` profile keeps upstream recommended warnings too. The table lists only the ones that also report correct code, and the rules this repository added.
 
 | Rule | Context | Why it is a warning | Remove when |
 | --- | --- | --- | --- |
@@ -40,6 +44,12 @@ The `react` and `nextjs` profiles keep upstream recommended warnings: `react/exh
 | `sonsu-lee/prefer-machine-setup` | A simple XState machine calls `createMachine` directly. | `setup` groups typed implementations, which not every machine needs. | The machine needs typed implementations grouped in `setup`. |
 | `sonsu-lee/require-invoke-on-error` | An XState invocation handles success but lets failures propagate. | Whether a failure should stop the actor or trigger a recovery transition depends on the machine. | The machine needs to handle the invocation failure locally. |
 | `stylex/no-lookahead-selectors` | A style uses `stylex.when.anySibling`, `stylex.when.descendant`, or `stylex.when.siblingAfter`, which require `:has()`. | The project decides whether its target browsers support these selectors. | The style no longer uses a lookahead selector or the project adds a target browser without `:has()` support. |
+| `@pandacss/file-not-included` | A file outside the Panda config `include` that has no Panda styles: it only calls `token()`, or it renders another library's components, such as `<Img width="40" />` in an email template. | Upstream ships an error, but the rule cannot tell these files from one whose styles are missing. Add the first kind to `include`, and exclude the components of the second with `jsxMatchTag`. An inline comment has no effect. | The file is in `include`, or its components are excluded. |
+| `@pandacss/no-dynamic-styling` | `css()` merges styles that Panda reads elsewhere: the `raw()` styles of a `cva` or `sva` recipe or of a pattern, such as `css(recipe.raw(), styles)`, or styles that a component forwards, such as `css(styles, props.css)`. Also the `shouldForwardProp` option of `styled()`. | The rule checks the call, not the place where the styles are written. Check the callers of a forwarded prop: Panda does not read a plain style object there unless the config sets `jsxFramework` and the prop is named `css` or ends in `Css`. With `css.raw()`, any prop name works. | Panda cannot read the styles where they are written. |
+| `@pandacss/extraction-diagnostics` | Two conditions set the same property and never match the same element, such as `_odd` and `_even` or two `data-state` values, or a `background` value contains `/`, such as `url(/hero.png) center / cover`. | The rule compares the order of the conditions, not the elements they match, and reads `/` as a color opacity. | The conditions can match the same element, or the value is a color. |
+| `@pandacss/prefer-token` | A `background` value that is not a color, such as `url(/hero.png)`. | The rule treats every `background` value as a color. | The value is a color. |
+| `@pandacss/no-important` | A style has to override CSS that the project does not control. | The rule cannot tell that case from one that merging style objects solves. | The other CSS is gone, or a merged style object is enough. |
+| `@pandacss/no-descendant-selectors` | A component styles markup that it receives as HTML, such as CMS content. | The rule cannot tell that markup from elements that can take their own class. | The component renders the elements itself. |
 
 ## Repository suppressions
 

@@ -77,6 +77,19 @@ function CheckoutPanel() {
       `,
     },
     {
+      name: 'stops at setups that extend each other',
+      code: `
+import { setup } from 'xstate';
+
+const baseSetup = appSetup.extend({ guards: {} });
+const appSetup = baseSetup.extend({ guards: {} });
+
+function CheckoutPanel() {
+  return appSetup.createMachine({ initial: 'idle' });
+}
+      `,
+    },
+    {
       name: 'ignores an unrelated wrapper that shadows a React import',
       code: `
 import { memo } from 'react';

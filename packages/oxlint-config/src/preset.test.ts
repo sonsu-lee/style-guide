@@ -86,6 +86,14 @@ describe('preset', () => {
     expect(config.extends).not.toContain(react);
   });
 
+  it('loads Panda CSS without React', () => {
+    const config = preset({ panda: true });
+
+    expect(JSON.stringify(config.extends)).toContain('@pandacss');
+    expect(config.extends).not.toContain(react);
+    expect(JSON.stringify(preset().extends)).not.toContain('@pandacss');
+  });
+
   it('loads TanStack Router without React', () => {
     const config = preset({ tanstackRouter: true });
 

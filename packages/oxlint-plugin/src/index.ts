@@ -5,6 +5,7 @@ import { noDoubleAssertion } from './rules/no-double-assertion.ts';
 import { noMachineContextMutation } from './rules/no-machine-context-mutation.ts';
 import { noMachineInRender } from './rules/no-machine-in-render.ts';
 import { noMisnamedRouteExport } from './rules/no-misnamed-route-export.ts';
+import { noPandaClassConflict } from './rules/no-panda-class-conflict.ts';
 import { noQueryDataMutation } from './rules/no-query-data-mutation.ts';
 import { noQueryImportAlias } from './rules/no-query-import-alias.ts';
 import { noRouterImportAlias } from './rules/no-router-import-alias.ts';
@@ -23,6 +24,7 @@ const plugin: Plugin = eslintCompatPlugin({
     'no-double-assertion': noDoubleAssertion,
     'no-machine-context-mutation': noMachineContextMutation,
     'no-misnamed-route-export': noMisnamedRouteExport,
+    'no-panda-class-conflict': noPandaClassConflict,
     'no-query-data-mutation': noQueryDataMutation,
     'no-query-import-alias': noQueryImportAlias,
     'no-router-import-alias': noRouterImportAlias,

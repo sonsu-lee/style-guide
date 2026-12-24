@@ -45,7 +45,7 @@ An extended config with `plugins: []` adds nothing. ESLint core rules stayed ava
 - A rule of a plugin enabled only in `overrides` can be configured only in an override that lists that plugin in `plugins`. A later override, extended or root, that sets the rule without listing the plugin had no effect, even with `'off'`. (experiment)
 - Brace globs work in override `files`, for example `**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}`. (experiment)
 - In `extends`, a later config wins: a later `'off'` beats an earlier `'error'`. Root `rules` win over inherited `rules`, but matching `overrides` still win over root `rules`. (experiment)
-- A rule name that does not exist fails config loading: `Rule 'no-such-rule' not found in plugin 'typescript'`. (experiment)
+- A rule name that does not exist fails config loading: `Rule 'no-such-rule' not found in plugin 'typescript'`. The same holds for a rule of a JS plugin, even when it is set to `'off'`. (experiment)
 - With the typescript plugin enabled, core `correctness` rules did not report TypeScript overloads, declaration merging, or abstract classes, so the `off` entries of typescript-eslint's `eslint-recommended` are not needed. (experiment)
 - Oxlint loads an `oxlint.config.ts` in a subdirectory as a nested config even when the subdirectory matches `ignorePatterns`. A nested config with `options.typeAware` fails loading. A config passed with `-c` under another file name is not picked up this way. (experiment)
 
@@ -85,6 +85,24 @@ An extended config with `plugins: []` adds nothing. ESLint core rules stayed ava
 - A rule written with `createOnce` and wrapped in `eslintCompatPlugin` reported the same location in ESLint 10. (experiment)
 - Rule visitors can resolve import definitions through `sourceCode.getScope(node)`, `scope.set`, and `scope.upper`, and inspect comments via `getCommentsBefore(statement)`. Parentheses do not introduce a separate expression node. The alias `@tanstack/query` yields diagnostics such as `@tanstack/query(exhaustive-deps)`. (experiment)
 - Performance: in 2025-10 a user reported built-in rules taking 500–700 ms and the same run with JS plugins taking up to 8 s; an Oxc team member called this expected and planned work on it ([antfu/eslint-config#767](https://github.com/antfu/eslint-config/issues/767)). Not re-measured with the current version.
+
+## Panda CSS plugin
+
+Checked with `@pandacss/eslint-plugin` 2.6.0, 2.7.0, and 2.8.0 and oxlint 1.98.0 on 2026-12-24.
+
+- `@pandacss/eslint-plugin/oxlint` finds its Panda config when it loads: the nearest `panda.config.*` in the working directory or above it, or the file in `PANDA_CONFIG_PATH`. It uses one config per run and resolves `include` from the working directory, so a config in a parent folder makes `file-not-included` report files that `include` lists. From 2.7.0, `cwd: import.meta.dirname` in the Panda config makes `include` resolve from the config's folder. (experiment)
+- Without a config, or with one that does not load, the CLI prints `Failed to parse oxlint configuration file` and exits 1 without linting. `oxlint --lsp` shows `Failed to build config` and lints with Oxlint's default rules instead of the preset. A running server keeps the Panda config it loaded first. (experiment)
+- Loading every config of a workspace was merged on 2026-12-23, after 2.8.0 ([panda#4189](https://github.com/chakra-ui/panda/pull/4189)). (issue)
+- Without generated code, type-aware rules see `styled-system` imports as `any`: 9 files gave 117 `typescript/no-unsafe-*` reports. Linting the generated folder itself gave 1,730 reports. `panda init` adds it to `.gitignore`, which Oxlint follows. (experiment)
+- `no-dynamic-styling` reports calls that merge styles Panda reads elsewhere: `css(recipe.raw(), styles)` with a `cva` recipe, also when every variant is a literal, `css(slots.raw().root, styles)`, and `css(row, styles)` with `const row = stack.raw({ gap: '4' })`. It also reports a value that `staticCss` already generates, and the `shouldForwardProp` option of `styled()`. (experiment)
+- `no-dynamic-styling` reports styles that a component forwards, such as `css(styles, props.css)`. From 2.8.0 with `jsxFramework` set, it skips props named `css` or ending in `Css`, unless `jsxStyleProps` is `'none'`. At the callers, Panda reads a plain style object only with `jsxFramework` and one of those names, and `raw()` styles under any name. (experiment)
+- `extraction-diagnostics` reports the order of two conditions that set the same property with equal specificity, without checking that they can match the same element: `_odd` and `_even`, or `&[data-state=open]` and `&[data-state=closed]`. Before 2.8.0 it also reports `_before` and `_after` ([panda#4120](https://github.com/chakra-ui/panda/issues/4120)). (experiment)
+- `background: 'url(/hero.png) center / cover no-repeat'` compiles correctly, but `extraction-diagnostics` reads `/` as a color opacity and `prefer-token` asks for a color token. (experiment)
+- Oxlint passes a JS plugin only the `<script>` content of `.vue` and `.svelte` files, and Panda expects the whole file. The `@pandacss` rules report nothing in `.vue` files, and miss mistakes in `.svelte` files while `extraction-diagnostics` can report `Panda could not fully parse this file`. (experiment)
+- `css({ ...styles, width: '2' })` with a `styles` value that Panda cannot read loses the spread styles without a lint or build diagnostic. (experiment)
+- `file-not-included` reports at the first character of the file, and no `oxlint-disable` comment turns it off. A matching `overrides` entry does. (experiment)
+- With `jsxFramework` in the Panda config and the default `jsxStyleProps`, the plugin reads CSS-named props of any component, and components named like a pattern or a recipe. `<Img width="40" />` outside `include` reports `file-not-included`, `<Banner content="Hello {user.name}" />` reports `no-invalid-token-paths`, and Emotion's `css={{ ':hover': … }}` reports `no-invalid-nesting`. `jsxMatchTag` entries with `ignore: true`, by `tag` or by `from`, remove these reports and the CSS that Panda generates for the components, and a file outside `include` that calls `css()` is still reported. (experiment)
+- A file outside `include` that only calls `token()` or `token.var()` is reported too. With `optimize.removeUnusedTokens`, the CSS variable of a `token.var()` call exists only if the file is in `include`. (experiment)
 
 ## Type-aware linting
 

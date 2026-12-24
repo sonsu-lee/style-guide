@@ -67,6 +67,7 @@ export default [
 | [`no-unstable-actor-selector`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-unstable-actor-selector.md) | XState selectors returning fresh objects or arrays without a comparator | `warn` (`xstate`) |
 | [`prefer-machine-setup`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/prefer-machine-setup.md) | Bare `createMachine` calls without `setup` | `warn` (`xstate`) |
 | [`require-invoke-on-error`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-invoke-on-error.md) | XState invokes with `onDone` but no `onError` transition | `warn` (`xstate`) |
+| [`no-panda-class-conflict`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-panda-class-conflict.md) | Joined Panda CSS class names that set the same property | `error` (`panda`) |
 
 ## Related
 

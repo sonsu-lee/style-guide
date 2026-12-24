@@ -290,7 +290,7 @@ Loads `@pandacss/eslint-plugin` (peer) for Panda CSS v2. Panda generates CSS at 
 
 Setup:
 
-- Install `@pandacss/eslint-plugin` 2.6.0 or later. It needs Node.js 22 or later.
+- Install `@pandacss/eslint-plugin` 2.6.0 or later. It needs Node.js 22 or later. By default, npm and pnpm also install ESLint, a required peer of the plugin. The profile loads the plugin's Oxlint entry point, so ESLint does not run and needs no config.
 - Run Oxlint from the folder that holds `panda.config`. Through 2.8.0, the plugin loads one config, from that folder or the nearest parent, and resolves its `include` from the folder Oxlint runs in. To run from another folder, set `PANDA_CONFIG_PATH` to the config, and set `cwd: import.meta.dirname` in it so that `include` resolves from the config's folder (from 2.7.0).
 - When the config is missing or does not load, the CLI fails without linting, and an editor shows an error and falls back to Oxlint's default rules. Restart the editor's Oxlint server after you change `panda.config`.
 - Run `panda codegen` before type-aware linting, and keep `styled-system` in `.gitignore` or `ignores`.

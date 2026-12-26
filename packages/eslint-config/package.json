@@ -34,12 +34,12 @@
   "dependencies": {
     "@sonsu-lee/eslint-plugin": "workspace:^",
     "@types/eslint": "9.6.1",
-    "@typescript-eslint/parser": "8.76.0"
+    "@typescript-eslint/parser": "8.77.0"
   },
   "devDependencies": {
     "@sonsu-lee/oxlint-config": "workspace:^",
     "@types/node": "catalog:",
-    "@typescript-eslint/rule-tester": "8.76.0",
+    "@typescript-eslint/rule-tester": "8.77.0",
     "astro-eslint-parser": "3.2.0",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",

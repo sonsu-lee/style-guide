@@ -14,7 +14,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
-    "@j178/prek": "0.6.1",
+    "@j178/prek": "0.6.2",
     "oxfmt": "catalog:",
     "typescript": "catalog:"
   },

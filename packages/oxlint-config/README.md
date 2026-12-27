@@ -321,7 +321,8 @@ Loads `@pandacss/eslint-plugin` (peer) for Panda CSS v2. Panda generates CSS at 
 Setup:
 
 - Install `@pandacss/eslint-plugin` 2.6.0 or later. It needs Node.js 22 or later. By default, npm and pnpm also install ESLint, a required peer of the plugin. The profile loads the plugin's Oxlint entry point, so ESLint does not run and needs no config.
-- Run Oxlint from the folder that holds `panda.config`. Through 2.8.0, the plugin loads one config, from that folder or the nearest parent, and resolves its `include` from the folder Oxlint runs in. To run from another folder, set `PANDA_CONFIG_PATH` to the config, and set `cwd: import.meta.dirname` in it so that `include` resolves from the config's folder (from 2.7.0).
+- Run Oxlint from the folder that the Panda `include` is relative to, usually the one that holds `panda.config`. Through 2.8.0, the plugin loads one config, from the folder Oxlint runs in or the nearest parent. If the config is somewhere else, set `PANDA_CONFIG_PATH` to it.
+- Do not set `cwd` in the Panda config only to lint from another folder. It also applies to the CSS build, which can lose styles without an error.
 - When the config is missing or does not load, the CLI fails without linting, and an editor shows an error and falls back to Oxlint's default rules. Restart the editor's Oxlint server after you change `panda.config`.
 - Run `panda codegen` before type-aware linting, and keep `styled-system` in `.gitignore` or `ignores`.
 
@@ -336,7 +337,7 @@ Some token mistakes get two reports, such as `'{colors.missing}'` from `no-inval
 
 Some warnings are about correct code. Common cases:
 
-- `no-dynamic-styling` on `css()` that merges the `raw()` styles of a `cva` or `sva` recipe or of a pattern, such as `css(recipe.raw(), styles)`.
+- `no-dynamic-styling` on `css()` that merges the `raw()` styles of a `cva` or `sva` recipe or of a pattern, such as `css(recipe.raw(), styles)`. For a recipe, the Panda build can also print `panda_call_unextractable` when the config does not set `jsxFramework`. Panda generates the CSS anyway.
 - `no-dynamic-styling` on styles that a component forwards, such as `css(styles, props.css)`. Check the callers: Panda does not read a plain style object there unless the config sets `jsxFramework` and the prop is named `css` or ends in `Css`. With `css.raw()`, any prop name works.
 - `no-dynamic-styling` on the `shouldForwardProp` option of `styled()`.
 - `extraction-diagnostics` on the order of two conditions that never match the same element, such as `&[data-state=open]` and `&[data-state=closed]`.
@@ -390,13 +391,13 @@ For a component that also takes Panda style props, list those props with `props:
 
 - The `@pandacss` rules check only JavaScript and TypeScript files. They report nothing in `.vue` files, and in `.svelte` files `extraction-diagnostics` can report false parse errors. The preset ignores `.astro` files.
 - A spread that Panda cannot read, such as `css({ ...props.styles })`, gets no CSS and no report.
-- `file-not-included` also reports a file that only calls `token()`, and inline comments do not turn it off. Add the file to `include`.
+- `file-not-included` also reports a file that only calls `token()`. Add the file to `include`.
 - Plain token names are checked only for colors, so `fontSize: 'xll'` passes. `strictTokens: true` in the Panda config makes it a type error.
 - `sonsu-lee/no-panda-class-conflict` only follows imports from a path that ends in `styled-system/css` or from a module in that folder.
 - Styles inside `panda.config` and config recipes are not checked. `panda doctor --max-warnings 0` catches some mistakes there, such as an unknown condition, but not a mistyped token in a recipe.
 - List the run-time variants of a config recipe in `staticCss`, and do not pass its `raw()` to `css()`: lint does not catch either mistake reliably.
 - In `panda.config.ts`, add your own types to the `value` parameter of a utility's `transform` and to both parameters of a pattern's `transform`. Without them, the values are `any`, which `typescript/no-unsafe-assignment` reports.
-- npm refuses to install this preset next to the plugin for Panda v1 (`0.3.x`), even with `panda` off.
+- npm can stop with `ERESOLVE` when this preset is installed next to `@pandacss/eslint-plugin` older than 2.6.0, even with `panda` off. If it does, update the plugin on Panda v2. On Panda v1 (`0.3.x`), add `"overrides": { "@sonsu-lee/oxlint-config": { "@pandacss/eslint-plugin": "$@pandacss/eslint-plugin" } }` to `package.json`.
 
 ### Testing & backend
 

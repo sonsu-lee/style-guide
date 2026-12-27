@@ -83,7 +83,7 @@ pnpm exec oxlint
 
 - [ARCHITECTURE.md](ARCHITECTURE.md)（英語）: パッケージ構成、不変条件、[ルール方針](ARCHITECTURE.md#rule-policy)
 - [docs/reference/lint-exceptions.md](docs/reference/lint-exceptions.md)（英語）: 承認されたエラー例外、警告の文脈、プロファイル緩和一覧
-- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md)（英語）: Oxlint・tsgolint・ESLint・Astro の挙動メモ
+- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md)（英語）: Oxlint・tsgolint・ESLint・Astro・Panda CSS の挙動メモ
 - [CONTRIBUTING.md](CONTRIBUTING.md)（英語）: 開発環境、ルール追加手順、検証、リリース手順
 
 ## メンテナーとコントリビューション

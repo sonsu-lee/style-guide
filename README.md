@@ -83,7 +83,7 @@ pnpm exec oxlint
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): package layout, invariants, and [rule policy](ARCHITECTURE.md#rule-policy)
 - [docs/reference/lint-exceptions.md](docs/reference/lint-exceptions.md): approved error suppressions, warning contexts, and profile relaxations
-- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md): upstream Oxlint, tsgolint, ESLint, and Astro behavior notes
+- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md): upstream Oxlint, tsgolint, ESLint, Astro, and Panda CSS behavior notes
 - [CONTRIBUTING.md](CONTRIBUTING.md): local setup, rule authoring checklist, verification, and release steps
 
 ## Maintainers and contributing

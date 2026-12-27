@@ -83,7 +83,7 @@ pnpm exec oxlint
 
 - [ARCHITECTURE.md](ARCHITECTURE.md)(영어): 패키지 구조, 불변식, [규칙 정책](ARCHITECTURE.md#rule-policy)
 - [docs/reference/lint-exceptions.md](docs/reference/lint-exceptions.md)(영어): 승인된 오류 예외, 경고 문맥, 프로필 완화 목록
-- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md)(영어): Oxlint·tsgolint·ESLint·Astro 업스트림 제약 및 실험 기록
+- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md)(영어): Oxlint·tsgolint·ESLint·Astro·Panda CSS 업스트림 제약 및 실험 기록
 - [CONTRIBUTING.md](CONTRIBUTING.md)(영어): 개발 환경, 규칙 추가 절차, 검증, 릴리스 방법
 
 ## 메인테이너와 기여

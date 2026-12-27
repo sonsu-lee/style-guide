@@ -6,7 +6,7 @@ Do not join Panda CSS class names that set the same property.
 
 Panda's `cx()` only joins strings. When two joined classes set the same property, both stay on the element, and their order in the generated stylesheet decides which value applies. The order of the arguments has no effect, so an override can lose, and renaming a token can change the result.
 
-The rule checks the arguments of `cx()` and the expressions of a template literal that is a list of classes. It reads `css()` calls and the `base` styles of `cva` recipes, follows `const` variables in the same file, and compares properties under the same conditions, such as `_hover.color`. It recognizes imports from any path that ends in `styled-system/css`, including aliases such as `#styled-system/css`.
+The rule checks the arguments of `cx()` and the expressions of a template literal that is a list of classes. It reads `css()` calls and the `base` styles of `cva` recipes, follows `const` variables in the same file, and compares properties under the same conditions, such as `_hover.color`. It recognizes imports from any path that ends in `styled-system/css`, including aliases such as `#styled-system/css`, and from the modules in that folder, such as `styled-system/css/index.js`.
 
 Examples of code that this rule reports:
 
@@ -50,7 +50,7 @@ The rule has no options. It has no autofix, because merging can change which val
 Merge the style objects in one `css()` call:
 
 - Create a shared style with `css.raw()` instead of `css()`. At run time, `css()` drops a class name that is passed to it.
-- Pass `recipe.raw()` for a `cva` recipe. Panda's `no-dynamic-styling` rule warns about this call, but Panda does generate its styles.
+- Pass `recipe.raw()` for a `cva` recipe. Panda's `no-dynamic-styling` rule warns about this call, and so does the Panda build (`panda_call_unextractable`) when the config does not set `jsxFramework`, but Panda does generate its styles.
 - Override only the value you mean to replace. `{ color: 'blue.500' }` also removes `color._hover` from the earlier object, and `{ color: { base: 'blue.500' } }` keeps it.
 
 ## What the rule cannot see
@@ -58,8 +58,10 @@ Merge the style objects in one `css()` call:
 It does not report conflicts with these styles:
 
 - styles and recipes imported from another file, a `className` prop, object members such as `styles.root`, `let` variables, and functions that return a class
-- a constant made with `css.raw()`, a `css()` call with several arguments, an array, or a condition, and a style object that contains a spread, a computed key, or a `base` key whose value is an object or cannot be read
-- properties that a `cva` variant sets, recipes with `compoundVariants`, `sva` recipes, patterns, and JSX style props
+- a constant made with `css.raw()`, and a `css()` call with several arguments, an array, or a condition
+- a style object that contains a spread, a computed key, or a `base` key whose value is an object or cannot be read
+- properties that a `cva` variant sets, and every `base` property under a condition, such as `_hover`, that a variant also uses
+- recipes with `compoundVariants`, a spread, or a variant that cannot be read, `sva` recipes, patterns, and JSX style props
 - values other than strings and numbers from 0 up, such as `-1`, `true`, template literals, conditions, and responsive arrays, and values marked `!important`
 - a condition written in another way, such as `_hover: { color }` and `color: { _hover }`, or `_hover` and `&:hover`
 - a shorthand and one of its parts, such as `p` and `pt`, and one property under two names, such as `bg` and `background`

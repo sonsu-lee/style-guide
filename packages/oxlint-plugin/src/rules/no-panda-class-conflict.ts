@@ -4,8 +4,9 @@ import { constInitializer } from '../utils/const-initializer.ts';
 import { unwrapExpression } from '../utils/expression-wrappers.ts';
 import { importedName } from '../utils/imported-name.ts';
 
-// Projects also reach the generated directory through an alias such as `#styled-system/css`.
-const pandaCssSource = /styled-system\/css$/u;
+// Projects also use an alias, such as `#styled-system/css`, or a module inside the generated
+// directory, such as `styled-system/css/index.js`.
+const pandaCssSource = /styled-system\/css(?:\/[\w.]+)?$/u;
 
 // The value of these keys picks which CSS properties they set, so two values need not compete.
 const bundleKeys: Readonly<Record<string, true>> = {

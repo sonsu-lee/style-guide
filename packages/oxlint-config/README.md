@@ -392,7 +392,7 @@ For a component that also takes Panda style props, list those props with `props:
 - A spread that Panda cannot read, such as `css({ ...props.styles })`, gets no CSS and no report.
 - `file-not-included` also reports a file that only calls `token()`, and inline comments do not turn it off. Add the file to `include`.
 - Plain token names are checked only for colors, so `fontSize: 'xll'` passes. `strictTokens: true` in the Panda config makes it a type error.
-- `sonsu-lee/no-panda-class-conflict` only follows imports from a path that ends in `styled-system/css`.
+- `sonsu-lee/no-panda-class-conflict` only follows imports from a path that ends in `styled-system/css` or from a module in that folder.
 - Styles inside `panda.config` and config recipes are not checked. `panda doctor --max-warnings 0` catches some mistakes there, such as an unknown condition, but not a mistyped token in a recipe.
 - List the run-time variants of a config recipe in `staticCss`, and do not pass its `raw()` to `css()`: lint does not catch either mistake reliably.
 - In `panda.config.ts`, add your own types to the `value` parameter of a utility's `transform` and to both parameters of a pattern's `transform`. Without them, the values are `any`, which `typescript/no-unsafe-assignment` reports.

@@ -136,10 +136,13 @@ ruleTester.run('no-panda-class-conflict', noPandaClassConflict, {
       name: 'skips recipe styles that a variant sets or replaces',
       code: withPanda(`
         const button = cva({
-          base: { px: '4' },
-          variants: { size: { sm: { px: '2', h: '8' }, lg: { h: '10' } } },
+          base: { px: '4', gap: '1', bg: 'red.500' },
+          variants: {
+            size: { sm: { gap: '2', h: '8' }, lg: { px: '6', h: '10' } },
+            tone: { quiet: { bg: 'gray.100' } },
+          },
         });
-        cx(button({ size: 'sm' }), css({ px: '3', h: '12' }));
+        cx(button({ size: 'lg' }), css({ px: '3', gap: '3', h: '12', bg: 'orange.500' }));
       `),
     },
     {
@@ -223,6 +226,17 @@ ruleTester.run('no-panda-class-conflict', noPandaClassConflict, {
       `),
     },
     {
+      name: 'reads the constant from the closest scope',
+      code: withPanda(`
+        const base = css({ color: 'red.500' });
+        const Card = ({ base }) => cx(base, css({ color: 'blue.500' }));
+        const Badge = () => {
+          const base = css({ px: '4' });
+          return cx(base, css({ color: 'blue.500' }));
+        };
+      `),
+    },
+    {
       name: 'stops at constants that refer to each other',
       code: withPanda(`
         const first = cx(second);
@@ -238,8 +252,9 @@ ruleTester.run('no-panda-class-conflict', noPandaClassConflict, {
       code: withPanda(`
         cx(css({ color: 'blue.500' }), css({ color: 'amber.500' }));
         cx(css({ color: 'blue.500' }), css({ px: '4' }), css({ color: 'amber.500' }));
+        cx(css({ px: '4' }), css({ color: 'blue.500' }), css({ color: 'amber.500' }));
       `),
-      errors: [conflict('color'), conflict('color')],
+      errors: [conflict('color'), conflict('color'), conflict('color')],
     },
     {
       name: 'overrides a constant with a conditional class',
@@ -254,6 +269,16 @@ ruleTester.run('no-panda-class-conflict', noPandaClassConflict, {
       code: withPanda(`
         const Card = () => cx(base, css({ color: 'blue.500' }));
         const base = css({ color: 'red.500' });
+      `),
+      errors: [conflict('color')],
+    },
+    {
+      name: 'uses a constant declared inside a component',
+      code: withPanda(`
+        const Card = () => {
+          const base = css({ color: 'red.500' });
+          return cx(base, css({ color: 'blue.500' }));
+        };
       `),
       errors: [conflict('color')],
     },
@@ -308,6 +333,15 @@ ruleTester.run('no-panda-class-conflict', noPandaClassConflict, {
       code: `
         import { css as pandaCss, cx as join } from '#styled-system/css';
         join(pandaCss({ color: 'red.500' }), pandaCss({ color: 'blue.500' }));
+      `,
+      errors: [conflict('color')],
+    },
+    {
+      name: 'imports modules inside the generated directory',
+      code: `
+        import { css } from '#styled-system/css/index.js';
+        import { cx } from 'styled-system/css/cx';
+        cx(css({ color: 'red.500' }), css({ color: 'blue.500' }));
       `,
       errors: [conflict('color')],
     },

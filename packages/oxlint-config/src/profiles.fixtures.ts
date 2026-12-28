@@ -115,6 +115,24 @@ export const fixtures: Record<string, string> = {
     'export function reset(value: number): number {\n  value = 1;\n  return value;\n}\n',
   'policy/param-property.ts':
     'export function reset(target: { count: number }): void {\n  target.count = 0;\n}\n',
+  'policy/empty-catch.js': 'export function load(read) {\n  try {\n    read();\n  } catch {}\n}\n',
+  'policy/empty-branch.js': 'export function check(isReady) {\n  if (isReady) {\n  }\n}\n',
+  // Blocks that contain a comment, and functions with an empty body.
+  'policy/empty-allowed.js': [
+    'export function load(read) {',
+    '  try {',
+    '    read();',
+    '  } catch {',
+    '    // The cache is optional.',
+    '  }',
+    '  while (read()) {',
+    '    // `read` advances the cursor.',
+    '  }',
+    '}',
+    'export function noop() {}',
+    'export const ignore = () => {};',
+    '',
+  ].join('\n'),
   // `no-param-reassign` alone reports the destructured prop, `react/immutability` alone reports
   // the property write, and both report the parameter that an Effect reads.
   'policy/react-params/label.tsx':

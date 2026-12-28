@@ -317,6 +317,19 @@ describe('preset profiles', () => {
     expect(lint(preset({ typeAware: false }), 'policy/param-property.ts')).toEqual([]);
   });
 
+  it.each([{ typescript: false }, { typeAware: false }])(
+    'reports empty blocks but not commented blocks or empty functions with %o',
+    (options) => {
+      expect(lint(preset(options), 'policy/empty-catch.js')).toEqual([
+        'policy/empty-catch.js eslint(no-empty)',
+      ]);
+      expect(lint(preset(options), 'policy/empty-branch.js')).toEqual([
+        'policy/empty-branch.js eslint(no-empty)',
+      ]);
+      expect(lint(preset(options), 'policy/empty-allowed.js')).toEqual([]);
+    },
+  );
+
   it('needs both no-param-reassign and react/immutability to cover React parameters', () => {
     expect(lint(preset({ react: true, typeAware: false }), 'policy/react-params')).toEqual([
       'policy/react-params/label.tsx eslint(no-param-reassign)',

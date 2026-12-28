@@ -70,10 +70,11 @@ jobs:
       - name: Test
         run: pnpm test
 
-  # The `oxlint` peer range is a promise to consumers, so the oldest supported
-  # version and the newest tested one each run the profile tests. Oxlint,
-  # `@oxlint/plugins`, and `oxlint-tsgolint` are pinned together: a JS plugin is
-  # still alpha, and Oxlint hands the type-aware rules to a matching tsgolint.
+  # The `oxlint` peer range is a promise to consumers, so the oldest supported version and a later
+  # one each run the profile tests. `oxlint-tsgolint` is pinned with Oxlint, which hands the
+  # type-aware rules to a matching tsgolint. `@oxlint/plugins` stays at the locked version, because
+  # the published plugin depends on the catalog range and a project with an older Oxlint gets a
+  # version from that range too.
   oxlint-versions:
     needs: changes
     # For the reason given on `verify`.
@@ -84,10 +85,8 @@ jobs:
       matrix:
         include:
           - oxlint: 1.90.0
-            plugins: 1.90.0
             tsgolint: 7.0.2005
           - oxlint: 1.95.0
-            plugins: 1.95.0
             tsgolint: 7.0.2009
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,9 +109,8 @@ jobs:
         run: |
           pnpm --filter @sonsu-lee/oxlint-config add --save-dev \
             oxlint@${{ matrix.oxlint }} oxlint-tsgolint@${{ matrix.tsgolint }}
-          pnpm --filter @sonsu-lee/oxlint-plugin add @oxlint/plugins@${{ matrix.plugins }}
 
-      # The plugin is rebuilt because `@oxlint/plugins` may have changed.
+      # The preset loads the built plugin.
       - name: Build
         run: pnpm build
 

@@ -34,7 +34,7 @@ jobs:
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-          # The `verify` job in ci.yml saves the same store.
+          # The `test` job in ci.yml saves the same store.
           save-cache: false
           install: false
 
@@ -50,8 +50,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec commitlint --verbose --from "origin/$BASE_REF" --to "$HEAD_SHA"
 
-      # The `verify` job in ci.yml skips a documentation-only change, and
-      # Markdown is the only file type it would have checked: oxfmt formats it.
+      # The jobs in ci.yml skip a documentation-only change, and Markdown is
+      # the only file type they would have checked: oxfmt formats it.
       # This job runs for every pull request, so the check lives here.
       - name: Check formatting
         run: pnpm format:check

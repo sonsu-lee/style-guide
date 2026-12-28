@@ -38,7 +38,7 @@ prek runs `pre-push` once per push, for the first ref with new commits. It does 
 
 Hooks can be skipped, so CI checks every pull request again in the `conventions` job of `.github/workflows/pull-request.yml`: the head branch name, every commit that the base branch does not have yet, the formatting of every file with `pnpm format:check`, and the title. Editing the title or the base branch re-runs the job. A squash merge uses the title as the commit subject and appends ` (#<number>)`, so the title must pass the commit message rules both on its own and with that suffix. The title limit is 72 characters minus the suffix length: 65 with the current three-digit numbers (` (#NNN)`).
 
-The `verify` job of `.github/workflows/ci.yml` builds, typechecks, lints, and tests every pull request, except one that changes nothing but documentation: `scripts/check-docs-only.sh` treats a change as documentation-only when every changed file is Markdown or under `docs/`, and the job skips that change. Formatting still runs, in the `conventions` job.
+The `typecheck`, `lint`, `test`, and `oxlint-compatibility` jobs of `.github/workflows/ci.yml` check every pull request, except one that changes nothing but documentation: `scripts/check-docs-only.sh` treats a change as documentation-only when every changed file is Markdown or under `docs/`, and the jobs skip that change. The `verify` job, which `main` requires, fails when any of them fails or is skipped for another reason. Formatting still runs, in the `conventions` job.
 
 Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) with the rules in `commitlint.config.js`:
 

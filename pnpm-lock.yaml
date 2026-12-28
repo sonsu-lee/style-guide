@@ -452,12 +452,9 @@ importers:
 
   packages/stylelint-config:
     dependencies:
-      postcss-html:
-        specifier: 2.0.1
-        version: 2.0.1(postcss@8.5.35)
-      stylelint-config-html:
-        specifier: 2.0.0
-        version: 2.0.0(postcss-html@2.0.1(postcss@8.5.35))(stylelint@18.3.0)
+      postcss:
+        specifier: ^8.5.0
+        version: 8.5.35
       stylelint-config-recommended:
         specifier: 19.1.0
         version: 19.1.0(stylelint@18.3.0)
@@ -474,6 +471,9 @@ importers:
       oxlint-tsgolint:
         specifier: 'catalog:'
         version: 7.1.2000
+      postcss-html:
+        specifier: 2.0.1
+        version: 2.0.1(postcss@8.5.35)
       stylelint:
         specifier: 18.3.0
         version: 18.3.0
@@ -3014,13 +3014,6 @@ packages:
       babel-plugin-macros:
         optional: true
 
-  stylelint-config-html@2.0.0:
-    resolution: {integrity: sha512-Lk1NPEdUxzHkPv3ehktjpiOk4MPaqQ3H8fkvhxdWlQpaZCm9ze0SoMbRQLqkUxEMfPE1G9/x968uxm/+d2njoA==}
-    engines: {node: ^22.12 || >=24}
-    peerDependencies:
-      postcss-html: ^2.0.0
-      stylelint: '>=16.0.0'
-
   stylelint-config-recommended@19.1.0:
     resolution: {integrity: sha512-DurXBzvz2cmVX2rM1JMDCbPIq+MRKhIPY743lFk1DjUoyx7giLfN+HR8Hilw+kE2nE5blaXhVf66edvQGnLdwA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -5266,11 +5259,6 @@ snapshots:
     dependencies:
       client-only: 0.0.1
       react: 19.3.1
-
-  stylelint-config-html@2.0.0(postcss-html@2.0.1(postcss@8.5.35))(stylelint@18.3.0):
-    dependencies:
-      postcss-html: 2.0.1(postcss@8.5.35)
-      stylelint: 18.3.0
 
   stylelint-config-recommended@19.1.0(stylelint@18.3.0):
     dependencies:

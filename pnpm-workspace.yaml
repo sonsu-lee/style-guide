@@ -21,6 +21,8 @@ lockfile:
 # (https://github.com/ota-meshi/postcss-html/pull/176). Remove this override when, without it, every
 # domutils entry in pnpm-lock.yaml is 4.1.0 or later and `pnpm audit --audit-level=high` passes.
 # Moving to htmlparser2 12 alone is not enough: it also accepts domutils 4.0.2, which is vulnerable.
+# Then also stop bundling postcss-html, which packages/stylelint-config/tsdown.config.ts does only
+# because this override does not reach the projects that install the preset.
 overrides:
   htmlparser2@9>domutils: ^4.1.0
 

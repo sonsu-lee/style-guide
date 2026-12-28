@@ -154,7 +154,7 @@ Each app under `apps/` runs the preset, or the ESLint Astro subpath, against a s
 
 ## Cross-cutting concerns
 
-- **Versions.** `oxlint`, `@oxlint/plugins`, and `oxlint-tsgolint` move together; all three come from the workspace catalog. All published packages share one version number.
+- **Versions.** `oxlint`, `@oxlint/plugins`, and `oxlint-tsgolint` move together; all three come from the workspace catalog. The published plugin depends on the catalog range of `@oxlint/plugins`, so a project with an older supported Oxlint gets a newer `@oxlint/plugins`; CI tests the older Oxlint versions with the locked one. All published packages share one version number.
 - **Breaking changes.** Enabling a rule or raising a severity changes users' results. Such changes bump the major version, or the minor version while in 0.x.
 - **TypeScript.** tsgolint ships its own TypeScript 7 compiler, so type-aware rules work in projects that install TypeScript 6. The ESLint packages use TypeScript 6 because typescript-eslint does not support TypeScript 7.
 - **Development toolchain.** Node.js is pinned by `.node-version` and `devEngines.runtime`; pnpm by `packageManager`. Tool-specific files such as `mise.toml` are not committed. Setup details are in [CONTRIBUTING.md](CONTRIBUTING.md#setup).

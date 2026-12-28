@@ -202,4 +202,24 @@ export const fixtures: Record<string, string> = {
   'policy/redeclare.js':
     'export function run() {\n  var count = 1;\n  var count = 2;\n  return count;\n}\n',
   'policy/useless-return.ts': 'export function noop() {\n  return;\n}\n',
+  'policy/cycle/a.ts': "import { b } from './b.js';\nexport const a = (): unknown => b;\n",
+  'policy/cycle/b.ts': "import { a } from './a.js';\nexport const b = (): unknown => a;\n",
+  'policy/type-cycle/a.ts': "import type { B } from './b.js';\nexport interface A {\n  b?: B;\n}\n",
+  'policy/type-cycle/b.ts': "import type { A } from './a.js';\nexport interface B {\n  a?: A;\n}\n",
+  // Import shapes that other rules of the `import` plugin reject. `client.js` exports the same API
+  // as default and by name.
+  'policy/imports/client.js':
+    'export const setup = () => 1;\nexport const client = { setup };\nexport default client;\n',
+  'policy/imports/allowed.js': [
+    "import './styles.css';",
+    "import logo from '/logo.svg';",
+    "import client from './client.js';",
+    "import * as api from './client.js';",
+    'export const started = [logo, client.setup()];',
+    'export const pick = (name) => api[name];',
+    '',
+  ].join('\n'),
+  'policy/import-overlap/empty.js': "import {} from './self.js';\n",
+  'policy/import-overlap/self.js':
+    "import * as self from './self.js';\nexport const read = () => self;\n",
 };

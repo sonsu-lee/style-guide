@@ -71,6 +71,7 @@ An extended config with `plugins: []` adds nothing. ESLint core rules stayed ava
 - Restricting `useEffect` from `react` with `paths: [{ name: 'react', importNames: ['useEffect'] }]` also reports `import * as React`, at the import rather than the call. A call-specific `oxlint-disable-next-line` with a reason still suppresses the rule at that call. Import boundaries can instead use `paths`, `patterns[].group`, messages and a folder override. (experiment)
 - `patterns[].group` uses `fast_glob`, where `*` does not cross `/`: `@/features/*/internal/*` misses `internal` itself and nested folders. List `@/features/*/internal` and `@/features/*/internal/**` together. (experiment)
 - `nextjs/no-img-element` reports `next(no-img-element)`. JSON diagnostics give a cwd-relative `filename`, `code`, `severity` (`warning` or `error`) and one-based `labels[0].span.line`. Warnings alone exit 0, or 1 with `--max-warnings 0`. (experiment)
+- `import/no-cycle` reports every import on a cycle, including cycles through `export * from`, tsconfig `paths` aliases, and a module that imports itself. It does not report cycles made only of `import type` or inline `type` specifiers, or cycles closed by `import()` or `require()`. Type imports without the `type` keyword do report. Checked on 2026-12-28 with oxlint 1.90.0 and 1.99.0. (experiment)
 
 ## JS plugins
 

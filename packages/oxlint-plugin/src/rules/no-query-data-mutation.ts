@@ -1,5 +1,6 @@
 import type { Context, ESTree, Rule, Scope } from '@oxlint/plugins';
 
+import { constInitializer } from '../utils/const-initializer.ts';
 import { unwrapExpression } from '../utils/expression-wrappers.ts';
 import { importedName } from '../utils/imported-name.ts';
 
@@ -34,6 +35,11 @@ const mutators: Readonly<Record<string, true>> = {
   clear: true,
 };
 
+const updaterMethods: Readonly<Record<string, true>> = {
+  setQueryData: true,
+  setQueriesData: true,
+};
+
 type Binding = NonNullable<ReturnType<Scope['set']['get']>>;
 type Kind = 'data' | 'result';
 
@@ -55,7 +61,7 @@ function isDataProperty(member: Extract<ESTree.Node, { type: 'MemberExpression' 
   return member.property.type === 'Identifier' && member.property.name === 'data';
 }
 
-function mutatorName(member: Extract<ESTree.Node, { type: 'MemberExpression' }>): string | null {
+function memberName(member: Extract<ESTree.Node, { type: 'MemberExpression' }>): string | null {
   if (!member.computed) {
     if (member.property.type === 'Identifier') return member.property.name;
     return null;
@@ -77,10 +83,10 @@ function isObjectAssign(callee: ESTree.Node): boolean {
   );
 }
 
-function queryHookName(context: Context, callee: ESTree.Expression): string | null {
+function queryImportName(context: Context, node: ESTree.Expression): string | null {
   for (const source of querySources) {
-    const name = importedName(context, callee, source);
-    if (name !== null && Object.hasOwn(queryHooks, name)) return name;
+    const name = importedName(context, node, source);
+    if (name !== null) return name;
   }
   return null;
 }
@@ -89,7 +95,7 @@ export const noQueryDataMutation: Rule = {
   meta: {
     type: 'problem',
     docs: {
-      description: 'Disallow mutating data returned by a TanStack Query hook',
+      description: 'Disallow mutating data cached by TanStack Query',
       url: 'https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-query-data-mutation.md',
     },
     messages: {
@@ -112,6 +118,39 @@ export const noQueryDataMutation: Rule = {
       return null;
     }
 
+    function isAnnotatedClient(binding: Binding): boolean {
+      const name = binding.defs[0]?.name;
+      if (name?.type !== 'Identifier') return false;
+      const annotation = name.typeAnnotation?.typeAnnotation;
+      return (
+        annotation?.type === 'TSTypeReference' &&
+        annotation.typeName.type === 'Identifier' &&
+        queryImportName(context, annotation.typeName) === 'QueryClient'
+      );
+    }
+
+    // Resolves from the declaration, so a client declared below its use is still recognized.
+    function isQueryClient(node: ESTree.Node): boolean {
+      const visited = new Set<Binding>();
+      let current = unwrap(node);
+      while (current.type === 'Identifier') {
+        const binding = variableOf(current);
+        if (!binding || visited.has(binding)) return false;
+        visited.add(binding);
+        if (isAnnotatedClient(binding)) return true;
+        const initializer = constInitializer(context, current);
+        if (!initializer) return false;
+        current = unwrap(initializer);
+      }
+      if (current.type === 'NewExpression') {
+        return queryImportName(context, current.callee) === 'QueryClient';
+      }
+      return (
+        current.type === 'CallExpression' &&
+        queryImportName(context, current.callee) === 'useQueryClient'
+      );
+    }
+
     function mark(pattern: ESTree.Node, kind: Kind): void {
       if (pattern.type === 'Identifier') {
         const binding = variableOf(pattern);
@@ -123,7 +162,8 @@ export const noQueryDataMutation: Rule = {
         return;
       }
       if (pattern.type === 'RestElement') {
-        mark(pattern.argument, kind);
+        // Rest creates a new object, so writing to it leaves the cached object unchanged.
+        if (kind === 'result') mark(pattern.argument, kind);
         return;
       }
       if (pattern.type === 'ArrayPattern') {
@@ -137,7 +177,7 @@ export const noQueryDataMutation: Rule = {
       //    cached classification for every member.
       for (const property of pattern.properties) {
         if (property.type === 'RestElement') {
-          mark(property.argument, kind);
+          mark(property, kind);
           continue;
         }
         if (property.type !== 'Property' || property.computed) continue;
@@ -158,9 +198,9 @@ export const noQueryDataMutation: Rule = {
         const binding = variableOf(expression);
         return binding !== null && kinds.get(binding) === 'result';
       }
-      return (
-        expression.type === 'CallExpression' && queryHookName(context, expression.callee) !== null
-      );
+      if (expression.type !== 'CallExpression') return false;
+      const name = queryImportName(context, expression.callee);
+      return name !== null && Object.hasOwn(queryHooks, name);
     }
 
     function isQueryData(node: ESTree.Node): boolean {
@@ -168,6 +208,14 @@ export const noQueryDataMutation: Rule = {
       if (expression.type === 'Identifier') {
         const binding = variableOf(expression);
         return binding !== null && kinds.get(binding) === 'data';
+      }
+      if (expression.type === 'CallExpression') {
+        const callee = unwrap(expression.callee);
+        return (
+          callee.type === 'MemberExpression' &&
+          memberName(callee) === 'getQueryData' &&
+          isQueryClient(callee.object)
+        );
       }
       if (expression.type !== 'MemberExpression') return false;
       // 2. `query.data` is the cached value; a chain below it still points at that value.
@@ -226,9 +274,22 @@ export const noQueryDataMutation: Rule = {
         if (callee.type === 'CallExpression') return;
         // 5. A mutating method on cached data changes the shared object in place.
         if (callee.type === 'MemberExpression') {
-          const name = mutatorName(callee);
+          const name = memberName(callee);
           if (name !== null && Object.hasOwn(mutators, name)) {
             check(node, callee.object);
+            return;
+          }
+          // An inline updater receives the cached object. Mark it before its body is visited.
+          if (name !== null && Object.hasOwn(updaterMethods, name)) {
+            const [, updater] = node.arguments;
+            if (
+              updater?.type !== 'ArrowFunctionExpression' &&
+              updater?.type !== 'FunctionExpression'
+            )
+              return;
+            const [old] = updater.params;
+            if (!old || old.type === 'RestElement') return;
+            if (isQueryClient(callee.object)) mark(old, 'data');
             return;
           }
         }

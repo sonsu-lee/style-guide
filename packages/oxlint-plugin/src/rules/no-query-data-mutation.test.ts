@@ -19,8 +19,117 @@ function withQuery(code: string): string {
   return `${query}\n${code}`;
 }
 
+function withClient(code: string): string {
+  return `
+    import { QueryClient, useQueryClient } from '@tanstack/react-query';
+    interface Order { items: string[]; total: number }
+    declare const item: string;
+    ${code}
+  `;
+}
+
 ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
   valid: [
+    {
+      name: 'allows an updater that returns a new value',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueryData<Order>(['order'], (old) => old && { ...old, items: [...old.items, item] });
+      `),
+    },
+    {
+      name: 'allows an updater that changes a clone',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueryData<Order>(['order'], (old) => {
+          const next = structuredClone(old);
+          next?.items.push(item);
+          return next;
+        });
+        client.setQueryData<Order>(['order'], (old) => {
+          old = structuredClone(old);
+          old?.items.push(item);
+          return old;
+        });
+      `),
+    },
+    {
+      name: 'allows changing a rest copy of cached data',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueryData(['order'], ({ items, ...rest }) => {
+          rest.total = 0;
+          return { ...rest, items };
+        });
+        client.setQueryData(['items'], ([, ...others]) => { others.push(item); return others; });
+      `),
+    },
+    {
+      name: 'allows an updater that calls a mutator on a new object',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueryData(['items'], (old) => [...old].sort());
+        client.setQueryData(['ids'], (old) => new Set(old).add(item));
+        client.setQueryData(['order'], { items: [item], total: 0 });
+      `),
+    },
+    {
+      name: 'allows changing an Immer draft',
+      code: withClient(`
+        import { produce } from 'immer';
+        const client = new QueryClient();
+        client.setQueryData(['order'], produce((draft) => { draft.items.push(item); }));
+        client.setQueryData(['order'], (old) => produce(old, (draft) => { draft.items.push(item); }));
+      `),
+    },
+    {
+      name: 'allows copying data read from a client',
+      code: withClient(`
+        const client = new QueryClient();
+        const order = client.getQueryData<Order>(['order']);
+        const items = [...(order?.items ?? [])];
+        items.push(item);
+      `),
+    },
+    {
+      name: 'ignores an unrelated object with the same methods',
+      code: withClient(`
+        class Store {
+          setQueryData(key: string[], updater: (old: Order) => Order) {}
+          getQueryData(key: string[]): Order { return { items: [], total: 0 }; }
+        }
+        const store = new Store();
+        store.setQueryData(['order'], (old) => { old.items.push(item); return old; });
+        store.getQueryData(['order']).items.push(item);
+        function update(client: Store) { client.getQueryData(['order']).total = 0; }
+      `),
+    },
+    {
+      name: 'ignores a QueryClient that TanStack Query does not export',
+      code: `
+        import { QueryClient } from './query-client';
+        const client = new QueryClient();
+        client.getQueryData(['order']).items.push('a');
+        function update(other: QueryClient) { other.getQueryData(['order']).items.push('a'); }
+      `,
+    },
+    {
+      name: 'ignores a parameter that shadows a client',
+      code: withClient(`
+        const client = new QueryClient();
+        function update(client: { getQueryData(key: string[]): Order }) {
+          client.getQueryData(['order']).items.push(item);
+        }
+      `),
+    },
+    {
+      name: 'stops at clients initialized from each other',
+      code: withClient(`
+        const first = second;
+        const second = first;
+        first.getQueryData(['order']).items.push(item);
+      `),
+    },
     {
       name: 'reads query data',
       code: withQuery(`
@@ -123,6 +232,122 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
     },
   ],
   invalid: [
+    {
+      name: 'reports an updater that mutates and returns the cached object',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueryData<Order>(['order'], (old) => {
+          old?.items.push(item);
+          return old;
+        });
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports a mutating updater that returns a shallow copy',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueryData<Order>(['order'], function (old) {
+          old.items.push(item);
+          return { ...old };
+        });
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports a mutating setQueriesData updater',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueriesData<Order>({ queryKey: ['order'] }, (old) => {
+          old.total = 0;
+          return old;
+        });
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports destructured and aliased updater data',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueryData(['order'], ({ items }) => { items.push(item); return { items }; });
+        client.setQueryData(['order'], (old) => {
+          const { items } = old;
+          items.sort();
+          return old;
+        });
+      `),
+      errors: [{ messageId: 'dataMutation' }, { messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports updater data with a default value and an optional client call',
+      code: withClient(`
+        function add(client?: QueryClient) {
+          client?.setQueryData(['order'], (old = { items: [], total: 0 }) => {
+            old.items.push(item);
+            return old;
+          });
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports data below a rest copy of a query result',
+      code: withQuery(`
+        function useOrder() {
+          const { status, ...rest } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          rest.data.items.push(item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports mutation of data read from a client',
+      code: withClient(`
+        const client = new QueryClient();
+        const order = client.getQueryData<Order>(['order']);
+        order?.items.push(item);
+        client.getQueryData<Order>(['order'])!.total = 0;
+        Object.assign(client.getQueryData<Order>(['order']), { total: 0 });
+      `),
+      errors: [
+        { messageId: 'dataMutation' },
+        { messageId: 'dataMutation' },
+        { messageId: 'dataMutation' },
+      ],
+    },
+    {
+      name: 'recognizes useQueryClient and its aliases',
+      code: withClient(`
+        function useAdd() {
+          const client = useQueryClient();
+          const cache = client;
+          return () => cache.getQueryData<Order>(['order'])?.items.push(item);
+        }
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'recognizes a parameter annotated with an imported QueryClient type',
+      code: `
+        import type { QueryClient } from '@tanstack/react-query';
+        function add(client: QueryClient, item: string) {
+          const order = client.getQueryData<{ items: string[] }>(['order']);
+          order?.items.push(item);
+        }
+      `,
+      errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'recognizes a client declared after the function that uses it',
+      code: withClient(`
+        function add() {
+          const order = client.getQueryData<Order>(['order']);
+          order?.items.push(item);
+        }
+        const client = new QueryClient();
+      `),
+      errors: [{ messageId: 'dataMutation' }],
+    },
     {
       name: 'reports a mutating array method on query data',
       code: withQuery(`

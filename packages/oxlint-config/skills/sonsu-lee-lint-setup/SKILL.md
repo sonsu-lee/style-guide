@@ -103,13 +103,21 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 ## Verify
 
 1. Wire the selected commands into the consumer's lint scripts and CI: `oxlint`, `eslint src` (substitute the actual paths), and Stylelint with the quoted glob `"**/*.{css,astro}"` on 0.2.0+ or `"**/*.css"` before it.
-2. Create temporary canaries inside the paths those scripts lint:
-   - Type-aware Oxlint: `Promise.resolve('canary');` in a TypeScript file must trigger `typescript(no-floating-promises)`.
-   - Any Oxlint configuration: a ternary such as `flag ? 1 : 0` must trigger `no-ternary`.
-   - Typed ESLint: `await Promise.resolve('canary').catch(() => {});` in a TypeScript module or Astro frontmatter must trigger `sonsu-lee-eslint/no-ignored-rejection`.
-   - Untyped Astro: `<div set:html={"<b>"} />` must trigger `astro/no-set-html-directive`.
-   - Stylelint: `.lint-canary { colr: red; }` in CSS or (on 0.2.0+) in an Astro `<style>` block must trigger `property-no-unknown`.
-3. Run each linter separately with its intended arguments. Check the expected diagnostic, not just the exit code, and confirm Oxlint ignores Astro components. Delete all canaries even on failure, then run the normal scripts and report project findings separately from setup failures.
+2. Choose a canary file path inside the paths those scripts lint, and one rule per check that applies to the setup. Start with the default rule:
+
+   | Check | Default canary | Default rule | If that rule is off |
+   | --- | --- | --- | --- |
+   | Oxlint preset | `flag ? 1 : 0` | `no-ternary` | A rule that the preset enables but Oxlint's own defaults do not, such as `no-var` |
+   | Type-aware Oxlint, in a TypeScript file | `Promise.resolve('canary');` | `typescript/no-floating-promises` | Another type-aware rule, such as `typescript/await-thenable` |
+   | Typed ESLint, in a TypeScript module or Astro frontmatter | `await Promise.resolve('canary').catch(() => {});` | `sonsu-lee-eslint/no-ignored-rejection` | Another `sonsu-lee-eslint` rule |
+   | Untyped Astro | `<div set:html={"<b>"} />` | `astro/no-set-html-directive` | Another `astro` rule, such as `astro/no-conflict-set-directives` |
+   | Stylelint, in CSS or (on 0.2.0+) an Astro `<style>` block | `.lint-canary { colr: red; }` | `property-no-unknown` | Another rule, such as `declaration-property-value-no-unknown` |
+
+3. Before creating the canaries, check that each rule is enabled for its canary path, because project overrides can turn it off. Use another rule only when the project's own config turns the default rule off. If a rule is off or missing for any other reason, the preset may not be loaded: treat it as a setup failure. Do not turn a project-disabled rule back on to make a canary report. If the project turns off every rule for a check, skip that check and report it as not verified.
+   - `oxlint --print-config`, with the script's `-c` if it has one: `allow` means off. The output does not merge `overrides`, so apply the entries that match the canary path in order.
+   - `eslint --print-config <path>`: severity `0` means off.
+   - `stylelint --print-config <path>`: `null` or a missing rule means off.
+4. Create the canaries and run each linter separately with its intended arguments. Check the diagnostic of the chosen rule, not just the exit code, and confirm Oxlint ignores Astro components. Delete all canaries even on failure, then run the normal scripts and report project findings separately from setup failures.
 
 ## Read more
 

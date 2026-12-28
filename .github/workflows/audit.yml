@@ -1,4 +1,4 @@
-name: Audit
+name: Dependency Audit
 
 # Renovate raises immediate security PRs for direct dependencies, but transitive
 # advisories otherwise wait for weekly lockfile maintenance. This workflow runs

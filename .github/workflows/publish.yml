@@ -15,7 +15,7 @@ permissions: {}
 jobs:
   # Most pushes that change a manifest only update dependencies. Everything that can stop a release
   # without a build is checked here, before the registry is touched.
-  check:
+  check-release:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -55,8 +55,8 @@ jobs:
           echo "notes=$(printf '%s' "$notes" | jq -Rs .)" >> "$GITHUB_OUTPUT"
 
   publish:
-    needs: check
-    if: needs.check.outputs.version != ''
+    needs: check-release
+    if: needs.check-release.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -83,7 +83,7 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      # Typecheck reads built declarations, and the tarballs carry `dist`.
+      # The tests load the built code, and the tarballs carry `dist`.
       - name: Build
         run: pnpm build
 
@@ -108,8 +108,8 @@ jobs:
         run: pnpm -r publish --access public --provenance --no-git-checks
 
   # A separate job, so that the build and the tests never run with write access to the repository.
-  release:
-    needs: [check, publish]
+  github-release:
+    needs: [check-release, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -119,8 +119,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: v${{ needs.check.outputs.version }}
-          NOTES: ${{ fromJSON(needs.check.outputs.notes) }}
+          TAG: v${{ needs.check-release.outputs.version }}
+          NOTES: ${{ fromJSON(needs.check-release.outputs.notes) }}
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "The release $TAG already exists."

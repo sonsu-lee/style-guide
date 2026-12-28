@@ -1,4 +1,4 @@
-name: Pull request
+name: Pull Request
 
 on:
   pull_request:
@@ -25,7 +25,7 @@ jobs:
       # failure stops the job: a branch name cannot be fixed by a push,
       # commits need a force-push, formatting a push, and the title only an
       # edit.
-      - name: Branch name
+      - name: Check branch name
         env:
           HEAD_REF: ${{ github.head_ref }}
         run: sh scripts/check-branch-name.sh "$HEAD_REF"
@@ -44,7 +44,7 @@ jobs:
       # The range starts at the base branch as fetched now:
       # pull_request.base.sha is not kept current and could put base commits
       # that the PR merged in or rebased onto into the range.
-      - name: Commit messages
+      - name: Check commit messages
         env:
           BASE_REF: ${{ github.base_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -53,7 +53,7 @@ jobs:
       # The `verify` job in ci.yml skips a documentation-only change, and
       # Markdown is the only file type it would have checked: oxfmt formats it.
       # This job runs for every pull request, so the check lives here.
-      - name: Format
+      - name: Check formatting
         run: pnpm format:check
 
       # A squash merge uses the title as the commit subject and appends
@@ -61,7 +61,7 @@ jobs:
       # trailing period, then with the suffix, so the subject on main stays
       # within the header length limit. `commitlint.title.config.js` drops the
       # default ignores, which only exist for messages Git writes.
-      - name: Title
+      - name: Check title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

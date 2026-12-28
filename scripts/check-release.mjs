@@ -1,6 +1,6 @@
 // Prints `version=<version>` when a push to main raised the version of the published packages, and
-// nothing when it did not. The `check` job of publish.yml writes the result to its outputs. A raise
-// that cannot be released exits with 1, so nothing is published.
+// nothing when it did not. The `check-release` job of publish.yml writes the result to its outputs.
+// A raise that cannot be released exits with 1, so nothing is published.
 //
 // BASE and HEAD are commit SHAs: the previous and the current tip of the push.
 import { execFileSync } from 'node:child_process';

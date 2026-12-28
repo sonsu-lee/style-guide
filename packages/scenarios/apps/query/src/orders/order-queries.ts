@@ -2,6 +2,8 @@ import {
   infiniteQueryOptions,
   queryOptions,
   type UseSuspenseQueryResult,
+  useInfiniteQuery,
+  useQuery,
   useSuspenseQuery,
 } from '@tanstack/react-query';
 
@@ -73,6 +75,33 @@ export function useNarrowedSuspenseOrder(id: string) {
   if (order.isSuccess) {
     // expect: error sonsu-lee-eslint/no-query-rest-destructuring -- A narrowed suspense result still carries every field.
     const { data, ...rest } = order;
+    return { data, rest };
+  }
+  return null;
+}
+
+export function usePlaceholderOrder(id: string) {
+  const order = useQuery(orderDetailOptions(id));
+  if (order.isPlaceholderData) {
+    // expect: error sonsu-lee-eslint/no-query-rest-destructuring -- A placeholder result still carries every field.
+    const { data, ...rest } = order;
+    return { data, rest };
+  }
+  return null;
+}
+
+export function usePlaceholderOrders(status: OrderStatus) {
+  const orders = useInfiniteQuery(
+    infiniteQueryOptions({
+      queryKey: ['orders', status],
+      queryFn: () => fetchOrders(status),
+      initialPageParam: 1,
+      getNextPageParam: () => 2,
+    }),
+  );
+  if (orders.isPlaceholderData) {
+    // expect: error sonsu-lee-eslint/no-query-rest-destructuring -- An infinite placeholder result still carries every field.
+    const { data, ...rest } = orders;
     return { data, rest };
   }
   return null;

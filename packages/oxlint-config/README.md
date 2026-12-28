@@ -134,6 +134,24 @@ Excluded from the `import` plugin's `correctness` and `suspicious` rules (`off`)
 - `import/default`: TypeScript reports a missing default export, and an ES module that imports one fails to load.
 - `import/no-self-import`, `import/no-empty-named-blocks`: `import/no-cycle` and `unicorn/require-module-specifiers` report the same code.
 
+Fixing an `import/no-cycle` report: remove the cycle rather than suppressing the rule, even when the code follows a library's documentation.
+
+- **Shared value**: Move what both files need into a third file. For example, a `queryClient` exported from `main.tsx` and imported by a route belongs in its own file.
+- **TypeORM bidirectional relations**: Importing both entity classes can throw `Cannot access 'User' before initialization` in ES modules. TypeORM's `Relation<>` type avoids that error but keeps the cycle. Import the type and name the entity instead, as in [TypeORM's relations FAQ](https://github.com/typeorm/typeorm/blob/master/apps/website/docs/relations/6-relations-faq.md#avoid-circular-import-errors). The string must match the entity's class name, so do not minify class names.
+- **NestJS `forwardRef()`**: It defers the injection, not the import. Move the shared logic into a provider or module that both sides import; Nest also recommends restructuring.
+- **`export type * from`**: Oxlint reports cycles made of these even though they do not exist at runtime ([oxc#31459](https://github.com/oxc-project/oxc/issues/31459)). List the names instead: `export type { User } from './user.js'`.
+
+```ts
+// photo.entity.ts
+import type { User } from './user.entity.js';
+
+@Entity()
+export class Photo {
+  @ManyToOne('User', (user: User) => user.photos)
+  user: User;
+}
+```
+
 File-type exemptions, which apply with or without the `typescript` profile:
 
 - `**/*.{ts,tsx,mts,cts}`: `no-redeclare` is `off` because TypeScript catches true redeclarations and allows value+type merging (`const User = ...; type User = ...`), which the core rule rejects. JavaScript files keep the rule.

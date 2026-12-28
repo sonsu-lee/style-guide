@@ -1,36 +1,77 @@
 name: Publish
 
-# A release is a tag on `main`. The packages version together, so the tag has to
-# match every published package, and they are published as one set.
+# Merging a pull request that raises the version of the published packages releases that version.
+# The packages version together, so they are published as one set. A failed run can be run again:
+# each job skips what is already done.
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+    paths:
+      - packages/*/package.json
 
-permissions:
-  contents: read
-  # `--provenance` signs the tarballs with this run's OIDC identity; the
-  # registry auth itself uses the `NPM_TOKEN` secret.
-  id-token: write
+permissions: {}
 
 jobs:
-  publish:
+  # Most pushes that change a manifest only update dependencies. Everything that can stop a release
+  # without a build is checked here, before the registry is touched.
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The ancestry check below needs the commits between the tag and main.
+          # The script reads the manifests before the push, and the tags.
           fetch-depth: 0
 
-      # A release is a tag on `main`, but the `v*` trigger accepts any commit. Fail before
-      # publishing code that never reached main.
-      - name: Require the tag commit to be on main
+      - name: Check for a raised version
+        id: version
+        env:
+          BASE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: node scripts/check-release.mjs >> "$GITHUB_OUTPUT"
+
+      # The squash commit has the same text, but GitHub wraps it at 72 columns, which breaks tables.
+      # The notes are written as a JSON string because an output is a single line.
+      - name: Read the release notes from the pull request
+        id: notes
+        if: steps.version.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
-            echo "::error::$GITHUB_SHA is not on main. Delete the tag, tag the release commit on main, and push it again."
+          body=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].body')
+          notes=$(printf '%s\n' "$body" | tr -d '\r' |
+            awk '/^## / { in_notes = ($0 ~ /^## Release notes/); next } in_notes')
+          if [ -z "$notes" ]; then
+            echo "::error::The pull request has no '## Release notes' section. Add it and run this workflow again."
             exit 1
-          }
+          fi
+          echo "notes=$(printf '%s' "$notes" | jq -Rs .)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # `--provenance` signs the tarballs with this run's OIDC identity; the
+      # registry auth itself uses the `NPM_TOKEN` secret.
+      id-token: write
+    # The version published last becomes `latest` on npm, so two releases must not overlap. By
+    # default a third release would cancel the one that is waiting.
+    concurrency:
+      group: publish
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up pnpm
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
@@ -41,32 +82,6 @@ jobs:
 
       - name: Install
         run: pnpm install --frozen-lockfile
-
-      # A tag that disagrees with a package, or a release of 0.0.0, publishes
-      # versions nobody asked for. Fail before the registry is touched.
-      - name: Check the tag against the package versions
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          node --input-type=module -e '
-            import { readdirSync, readFileSync } from "node:fs";
-
-            const version = process.env.TAG.replace(/^v/, "");
-            if (version === "0.0.0") {
-              console.error("The packages are still at 0.0.0. Set a version and tag it.");
-              process.exit(1);
-            }
-            const published = readdirSync("packages")
-              .map((dir) => JSON.parse(readFileSync(`packages/${dir}/package.json`, "utf8")))
-              .filter((manifest) => manifest.private !== true);
-            const mismatched = published
-              .filter((manifest) => manifest.version !== version)
-              .map((manifest) => `${manifest.name} is at ${manifest.version}`);
-            if (mismatched.length > 0) {
-              console.error([...mismatched, `the tag is ${version}`].join("; "));
-              process.exit(1);
-            }
-          '
 
       # Typecheck reads built declarations, and the tarballs carry `dist`.
       - name: Build
@@ -88,5 +103,27 @@ jobs:
           fi
           echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" >> "$HOME/.npmrc"
 
+      # A recursive publish skips the packages whose version is already on npm.
       - name: Publish
         run: pnpm -r publish --access public --provenance --no-git-checks
+
+  # A separate job, so that the build and the tests never run with write access to the repository.
+  release:
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Creating the release also creates the tag when it does not exist.
+      - name: Create the tag and the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.check.outputs.version }}
+          NOTES: ${{ fromJSON(needs.check.outputs.notes) }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "The release $TAG already exists."
+            exit 0
+          fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES"

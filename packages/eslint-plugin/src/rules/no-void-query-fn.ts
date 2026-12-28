@@ -29,7 +29,7 @@ function returnTypes(type: Type): Type[] {
 function isIllegalReturn(checker: Checker, type: Type): boolean {
   const awaited = checker.getAwaitedType(type);
   if (!awaited) return false;
-  // A query function that sometimes resolves a value still hands `undefined` to the cache.
+  // A query function that only sometimes resolves `undefined` still fails the query when it does.
   if (awaited.isUnion()) return awaited.types.some((member) => isIllegalReturn(checker, member));
   const name = checker.typeToString(awaited);
   return name === 'void' || name === 'undefined';
@@ -48,7 +48,7 @@ export const noVoidQueryFn: TSESLint.RuleModule<MessageIds> = createRule({
     schema: [],
     messages: {
       voidReturn:
-        'This query function resolves without a value, so the cache stores `undefined`. Return the fetched data or throw.',
+        'This query function resolves without a value, so TanStack Query treats the query as failed. Return the fetched data or throw.',
     },
   },
   create(context) {

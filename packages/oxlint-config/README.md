@@ -143,17 +143,6 @@ Fixing an `import/no-cycle` report: remove the cycle rather than suppressing the
 - **NestJS `forwardRef()`**: It defers the injection, not the import. Move the shared logic into a provider or module that both sides import; Nest also recommends restructuring.
 - **`export type * from`**: Oxlint reports cycles made of these even though they do not exist at runtime ([oxc#31459](https://github.com/oxc-project/oxc/issues/31459)). List the names instead: `export type { User } from './user.js'`.
 
-```ts
-// photo.entity.ts
-import type { User } from './user.entity.js';
-
-@Entity()
-export class Photo {
-  @ManyToOne('User', (user: User) => user.photos)
-  user: User;
-}
-```
-
 File-type exemptions, which apply with or without the `typescript` profile:
 
 - `**/*.{ts,tsx,mts,cts}`: `no-redeclare` is `off` because TypeScript catches true redeclarations and allows value+type merging (`const User = ...; type User = ...`), which the core rule rejects. JavaScript files keep the rule.

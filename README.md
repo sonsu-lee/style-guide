@@ -17,7 +17,7 @@ This repository publishes three linter layers across five npm packages. Config p
 
 | Package | Role |
 | --- | --- |
-| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | Oxlint root preset factory with 16 stack and runtime profiles (includes `@sonsu-lee/oxlint-plugin`) |
+| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | Oxlint root preset factory with 15 stack and runtime profiles (includes `@sonsu-lee/oxlint-plugin`) |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin/README.md) | Custom AST rules loaded by Oxlint as a JS plugin (also works in ESLint) |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config/README.md) | ESLint flat config for typed custom rules and Astro components (includes `@sonsu-lee/eslint-plugin`) |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin/README.md) | Type-aware custom rules (`no-ignored-rejection`, `no-query-rest-destructuring`, `no-void-query-fn`) |

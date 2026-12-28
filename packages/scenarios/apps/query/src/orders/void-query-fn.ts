@@ -6,7 +6,7 @@ export function useVoidOrder(id: string) {
   return useQuery(
     queryOptions({
       queryKey: ['order', id],
-      // expect: error sonsu-lee-eslint/no-void-query-fn -- The query succeeds without caching an order.
+      // expect: error sonsu-lee-eslint/no-void-query-fn -- The query fails instead of caching an order.
       queryFn: () => undefined,
     }),
   );

@@ -17,7 +17,7 @@ TypeScript プロジェクト向けの厳格な lint プリセットと自作ル
 
 | パッケージ | 役割 |
 | --- | --- |
-| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 16 種類のスタック・ランタイムプロファイルを備えた Oxlint ルート設定プリセット（`@sonsu-lee/oxlint-plugin` を同梱） |
+| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 15 種類のスタック・ランタイムプロファイルを備えた Oxlint ルート設定プリセット（`@sonsu-lee/oxlint-plugin` を同梱） |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin/README.md) | Oxlint の JS プラグインとして動く自作 AST ルール（ESLint でも利用可能） |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config/README.md) | 型情報を使う自作ルールと Astro コンポーネント向けの ESLint flat config（`@sonsu-lee/eslint-plugin` を同梱） |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin/README.md) | 型情報を使う自作ルール（`no-ignored-rejection`、`no-query-rest-destructuring`、`no-void-query-fn`） |

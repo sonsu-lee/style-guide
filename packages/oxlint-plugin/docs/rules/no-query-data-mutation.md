@@ -46,5 +46,6 @@ The rule has no options or autofix. Create a new value and write it through `set
 
 - It recognizes hooks imported from the TanStack Query packages. It does not follow a query result passed as a function argument, returned from another function, or stored on an object.
 - It does not track a binding assigned after its declaration (`let copy; copy = order;`). Reassigning a tracked local binding stops the rule from following it.
+- It does not follow the loop variable of `for...of`. In `for (const line of order.data.items) line.quantity = 0`, the write changes a cached object but is not reported.
 - It does not report custom wrappers that return cached data without calling a TanStack Query hook in the same file.
 - It reports mutating method names by receiver, like [`no-machine-context-mutation`](no-machine-context-mutation.md); a non-mutating method with the same name is also reported.

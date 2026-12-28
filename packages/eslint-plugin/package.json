@@ -1,6 +1,6 @@
 {
   "name": "@sonsu-lee/eslint-plugin",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Type-aware lint rules for ESLint",
   "license": "MIT",
   "repository": {

@@ -1,6 +1,6 @@
 {
   "name": "@sonsu-lee/eslint-config",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "ESLint preset for type-aware rules that cannot run in Oxlint",
   "license": "MIT",
   "repository": {

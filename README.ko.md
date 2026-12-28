@@ -17,7 +17,7 @@ TypeScript 프로젝트를 위한 엄격한 스택별 린트 프리셋과 커스
 
 | 패키지 | 역할 |
 | --- | --- |
-| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 16개 스택·런타임 프로필을 지원하는 Oxlint 루트 프리셋 팩토리 (`@sonsu-lee/oxlint-plugin` 포함) |
+| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | 15개 스택·런타임 프로필을 지원하는 Oxlint 루트 프리셋 팩토리 (`@sonsu-lee/oxlint-plugin` 포함) |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin/README.md) | Oxlint JS 플러그인으로 동작하는 커스텀 AST 규칙 (ESLint 호환) |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config/README.md) | 타입 기반 커스텀 규칙과 Astro 컴포넌트용 ESLint flat config (`@sonsu-lee/eslint-plugin` 포함) |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin/README.md) | 타입 기반 커스텀 규칙 (`no-ignored-rejection`, `no-query-rest-destructuring`, `no-void-query-fn`) |

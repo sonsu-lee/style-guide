@@ -145,12 +145,14 @@ Fixing an `import/no-cycle` report: remove the cycle rather than suppressing the
 
 ```ts
 // photo.entity.ts
+import { Entity, ManyToOne } from 'typeorm';
+
 import type { User } from './user.entity.js';
 
 @Entity()
 export class Photo {
   @ManyToOne('User', (user: User) => user.photos)
-  user: User;
+  user!: User;
 }
 ```
 

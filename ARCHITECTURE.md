@@ -76,7 +76,7 @@ Apply these criteria when admitting, removing, or relaxing a rule:
 Suppressions name the rule and give the reason on the same line:
 
 ```ts
-// oxlint-disable-next-line @tanstack/query/exhaustive-deps -- The key intentionally omits a value the query function does not read.
+// oxlint-disable-next-line sonsu-lee/no-action-only-route -- Only posted to through `fetcher.Form`, never navigated to.
 ```
 
 A suppression for an error rule without a listed exception in [lint exceptions](docs/reference/lint-exceptions.md) is a review finding. Context-dependent rules stay warnings or move to the project's own config rather than being promoted to errors.

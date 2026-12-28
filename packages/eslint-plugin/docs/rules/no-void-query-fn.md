@@ -33,4 +33,4 @@ The rule has no options or autofix. Return the fetched value or throw; a query f
 - It checks static object properties named `queryFn`, including quoted and computed string-literal keys. A computed identifier is ignored because its runtime value is unknown.
 - It does not inspect arguments or references passed through custom wrappers.
 - It does not resolve a function whose return type is `any` or `unknown`.
-- It does not report a `queryFn` that returns a thenable resolving to `never`; that function throws and the query fails instead of caching `undefined`.
+- It does not report a `queryFn` that returns a thenable resolving to `never`; that function throws, so it never resolves with `undefined`.

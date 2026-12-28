@@ -145,7 +145,15 @@ The workflow publishes nothing when the build or a test fails, when the publishe
 
 If a run fails, re-run its failed jobs in GitHub Actions: packages already on npm are skipped, and the missing parts are finished. Add missing release notes to the merged pull request's description before the re-run. A re-run uses the same commit, so if the release needs a code change, merge the fix and release it under a new version.
 
-Publishing needs an `NPM_TOKEN` repository secret with rights for the `@sonsu-lee` scope; the workflow fails before the registry is touched when it is missing. `--provenance` signs each tarball with the run's OIDC identity, which is why the job asks for `id-token: write`. npm's trusted publishing would remove the token, but pnpm 12 documents `--provenance` and not that exchange, so switching to it means publishing with the npm CLI. The published packages set `publishConfig.access` to `public`, so a publish by hand does not default a scoped package to restricted.
+Publishing uses npm's [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored. Each published package lists `publish.yml` in this repository as a trusted publisher on npm. The job requests `id-token: write` because pnpm exchanges the run's OIDC identity for a short-lived credential per package, and `--provenance` signs each tarball with the same identity. The published packages set `publishConfig.access` to `public` so scoped packages do not default to restricted on a manual publish.
+
+A package must be registered before the workflow can publish it: when it is new, when `publish.yml` is renamed, or when the repository moves. A new package must already exist on npm, so publish its first version manually. Then a maintainer with two-factor authentication enabled on npm runs the following command for each package:
+
+```sh
+npm trust github @sonsu-lee/<package> --repo sonsu-lee/style-guide --file publish.yml --allow-publish
+```
+
+Register right before a release. A new registration expires if no publish succeeds with it within 2 days; delete an expired registration and register again. npm does not validate a registration when it is saved. If one is missing or incorrect, the `Publish` step fails with a registry error (such as `404 Not Found`) that does not identify the cause. Fix the registration and re-run the failed jobs.
 
 ## Documentation
 

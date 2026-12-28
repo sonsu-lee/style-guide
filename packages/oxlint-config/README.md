@@ -225,7 +225,7 @@ for (const id of ids) {
 app.get('/health', async (context) => context.json({ status: 'ok' }));
 ```
 
-**Limits**: `no-await-in-loop` only checks direct `await` expressions inside the loop body, not nested callbacks. `no-unchecked-fetch` only recognizes direct `fetch` calls, not custom wrappers.
+**Limits**: `no-await-in-loop` only checks direct `await` expressions inside the loop body, not nested callbacks. `no-unchecked-fetch` only recognizes direct `fetch` and `globalThis.fetch` calls, not custom wrappers.
 
 ### Frameworks & libraries
 

@@ -261,7 +261,7 @@ Critical rules (`no-sync-scripts`, `no-html-link-for-pages`, `no-head-import-in-
 Loads `@tanstack/eslint-plugin-query` (peer) and enables `react` to prevent shared cache corruption, unstable query clients or dependencies, and in-place mutation of cached query data.
 
 - Upstream rules enabled as `error`: `@tanstack/query/exhaustive-deps`, `stable-query-client`, `no-unstable-deps`, `prefer-query-options`, `infinite-query-property-order`, and `mutation-property-order`.
-- `sonsu-lee/no-query-data-mutation` (`error`): Blocks direct mutation of data returned by a query hook.
+- `sonsu-lee/no-query-data-mutation` (`error`): Blocks direct mutation of cached data from a query hook, `getQueryData`, or an inline `setQueryData` or `setQueriesData` updater.
 - `sonsu-lee/no-query-import-alias` (`error`): Blocks aliases, namespace imports, and re-exports that would hide hooks from upstream AST checks.
 - `@tanstack/query/no-rest-destructuring` (`off`): Disabled because the upstream rule false-positives on copied `useQueries` arrays (#12419). Use `@sonsu-lee/eslint-config` for the typed replacements `sonsu-lee-eslint/no-query-rest-destructuring` and `sonsu-lee-eslint/no-void-query-fn`.
 

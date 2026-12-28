@@ -39,7 +39,7 @@ export const base: OxlintConfig = {
     'no-param-reassign': 'error',
     // Opted in from `restriction`: an empty `catch` hides a failure, and any other empty block is
     // usually unfinished code. A comment marks the block as deliberately empty, so a `catch` with
-    // only a comment passes.
+    // only a comment passes; a `switch` without cases is reported either way.
     'no-empty': 'error',
     // Use explicit branches instead of conditional expressions, including in JSX.
     'no-ternary': 'error',

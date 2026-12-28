@@ -51,6 +51,19 @@ Parses `<style>` blocks in `*.astro` via `stylelint-config-html/astro` and `post
 
 **Limits**: Include `.astro` in the CLI glob (`**/*.{css,astro}`). CSS Modules syntax other than `:global` remains restricted to `*.module.css`.
 
+## `domutils` audit advisories
+
+In a project that installs this preset, `pnpm audit` reports advisories for `domutils`, some of them high severity. The preset does not run the vulnerable code. `domutils` comes in through `postcss-html` and `htmlparser2`, and `postcss-html` uses only `Parser` and `Tokenizer` from `htmlparser2`, neither of which calls `domutils`.
+
+The advisories are fixed in `domutils` 4.1.0, but `postcss-html` depends on `htmlparser2` 9, which accepts only `domutils` 3. A regular update cannot clear them until `postcss-html` [upgrades `htmlparser2`](https://github.com/ota-meshi/postcss-html/pull/176). To clear them now, add this override to `pnpm-workspace.yaml` and run `pnpm install`:
+
+```yaml
+overrides:
+  'htmlparser2@9>domutils': ^4.1.0
+```
+
+Remove the override when, without it, every `domutils` entry in `pnpm-lock.yaml` is 4.1.0 or later and `pnpm audit --audit-level=high` passes.
+
 ## AI agents
 
 The shared setup skill lives in `@sonsu-lee/oxlint-config`. Follow its [AI agents instructions](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-config/README.md#ai-agents) to configure this package alongside Oxlint.

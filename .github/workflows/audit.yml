@@ -1,7 +1,7 @@
 name: Dependency Audit
 
 # Renovate raises immediate security PRs for direct dependencies, but transitive
-# advisories otherwise wait for weekly lockfile maintenance. This workflow runs
+# advisories otherwise wait for lockfile maintenance. This workflow runs
 # daily to surface new transitive CVEs within 24 hours, and on lockfile changes
 # in pull requests so dependency bumps do not introduce high-severity advisories.
 on:

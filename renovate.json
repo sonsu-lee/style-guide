@@ -65,6 +65,11 @@
       "rangeStrategy": "pin"
     },
     {
+      "description": "postcss-html is a development dependency only because stylelint-config bundles it, so its updates still reach users.",
+      "matchPackageNames": ["postcss-html"],
+      "semanticCommitType": "fix"
+    },
+    {
       "description": "Pin GitHub Actions and reusable workflows to immutable commit SHAs.",
       "matchDepTypes": ["action", "workflow"],
       "pinDigests": true

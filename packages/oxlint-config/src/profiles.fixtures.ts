@@ -101,6 +101,34 @@ export const fixtures: Record<string, string> = {
     '}',
     '',
   ].join('\n'),
+  'policy/param-reassign.ts':
+    'export function reset(value: number): number {\n  value = 1;\n  return value;\n}\n',
+  'policy/param-property.ts':
+    'export function reset(target: { count: number }): void {\n  target.count = 0;\n}\n',
+  // `no-param-reassign` alone reports the destructured prop, `react/immutability` alone reports
+  // the property write, and both report the parameter that an Effect reads.
+  'policy/react-params/label.tsx':
+    'export function Label({ text }: { text: string }) {\n  text = text.trim();\n  return <p>{text}</p>;\n}\n',
+  'policy/react-params/use-counter.ts': [
+    "import { useState } from 'react';",
+    'export function useCounter(target: { count: number }): number {',
+    '  const [step] = useState(1);',
+    '  target.count = 0;',
+    '  return target.count + step;',
+    '}',
+    '',
+  ].join('\n'),
+  'policy/react-params/use-title.ts': [
+    "import { useEffect } from 'react';",
+    'export function useTitle(title: string): void {',
+    "  title = 'Orders';",
+    '  // effect: Keep the document title in sync.',
+    '  useEffect(() => {',
+    '    document.title = title;',
+    '  }, [title]);',
+    '}',
+    '',
+  ].join('\n'),
   // Patterns intentionally allowed (either outside enabled categories or excluded from `suspicious`).
   'policy/allowed.tsx': [
     "import { memo } from 'react';",

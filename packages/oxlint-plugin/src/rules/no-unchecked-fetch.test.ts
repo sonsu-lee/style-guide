@@ -198,8 +198,107 @@ ruleTester.run('no-unchecked-fetch', noUncheckedFetch, {
         }
       `,
     },
+    {
+      name: 'ignores a body read directly from a custom request',
+      code: `
+        async function load() {
+          return (await request('/api/orders')).json();
+        }
+      `,
+    },
+    {
+      name: 'ignores a direct body read from a local fetch binding',
+      code: `
+        async function load() {
+          const fetch = createFetch();
+          return (await fetch('/api/orders')).json();
+        }
+      `,
+    },
+    {
+      name: 'ignores fetch on an object other than globalThis',
+      code: `
+        async function load() {
+          return (await client.fetch('/api/orders')).json();
+        }
+      `,
+    },
+    {
+      name: 'ignores fetch on a local globalThis binding',
+      code: `
+        async function load() {
+          const globalThis = createClient();
+          return (await globalThis.fetch('/api/orders')).json();
+        }
+      `,
+    },
+    {
+      name: 'checks a globalThis.fetch response before reading the body',
+      code: `
+        async function load() {
+          const response = await globalThis.fetch('/api/orders');
+          if (!response.ok) throw new Error('Could not load orders');
+          return response.bytes();
+        }
+      `,
+    },
+    {
+      name: 'allows reading only the status directly from fetch',
+      code: `
+        async function load() {
+          return (await fetch('/api/orders')).status;
+        }
+      `,
+    },
   ],
   invalid: [
+    {
+      name: 'reports a body read directly from fetch',
+      code: `
+        async function load() {
+          return (await fetch('/api/orders')).json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a direct body read once when the body is read again',
+      code: `
+        async function load() {
+          return (await (await fetch('/api/orders')).blob()).text();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports bytes without a status check',
+      code: `
+        async function load() {
+          const response = await fetch('/api/orders');
+          return response.bytes();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a globalThis.fetch response without a status check',
+      code: `
+        async function load() {
+          const response = await globalThis.fetch('/api/orders');
+          return response.json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
+    {
+      name: 'reports a body read directly from globalThis.fetch',
+      code: `
+        async function load() {
+          return (await globalThis.fetch('/api/orders')).json();
+        }
+      `,
+      errors: [{ messageId: 'uncheckedFetch' }],
+    },
     {
       name: 'reports json without a status check',
       code: `

@@ -13,6 +13,7 @@ const bodyReaders: Readonly<Record<string, true>> = {
   text: true,
   arrayBuffer: true,
   blob: true,
+  bytes: true,
   formData: true,
 };
 
@@ -81,9 +82,19 @@ export const noUncheckedFetch: Rule = {
     function isFetchCall(node: ESTree.Node): boolean {
       const expression = unwrap(node);
       if (expression.type !== 'CallExpression') return false;
-      const { callee } = expression;
-      if (callee.type !== 'Identifier' || callee.name !== 'fetch') return false;
-      return !hasLocalDefinition(callee);
+      const callee = unwrapExpression(expression.callee);
+      if (callee.type === 'Identifier') {
+        return callee.name === 'fetch' && !hasLocalDefinition(callee);
+      }
+      if (callee.type !== 'MemberExpression' || staticPropertyName(callee) !== 'fetch') {
+        return false;
+      }
+      const receiver = unwrapExpression(callee.object);
+      return (
+        receiver.type === 'Identifier' &&
+        receiver.name === 'globalThis' &&
+        !hasLocalDefinition(receiver)
+      );
     }
 
     function isInsideTest(node: ESTree.Node): boolean {
@@ -160,6 +171,11 @@ export const noUncheckedFetch: Rule = {
         const name = staticPropertyName(callee);
         if (name === null || !Object.hasOwn(bodyReaders, name)) return;
         const receiver = unwrap(callee.object);
+        // A response that is never stored cannot have been checked.
+        if (isFetchCall(receiver)) {
+          context.report({ node, messageId: 'uncheckedFetch' });
+          return;
+        }
         if (receiver.type !== 'Identifier') return;
         const binding = variableOf(receiver);
         if (binding && unchecked.has(binding)) {

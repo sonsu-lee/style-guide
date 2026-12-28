@@ -281,6 +281,25 @@ describe('preset profiles', () => {
     expect(lint(preset(), 'policy/type-aware-allowed.ts')).toEqual([]);
   });
 
+  it.each([{ typescript: false }, { typeAware: false }])(
+    'reports runtime import cycles but not type-only cycles with %o',
+    (options) => {
+      expect(lint(preset(options), 'policy/cycle')).toEqual([
+        'policy/cycle/a.ts import(no-cycle)',
+        'policy/cycle/b.ts import(no-cycle)',
+      ]);
+      expect(lint(preset(options), 'policy/type-cycle')).toEqual([]);
+    },
+  );
+
+  it('keeps the other import rules from reporting standard or already reported imports', () => {
+    expect(lint(preset({ typescript: false }), 'policy/imports')).toEqual([]);
+    expect(lint(preset({ typescript: false }), 'policy/import-overlap')).toEqual([
+      'policy/import-overlap/empty.js unicorn(require-module-specifiers)',
+      'policy/import-overlap/self.js import(no-cycle)',
+    ]);
+  });
+
   it('reports a reassigned parameter but not a write to its property', () => {
     expect(lint(preset({ typeAware: false }), 'policy/param-reassign.ts')).toEqual([
       'policy/param-reassign.ts eslint(no-param-reassign)',

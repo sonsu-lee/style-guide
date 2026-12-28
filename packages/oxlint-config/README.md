@@ -103,7 +103,7 @@ If an `extends` entry omits `plugins`, Oxlint re-enables its default plugins (`u
 
 ### Base & ignores
 
-Every project starts from Oxlint's `correctness`, `suspicious`, and `perf` categories across ESLint core, `unicorn`, and `oxc`. The `pedantic`, `style`, `restriction`, and `nursery` categories stay off: `pedantic` mixes critical bug/type rules with stylistic preferences and cross-plugin duplicates (so its high-value rules are opted in explicitly per profile instead), `style` overlaps with `oxfmt`, `restriction` bans language features wholesale, and `nursery` is unstable.
+Every project starts from Oxlint's `correctness`, `suspicious`, and `perf` categories across ESLint core, `unicorn`, `oxc`, and `import`. The `pedantic`, `style`, `restriction`, and `nursery` categories stay off: `pedantic` mixes critical bug/type rules with stylistic preferences and cross-plugin duplicates (so its high-value rules are opted in explicitly per profile instead), `style` overlaps with `oxfmt`, `restriction` bans language features wholesale, and `nursery` is unstable.
 
 Default ignores exclude `**/dist/**`, `**/coverage/**`, and `**/*.astro`. Oxlint parses `.astro` files as plain JavaScript and produces false positives, so Astro files are linted through `@sonsu-lee/eslint-config/astro` instead.
 
@@ -114,6 +114,7 @@ Key opt-in baseline rules:
 - `no-param-reassign` (`error`): Opted in from `restriction` because reassigning a parameter loses the original argument for the rest of the function; assign to a new `const` or use a default parameter instead. Writes to a parameter's properties (`options.retries = 3`) stay allowed because the `props` option is off.
 - `no-ternary` (`error`, including JSX): Prevents nested or hard-to-scan conditional expressions (`no-unneeded-ternary` is turned `off` because it is a subset).
 - `no-implicit-coercion` (`error`, `{ boolean: true, number: false, string: false }`): Requires explicit `Boolean(value)` instead of `!!value`, while allowing numeric and string shorthand such as `+quantityText`.
+- `import/no-cycle` (`error`): Opted in from `restriction` because a circular import can leave a binding uninitialized while modules load, and whether it fails depends on which file loads first. Cycles made only of `import type` do not exist at runtime and stay allowed. The other `import` rules in the enabled categories are `off`; see below.
 - `sonsu-lee/no-double-assertion` (`error`): Blocks `value as unknown as Foo` everywhere, including tests and lines where `typescript/no-unsafe-type-assertion` is disabled.
 - `sonsu-lee/prefer-named-conditions` (`warn`): Flags mixed boolean operators or multi-predicate inline conditions for readability review. It stays a warning because extracting a helper can obscure short-circuit order.
 - Selected defect-prevention rules from `pedantic`: core safety checks (`eqeqeq`, `array-callback-return`, `no-array-constructor`, `no-case-declarations`, `no-constructor-return`, `no-fallthrough`, `no-loop-func`, `no-new-wrappers`, `no-object-constructor`, `no-prototype-builtins`, `no-redeclare` (off in TypeScript files; see below), `no-self-compare`, `no-useless-return`, `radix`, plus `no-promise-executor-return`/`no-throw-literal`/`prefer-promise-reject-errors`/`require-await` as JS/`typeAware: false` fallbacks), `oxc/branches-sharing-code` (keeping all non-restriction `oxc` rules except the Express v4 check below), and targeted `unicorn` checks (`no-array-callback-reference`, `no-negation-in-equality-check`, `explicit-length-check` and `no-new-buffer` as JS/`typeAware: false` fallbacks (the former catches `{items.length && <List />}`, which renders `0`), `no-object-as-default-parameter`, `no-useless-promise-resolve-reject`, `prefer-array-some`, `prefer-date-now`, `prefer-regexp-test`). Stylistic and overlapping `pedantic` rules (such as line-count caps, comment bans, `unicorn/new-for-builtins`, `unicorn/no-useless-switch-case`, `unicorn/no-useless-undefined`, and DOM/API style preferences like `unicorn/prefer-query-selector` or `unicorn/prefer-number-coercion`) stay off without needing per-rule suppressions.
@@ -125,12 +126,39 @@ Excluded from `suspicious` (`off`):
 - `oxc/no-async-endpoint-handlers`: Targets Express v4's unhandled async rejections; modern servers (Express v5, Hono, NestJS) handle async handlers natively and the rule runs globally outside Express apps.
 - `unicorn/consistent-function-scoping`: Keeping a stateless helper scoped inside a component or test is often intentional locality.
 
+Excluded from the `import` plugin's `correctness` and `suspicious` rules (`off`):
+
+- `import/no-unassigned-import`: Stylesheets and polyfills are imported for their side effects (`import './styles.css'`).
+- `import/no-absolute-path`: Vite serves files in `public/` from absolute paths (`import logo from '/logo.svg'`).
+- `import/no-named-as-default`, `import/no-named-as-default-member`: Reject libraries that export the same API as default and by name, such as `import userEvent from '@testing-library/user-event'`.
+- `import/namespace`: Rejects every computed access such as `icons[name]` on a namespace import; TypeScript already reports missing members.
+- `import/default`: TypeScript reports a missing default export, and an ES module that imports one fails to load.
+- `import/no-self-import`, `import/no-empty-named-blocks`: `import/no-cycle` and `unicorn/require-module-specifiers` report the same code.
+
+Fixing an `import/no-cycle` report: remove the cycle rather than suppressing the rule, even when the code follows a library's documentation.
+
+- **Shared value**: Move what both files need into a third file. For example, a `queryClient` exported from `main.tsx` and imported by a route belongs in its own file.
+- **TypeORM bidirectional relations**: Importing both entity classes can throw `Cannot access 'User' before initialization` in ES modules. TypeORM's `Relation<>` type avoids that error but keeps the cycle. Import the type and name the entity instead, as in [TypeORM's relations FAQ](https://github.com/typeorm/typeorm/blob/master/apps/website/docs/relations/6-relations-faq.md#avoid-circular-import-errors). The string must match the entity's class name or its explicit table name (`@Entity('user')`). Use the table name if your build minifies class names.
+- **NestJS `forwardRef()`**: It defers the injection, not the import. Move the shared logic into a provider or module that both sides import; Nest also recommends restructuring.
+- **`export type * from`**: Oxlint reports cycles made of these even though they do not exist at runtime ([oxc#31459](https://github.com/oxc-project/oxc/issues/31459)). List the names instead: `export type { User } from './user.js'`.
+
+```ts
+// photo.entity.ts
+import type { User } from './user.entity.js';
+
+@Entity()
+export class Photo {
+  @ManyToOne('User', (user: User) => user.photos)
+  user: User;
+}
+```
+
 File-type exemptions, which apply with or without the `typescript` profile:
 
 - `**/*.{ts,tsx,mts,cts}`: `no-redeclare` is `off` because TypeScript catches true redeclarations and allows value+type merging (`const User = ...; type User = ...`), which the core rule rejects. JavaScript files keep the rule.
 - `**/*.d.{ts,mts,cts}`: `no-var` and `unicorn/require-module-specifiers` are `off` so script-context ambient declarations (`declare var ...`) and the `export {}` that makes a declaration file a module stay valid.
 
-**Limits**: `no-ternary` and `prefer-named-conditions` inspect syntax only and cannot judge domain clarity or short-circuit cost. `Boolean({ ok: false })` still evaluates to `true`.
+**Limits**: `import/no-cycle` does not follow `import()` or `require()`, and it reports a cycle of types imported without the `type` keyword even though TypeScript may remove those imports; write `import type`. `no-ternary` and `prefer-named-conditions` inspect syntax only and cannot judge domain clarity or short-circuit cost. `Boolean({ ok: false })` still evaluates to `true`.
 
 ### Language & types
 

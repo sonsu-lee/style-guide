@@ -6,6 +6,7 @@
     "eqeqeq": "deny",
     "for-direction": "deny",
     "getter-return": "deny",
+    "import/no-cycle": "deny",
     "no-array-constructor": "deny",
     "no-async-promise-executor": "deny",
     "no-await-in-loop": "deny",

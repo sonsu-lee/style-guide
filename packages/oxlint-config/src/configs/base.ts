@@ -2,13 +2,15 @@ import type { OxlintConfig } from 'oxlint';
 
 // Only fields inherited through `extends`: rules, plugins, jsPlugins, overrides, categories.
 // Every config in `extends` sets `plugins`: Oxlint adds its default plugins for one that omits it.
-// These are those defaults without `typescript`, which the typescript profile adds.
+// These are those defaults without `typescript`, which the typescript profile adds, plus `import`
+// for `import/no-cycle`.
 // The categories apply to the plugins of every profile. `pedantic` mixes critical bug/type rules
 // with stylistic preferences and cross-plugin duplicates, so it stays off and high-value rules
 // from `pedantic` are opted in individually per profile. `style` overlaps with oxfmt, `restriction`
-// bans language features wholesale, and `nursery` is unstable, so they stay off too.
+// bans language features wholesale, and `nursery` is unstable, so they stay off too; the few useful
+// rules outside the enabled categories are opted in below with their reasons.
 export const base: OxlintConfig = {
-  plugins: ['unicorn', 'oxc'],
+  plugins: ['unicorn', 'oxc', 'import'],
   categories: {
     correctness: 'error',
     suspicious: 'error',
@@ -39,6 +41,10 @@ export const base: OxlintConfig = {
     'no-ternary': 'error',
     // Reports a subset of no-ternary (enabled by `suspicious`).
     'no-unneeded-ternary': 'off',
+    // Opted in from `restriction`: a cycle can leave a binding uninitialized while modules load,
+    // and whether it fails depends on which file loads first. `import type` cycles do not exist at
+    // runtime and stay allowed by the rule's default `ignoreTypes: true`.
+    'import/no-cycle': 'error',
     // Name boolean conversions with Boolean(value); numeric and string shorthand stay allowed.
     'no-implicit-coercion': ['error', { boolean: true, number: false, string: false }],
     // A signal to review, not a defect: naming a check is not always clearer.
@@ -95,6 +101,25 @@ export const base: OxlintConfig = {
     'unicorn/prefer-array-some': 'error',
     'unicorn/prefer-date-now': 'error',
     'unicorn/prefer-regexp-test': 'error',
+
+    // The `import` plugin is on only for `no-cycle`; these are its `correctness` and `suspicious`
+    // rules.
+    // TypeScript reports a missing default export, and an ES module that imports one fails to load.
+    'import/default': 'off',
+    // TypeScript reports missing members, and the rule rejects every computed `namespace[key]`.
+    'import/namespace': 'off',
+    // Vite serves files in `public/` from absolute paths: `import logo from '/logo.svg'`.
+    'import/no-absolute-path': 'off',
+    // `unicorn/require-module-specifiers` reports the same empty braces.
+    'import/no-empty-named-blocks': 'off',
+    // Both reject a library that exports the same API as default and by name, such as
+    // `import userEvent from '@testing-library/user-event'`.
+    'import/no-named-as-default': 'off',
+    'import/no-named-as-default-member': 'off',
+    // `import/no-cycle` also reports a module that imports itself.
+    'import/no-self-import': 'off',
+    // Stylesheets and polyfills are imported for their side effects: `import './styles.css'`.
+    'import/no-unassigned-import': 'off',
 
     // Exclusions from `suspicious` that conflict with conventions or modern runtimes.
     // `no-var` already reports every `var` this rule could report.

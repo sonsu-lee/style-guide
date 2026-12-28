@@ -15,7 +15,7 @@ The rule follows bindings created in the same file:
 - `client.getQueryData(...)` is cached data, and so is a binding initialized from it.
 - The first parameter of a function written inline as the second argument of `client.setQueryData` or `client.setQueriesData` is cached data.
 - An assignment, update, `delete`, mutating method call (`push`, `splice`, `sort`, and similar), or `Object.assign` on that value is reported. String-literal computed methods such as `items['push']` are included.
-- Destructuring cached data propagates the cached classification to its members, including nested destructuring. An object or array collected with rest (`...rest`) is a new value, so it is not followed.
+- Destructuring cached data propagates the cached classification to its members, including nested destructuring. An object or array collected with rest (`...rest`) is a new value, so writing to it is allowed, but its members are still cached data: `rest.total = 0` is allowed and `rest.items.push(item)` is reported.
 
 The rule recognizes these clients when `QueryClient` or `useQueryClient` is imported from a TanStack Query package:
 

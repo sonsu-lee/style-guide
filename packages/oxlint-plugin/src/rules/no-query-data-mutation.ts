@@ -41,11 +41,13 @@ const updaterMethods: Readonly<Record<string, true>> = {
 };
 
 type Binding = NonNullable<ReturnType<Scope['set']['get']>>;
-type Kind = 'data' | 'result';
+// A `copy` is a new object collected with rest. Its members are still cached data.
+type Kind = 'copy' | 'data' | 'result';
 
 interface Mutation {
   node: ESTree.Node;
   target: ESTree.Node;
+  memberOnly: boolean;
 }
 
 function unwrap(node: ESTree.Node): ESTree.Node {
@@ -162,13 +164,12 @@ export const noQueryDataMutation: Rule = {
         return;
       }
       if (pattern.type === 'RestElement') {
-        // Rest creates a new object, so writing to it leaves the cached object unchanged.
-        if (kind === 'result') mark(pattern.argument, kind);
+        mark(pattern.argument, kind === 'result' ? 'result' : 'copy');
         return;
       }
       if (pattern.type === 'ArrayPattern') {
         for (const element of pattern.elements) {
-          if (element) mark(element, kind);
+          if (element) mark(element, kind === 'copy' ? 'data' : kind);
         }
         return;
       }
@@ -181,7 +182,7 @@ export const noQueryDataMutation: Rule = {
           continue;
         }
         if (property.type !== 'Property' || property.computed) continue;
-        if (kind === 'data') {
+        if (kind !== 'result') {
           mark(property.value, 'data');
           continue;
         }
@@ -203,6 +204,13 @@ export const noQueryDataMutation: Rule = {
       return name !== null && Object.hasOwn(queryHooks, name);
     }
 
+    function isRestCopy(node: ESTree.Node): boolean {
+      const expression = unwrap(node);
+      if (expression.type !== 'Identifier') return false;
+      const binding = variableOf(expression);
+      return binding !== null && kinds.get(binding) === 'copy';
+    }
+
     function isQueryData(node: ESTree.Node): boolean {
       const expression = unwrap(node);
       if (expression.type === 'Identifier') {
@@ -220,6 +228,7 @@ export const noQueryDataMutation: Rule = {
       if (expression.type !== 'MemberExpression') return false;
       // 2. `query.data` is the cached value; a chain below it still points at that value.
       if (isDataProperty(expression) && isQueryResult(expression.object)) return true;
+      if (isRestCopy(expression.object)) return true;
       return isQueryData(expression.object);
     }
 
@@ -230,15 +239,24 @@ export const noQueryDataMutation: Rule = {
       if (binding) kinds.delete(binding);
     }
 
+    function isDataMutation({ target, memberOnly }: Mutation): boolean {
+      if (memberOnly) {
+        // 4. Replacing a local binding, or a property of a rest copy, leaves the cached object
+        //    unchanged.
+        const member = unwrap(target);
+        if (member.type !== 'MemberExpression' || isRestCopy(member.object)) return false;
+      }
+      return isQueryData(target);
+    }
+
     function check(node: ESTree.Node, target: ESTree.Node, memberOnly = false): void {
-      // 4. Replacing a local binding does not mutate the cached object it used to reference.
-      if (memberOnly && unwrap(target).type !== 'MemberExpression') return;
+      const mutation = { node, target, memberOnly };
       // 5. Report a known mutation now; only a forward callback waits for Program:exit.
-      if (isQueryData(target)) {
+      if (isDataMutation(mutation)) {
         context.report({ node, messageId: 'dataMutation' });
         return;
       }
-      mutations.push({ node, target });
+      mutations.push(mutation);
     }
 
     return {
@@ -254,6 +272,8 @@ export const noQueryDataMutation: Rule = {
           mark(node.id, 'result');
         } else if (isQueryData(value)) {
           mark(node.id, 'data');
+        } else if (isRestCopy(value)) {
+          mark(node.id, 'copy');
         }
       },
       AssignmentExpression(node) {
@@ -301,8 +321,10 @@ export const noQueryDataMutation: Rule = {
       },
       'Program:exit'() {
         // 7. Resolve candidates after every binding in the file has been collected.
-        for (const { node, target } of mutations) {
-          if (isQueryData(target)) context.report({ node, messageId: 'dataMutation' });
+        for (const mutation of mutations) {
+          if (isDataMutation(mutation)) {
+            context.report({ node: mutation.node, messageId: 'dataMutation' });
+          }
         }
       },
     };

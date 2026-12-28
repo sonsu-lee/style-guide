@@ -65,6 +65,19 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
       `),
     },
     {
+      name: 'allows changing a rest copy through an alias or a callback declared before it',
+      code: withQuery(`
+        function useOrder() {
+          const update = () => { rest.total = 0; };
+          const { data } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          const { items, ...rest } = data;
+          const copy = rest;
+          delete copy.total;
+          Object.assign(copy, { total: 0 });
+        }
+      `),
+    },
+    {
       name: 'allows an updater that calls a mutator on a new object',
       code: withClient(`
         const client = new QueryClient();
@@ -289,6 +302,37 @@ ruleTester.run('no-query-data-mutation', noQueryDataMutation, {
         }
       `),
       errors: [{ messageId: 'dataMutation' }],
+    },
+    {
+      name: 'reports cached members below a rest copy',
+      code: withQuery(`
+        function useOrder() {
+          const { data } = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+          const { total, ...rest } = data;
+          rest.items.push(item);
+          rest.items[0] = item;
+          const { items } = rest;
+          items.sort();
+        }
+      `),
+      errors: [
+        { messageId: 'dataMutation' },
+        { messageId: 'dataMutation' },
+        { messageId: 'dataMutation' },
+      ],
+    },
+    {
+      name: 'reports elements below an array rest copy',
+      code: withClient(`
+        const client = new QueryClient();
+        client.setQueryData(['orders'], ([first, ...others]) => {
+          others[0].total = 0;
+          const [second] = others;
+          second.items.push(item);
+          return [first, ...others];
+        });
+      `),
+      errors: [{ messageId: 'dataMutation' }, { messageId: 'dataMutation' }],
     },
     {
       name: 'reports data below a rest copy of a query result',

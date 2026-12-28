@@ -113,6 +113,7 @@ Key opt-in baseline rules:
 - `no-var` (`error`): Disallows function-scoped `var` declarations that hoist silently; use `const` or `let`.
 - `prefer-const` (`error`): Keeps bindings immutable unless reassigned.
 - `no-param-reassign` (`error`): Opted in from `restriction` because reassigning a parameter loses the original argument for the rest of the function; assign to a new `const` or use a default parameter instead. Writes to a parameter's properties (`options.retries = 3`) stay allowed because the `props` option is off.
+- `no-empty` (`error`): Opted in from `restriction` because an empty `catch` block hides a failure, and other empty blocks, such as `if (isReady) {}`, are usually unfinished code. If a block is empty on purpose, write the reason in it as a comment and the rule passes. Empty functions are not reported.
 - `no-ternary` (`error`, including JSX): Prevents nested or hard-to-scan conditional expressions (`no-unneeded-ternary` is turned `off` because it is a subset).
 - `no-implicit-coercion` (`error`, `{ boolean: true, number: false, string: false }`): Requires explicit `Boolean(value)` instead of `!!value`, while allowing numeric and string shorthand such as `+quantityText`.
 - `import/no-cycle` (`error`): Opted in from `restriction` because a circular import can leave a binding uninitialized while modules load, and whether it fails depends on which file loads first. Cycles made only of `import type` do not exist at runtime and stay allowed. The other `import` rules in the enabled categories are `off`; see below.
@@ -148,7 +149,7 @@ File-type exemptions, which apply with or without the `typescript` profile:
 - `**/*.{ts,tsx,mts,cts}`: `no-redeclare` is `off` because TypeScript catches true redeclarations and allows value+type merging (`const User = ...; type User = ...`), which the core rule rejects. JavaScript files keep the rule.
 - `**/*.d.{ts,mts,cts}`: `no-var` and `unicorn/require-module-specifiers` are `off` so script-context ambient declarations (`declare var ...`) and the `export {}` that makes a declaration file a module stay valid.
 
-**Limits**: `import/no-cycle` does not follow `import()` or `require()`, and it reports a cycle of types imported without the `type` keyword even though TypeScript may remove those imports; write `import type`. `no-ternary` and `prefer-named-conditions` inspect syntax only and cannot judge domain clarity or short-circuit cost. `Boolean({ ok: false })` still evaluates to `true`.
+**Limits**: `import/no-cycle` does not follow `import()` or `require()`, and it reports a cycle of types imported without the `type` keyword even though TypeScript may remove those imports; write `import type`. `no-empty` accepts any comment in a `catch` block and does not judge whether a non-empty one handles the error. `sonsu-lee-eslint/no-ignored-rejection` in `@sonsu-lee/eslint-config` is stricter for Promises and reports a rejection handler that contains only a comment. `no-ternary` and `prefer-named-conditions` inspect syntax only and cannot judge domain clarity or short-circuit cost. `Boolean({ ok: false })` still evaluates to `true`.
 
 ### Language & types
 

@@ -26,6 +26,7 @@
     "no-dupe-else-if": "deny",
     "no-dupe-keys": "deny",
     "no-duplicate-case": "deny",
+    "no-empty": "deny",
     "no-empty-character-class": "deny",
     "no-empty-pattern": "deny",
     "no-empty-static-block": "deny",

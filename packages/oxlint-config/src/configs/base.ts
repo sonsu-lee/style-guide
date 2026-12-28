@@ -37,6 +37,10 @@ export const base: OxlintConfig = {
     // rest of the function. Property writes (`props` option) stay allowed. Overlaps
     // `react/immutability` in some components and hooks; neither rule covers the other.
     'no-param-reassign': 'error',
+    // Opted in from `restriction`: an empty `catch` hides a failure, and any other empty block is
+    // usually unfinished code. A comment marks the block as deliberately empty, so a `catch` with
+    // only a comment passes.
+    'no-empty': 'error',
     // Use explicit branches instead of conditional expressions, including in JSX.
     'no-ternary': 'error',
     // Reports a subset of no-ternary (enabled by `suspicious`).

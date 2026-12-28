@@ -42,7 +42,8 @@ The rule has no options or autofix. The caller decides whether to propagate the 
 
 ## What the rule cannot see
 
-- It checks dot calls to `.catch(handler)` and `.then(onFulfilled, handler)` on types with a callable `then` method that accepts a callback. It does not inspect `try`/`catch`, computed property calls, or receivers typed as `any` or `unknown`.
+- It checks dot calls to `.catch(handler)` and `.then(onFulfilled, handler)` on types with a callable `then` method that accepts a callback. It does not inspect computed property calls, or receivers typed as `any` or `unknown`.
+- It does not inspect `try`/`catch`. `@sonsu-lee/oxlint-config` reports an empty `catch` block with the built-in `no-empty`, which accepts a block that contains only a comment. This rule reports a comment-only handler.
 - It skips `.then(...args, handler)` because the spread can change which argument handles rejection.
 - It does not report a constant fallback when the chain continues with `.then(...)` because it cannot tell whether the next callback reads the value. It still reports empty handlers.
 - It does not follow references such as `.catch(showSaveError)` or check whether a handler does enough to report a failure. A handler that only logs an error can still leave the caller unaware.

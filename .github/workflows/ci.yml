@@ -1,4 +1,4 @@
-name: CI
+name: Continuous Integration
 
 on:
   pull_request:
@@ -75,7 +75,7 @@ jobs:
   # type-aware rules to a matching tsgolint. `@oxlint/plugins` stays at the locked version, because
   # the published plugin depends on the catalog range and a project with an older Oxlint gets a
   # version from that range too.
-  oxlint-versions:
+  oxlint-compatibility:
     needs: changes
     # For the reason given on `verify`.
     if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}

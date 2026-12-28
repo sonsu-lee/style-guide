@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prints `docs-only=true` when a change touches nothing but documentation: Markdown files anywhere
 # in the tree, or files under docs/. The `changes` job of ci.yml writes the result to its outputs,
-# and the build, typecheck, lint, and test jobs skip a documentation-only change.
+# and the jobs that check the code skip a documentation-only change.
 #
 # BASE and HEAD are commit SHAs: the base branch and the pull request head, or the previous and the
 # current tip of a push.

@@ -127,6 +127,7 @@ jobs:
   # the published plugin depends on the catalog range and a project with an older Oxlint gets a
   # version from that range too.
   oxlint-compatibility:
+    name: oxlint-compatibility (${{ matrix.oxlint }})
     needs: changes
     # For the reason given on `typecheck`.
     if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}

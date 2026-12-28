@@ -10,7 +10,6 @@
   "extends": ["helpers:githubDigestChangelogs", "mergeConfidence:age-confidence-badges"],
   "enabledManagers": ["npm", "github-actions", "nodenv", "pre-commit"],
   "ignorePaths": ["**/node_modules/**"],
-  "timezone": "Asia/Seoul",
   "configMigration": true,
   "dependencyDashboard": {
     "enabled": true,
@@ -48,10 +47,10 @@
     "minimumReleaseAgeExcludeSecurityUpdates": true
   },
   "lockFileMaintenance": {
-    "description": "Mondays 09:00-20:59 KST (00:00-11:59 UTC). Mend runs each repository about every 4 hours, so the window is wider than a single hour. minimumReleaseAge is null so Renovate does not wait on release timestamps while pnpm enforces the 3-day cooldown itself.",
+    "description": "Renovate's default would wait for Monday. minimumReleaseAge is null so Renovate does not wait on release timestamps while pnpm enforces the 3-day cooldown itself.",
     "enabled": true,
     "minimumReleaseAge": null,
-    "schedule": ["* 9-20 * * 1"]
+    "schedule": ["at any time"]
   },
   "packageRules": [
     {

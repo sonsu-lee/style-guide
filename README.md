@@ -17,7 +17,7 @@ This repository publishes three linter layers across five npm packages. Config p
 
 | Package | Role |
 | --- | --- |
-| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | Oxlint root preset factory with 15 stack and runtime profiles (includes `@sonsu-lee/oxlint-plugin`) |
+| [`@sonsu-lee/oxlint-config`](packages/oxlint-config/README.md) | Oxlint root preset factory with 16 stack and runtime profiles (includes `@sonsu-lee/oxlint-plugin`) |
 | [`@sonsu-lee/oxlint-plugin`](packages/oxlint-plugin/README.md) | Custom AST rules loaded by Oxlint as a JS plugin (also works in ESLint) |
 | [`@sonsu-lee/eslint-config`](packages/eslint-config/README.md) | ESLint flat config for typed custom rules and Astro components (includes `@sonsu-lee/eslint-plugin`) |
 | [`@sonsu-lee/eslint-plugin`](packages/eslint-plugin/README.md) | Type-aware custom rules (`no-ignored-rejection`, `no-query-rest-destructuring`, `no-void-query-fn`) |
@@ -28,7 +28,7 @@ This repository publishes three linter layers across five npm packages. Config p
 Rebuilding a lint setup from scratch every time a new project starts gets old fast, and small tweaks quickly drift across repositories. This repository turns my personal setup into a modular **strict harness**: a shared set of presets and custom rules that keeps the same tight guardrails in place for both human contributors and AI coding agents.
 
 - **Not a formatter or a starter template.** Formatting stays with `oxfmt`. These rules focus on real failure modes and conventions chosen on purpose.
-- **Not a single monolithic ruleset.** TypeScript is the baseline, and stack-specific rules (`node`, `server`, `react`, `nextjs`, `tanstackQuery`, `tanstackRouter`, `reactRouter`, `xstate`, `stylex`, `vitest`, `nestjs`, Astro) live in opt-in profiles so each project only enables what it uses.
+- **Not a single monolithic ruleset.** TypeScript is the baseline, and stack-specific rules (`node`, `server`, `react`, `nextjs`, `tanstackQuery`, `tanstackRouter`, `reactRouter`, `xstate`, `stylex`, `panda`, `vitest`, `nestjs`, Astro) live in opt-in profiles so each project only enables what it uses.
 
 ## What it aims to do
 
@@ -71,7 +71,7 @@ export default defineConfig(preset({ node: true, vitest: true }));
 pnpm exec oxlint
 ```
 
-> `.ts`/`.mts` configs require Node.js 22.18+ and a TypeScript 7-compatible `tsconfig.json`. Always upgrade `oxlint` and `oxlint-tsgolint` together. See [@sonsu-lee/oxlint-config](packages/oxlint-config/README.md) for all 15 options and their rationale.
+> `.ts`/`.mts` configs require Node.js 22.18+ and a TypeScript 7-compatible `tsconfig.json`. Always upgrade `oxlint` and `oxlint-tsgolint` together. See [@sonsu-lee/oxlint-config](packages/oxlint-config/README.md) for all 16 options and their rationale.
 
 ### Optional layers
 
@@ -83,7 +83,7 @@ pnpm exec oxlint
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): package layout, invariants, and [rule policy](ARCHITECTURE.md#rule-policy)
 - [docs/reference/lint-exceptions.md](docs/reference/lint-exceptions.md): approved error suppressions, warning contexts, and profile relaxations
-- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md): upstream Oxlint, tsgolint, ESLint, and Astro behavior notes
+- [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md): upstream Oxlint, tsgolint, ESLint, Astro, and Panda CSS behavior notes
 - [CONTRIBUTING.md](CONTRIBUTING.md): local setup, rule authoring checklist, verification, and release steps
 
 ## Maintainers and contributing

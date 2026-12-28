@@ -80,7 +80,7 @@ Follow the decision flow in [ARCHITECTURE.md](ARCHITECTURE.md#where-a-new-rule-g
    - Reset per-file state in a `Program` visitor, as every rule that keeps such state does. `before()` is not guaranteed to run for every file, so it cannot hold state the rule depends on.
    - Use the `Rule` and `ESTree` types from `@oxlint/plugins`.
 3. `packages/oxlint-plugin/src/rules/<rule-id>.test.ts`: turn the documented examples into `RuleTester` cases from `oxlint/plugins-dev`.
-4. Register the rule in `src/index.ts` and in the package's `oxlint.config.ts`, then enable it in the profile that owns the API it checks. In `packages/oxlint-config/src/configs/`, use `base.ts` for language rules or the relevant profile, such as `react.ts`, `xstate.ts`, `server.ts`, `tanstack-query.ts`, `tanstack-router.ts`, `react-router.ts`, `nestjs.ts`, or `vitest.ts`.
+4. Register the rule in `src/index.ts` and in the package's `oxlint.config.ts`, then enable it in the profile that owns the API it checks. In `packages/oxlint-config/src/configs/`, use `base.ts` for language rules or the relevant profile, such as `react.ts`, `xstate.ts`, `panda.ts`, `server.ts`, `tanstack-query.ts`, `tanstack-router.ts`, `react-router.ts`, `nestjs.ts`, or `vitest.ts`.
 5. Add a fixture under `packages/scenarios/apps/<app>/src/<policy>/` that shows the failure the rule prevents and code it must allow. Put React Router route fixtures under `packages/scenarios/apps/react-router/app/routes/`: those rules match `**/app/routes/**`, and the scenario harness scans both `src/` and `app/`.
 
 For a custom rule that reads types, put its examples in `packages/eslint-plugin/docs/rules/` and its implementation and `@typescript-eslint/rule-tester` tests in `packages/eslint-plugin/src/rules/`. Register it in the plugin's `src/index.ts` and add its name to `typedRuleNames` in `packages/eslint-config/src/typed-rules.ts`. Both `preset.ts` and `astro.ts` use that list.
@@ -131,7 +131,7 @@ Add a term to this table before using a new one.
 | Preset behavior on realistic code | `packages/scenarios`: each app lints its fixtures and compares the result with the `// expect:` markers |
 | CSS lint | `packages/stylelint-config/src/index.test.ts` compares Stylelint diagnostics with fixture markers |
 | Published files | Publish the packages with `pnpm publish` to a local registry, such as Verdaccio, so `workspace:` and `catalog:` versions are rewritten as on npm. In scratch projects that install Oxlint and the preset but not the plugin, run Oxlint from the CLI and through `oxlint --lsp` with npm, pnpm, Yarn (PnP and `node-modules`), Bun, and Deno, on macOS and Windows, including a project path with a space and `#`. Run it once without pnpm's bin shim (`node node_modules/oxlint/bin/oxlint`): the `NODE_PATH` the shim sets can hide a plugin that does not resolve. Also install only the plugin and register it as its README shows |
-| Upstream constraints | Re-run the checks in [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md) when upgrading Oxlint |
+| Upstream constraints | Re-run the checks in [docs/reference/oxlint-constraints.md](docs/reference/oxlint-constraints.md) when upgrading Oxlint, and its Panda CSS section when upgrading `@pandacss/eslint-plugin` |
 
 ## Releasing
 
@@ -158,7 +158,7 @@ Each document owns one topic:
 | `ARCHITECTURE.md` | Package boundaries, rule policy, code map, invariants, `userConfig` merge rules, and cross-cutting concerns | Per-rule examples or historical decision logs |
 | `CONTRIBUTING.md` | Local setup, commit/branch conventions, rule authoring, verification, releasing, and documentation policy | Consumer installation or usage guides |
 | `docs/reference/lint-exceptions.md` | Approved error suppressions, warning contexts, repository suppressions, and profile relaxations | General rule rationale already covered by a profile README |
-| `docs/reference/oxlint-constraints.md` | Verified upstream Oxlint, tsgolint, ESLint, oxfmt, and Astro behavior with dates and evidence tags | Unverified assumptions or policy decisions |
+| `docs/reference/oxlint-constraints.md` | Verified upstream Oxlint, tsgolint, ESLint, oxfmt, Astro, and Panda CSS behavior with dates and evidence tags | Unverified assumptions or policy decisions |
 | `packages/*-plugin/docs/rules/<rule-id>.md` | Single-rule specification: behavior, reported/allowed examples, options, and what the rule cannot see | Preset-wide policy or cross-package setup |
 
 ### Writing rules

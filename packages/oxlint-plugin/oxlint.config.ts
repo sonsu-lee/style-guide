@@ -13,6 +13,7 @@ export default defineConfig({
     'sonsu-lee/no-machine-context-mutation': 'error',
     'sonsu-lee/no-query-import-alias': 'error',
     'sonsu-lee/no-machine-in-render': 'error',
+    'sonsu-lee/no-panda-class-conflict': 'error',
     'sonsu-lee/no-unstable-actor-selector': 'warn',
     'sonsu-lee/prefer-machine-setup': 'warn',
     'sonsu-lee/require-invoke-on-error': 'warn',

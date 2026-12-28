@@ -22,6 +22,15 @@ const { data, ...rest } = useSuspenseQuery({
 });
 ```
 
+Narrowing the result does not change this. The rule also reports:
+
+```ts
+const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+if (order.isPlaceholderData) {
+  const { data, ...rest } = order;
+}
+```
+
 Examples of code that this rule allows:
 
 ```ts

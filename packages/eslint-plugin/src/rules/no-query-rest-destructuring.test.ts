@@ -119,6 +119,25 @@ tester.run('no-query-rest-destructuring', noQueryRestDestructuring, {
     },
     {
       ...withQuery(`
+        const order = useQuery({ queryKey: ['order', id], queryFn: () => fetchOrder(id) });
+        if (order.isPlaceholderData) {
+          const { data, ...rest } = order;
+        }
+      `),
+      errors: [{ messageId: 'restDestructuring' }],
+    },
+    {
+      ...withQuery(`
+        import { useInfiniteQuery } from '@tanstack/react-query';
+        const orders = useInfiniteQuery({ queryKey: ['orders'], queryFn: () => fetchOrder(id) });
+        if (orders.isPlaceholderData) {
+          const { data, ...rest } = orders;
+        }
+      `),
+      errors: [{ messageId: 'restDestructuring' }],
+    },
+    {
+      ...withQuery(`
         declare const flag: boolean;
         const { data, ...rest } = flag
           ? useQuery({ queryFn: () => fetchOrder(id) })

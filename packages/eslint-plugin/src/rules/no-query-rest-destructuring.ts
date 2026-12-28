@@ -4,7 +4,7 @@ type MessageIds = 'restDestructuring';
 
 const tanstackPackage = /@tanstack[+/](?:query-core|react-query)(?:[@/]|$)/u;
 const queryResultName =
-  /^(?:Defined)?(?:Use(?:Suspense)?(?:Infinite)?QueryResult|(?:Infinite)?QueryObserver(?:Success|Loading|LoadingError|RefetchError|Error|Pending)?Result)$/u;
+  /^(?:Defined)?(?:Use(?:Suspense)?(?:Infinite)?QueryResult|(?:Infinite)?QueryObserver(?:Success|Loading|LoadingError|RefetchError|Error|Pending|Placeholder)?Result)$/u;
 
 const createRule = ESLintUtils.RuleCreator(
   (name) =>

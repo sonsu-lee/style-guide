@@ -49,8 +49,9 @@ function scanComment(text: string): 'open' | 'closed' | 'code' {
 }
 
 /** Returns the index of the first code line at or after `start`, skipping comments. */
-function nextCodeLine(lines: string[], start: number, inBlockComment = false): number {
+function nextCodeLine(lines: string[], start: number, startsInBlockComment = false): number {
   let index = start;
+  let inBlockComment = startsInBlockComment;
   while (index < lines.length) {
     const line = lines[index];
     const trimmed = line.trim();

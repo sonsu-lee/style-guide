@@ -300,6 +300,22 @@ describe('preset profiles', () => {
     ]);
   });
 
+  it('reports a reassigned parameter but not a write to its property', () => {
+    expect(lint(preset({ typeAware: false }), 'policy/param-reassign.ts')).toEqual([
+      'policy/param-reassign.ts eslint(no-param-reassign)',
+    ]);
+    expect(lint(preset({ typeAware: false }), 'policy/param-property.ts')).toEqual([]);
+  });
+
+  it('needs both no-param-reassign and react/immutability to cover React parameters', () => {
+    expect(lint(preset({ react: true, typeAware: false }), 'policy/react-params')).toEqual([
+      'policy/react-params/label.tsx eslint(no-param-reassign)',
+      'policy/react-params/use-counter.ts react(immutability)',
+      'policy/react-params/use-title.ts eslint(no-param-reassign)',
+      'policy/react-params/use-title.ts react(immutability)',
+    ]);
+  });
+
   it('exempts TypeScript and declaration files only where the compiler covers the rule', () => {
     // The TypeScript-only `no-redeclare` exemption keeps the rule for JavaScript files.
     for (const options of [{ typescript: false }, { typeAware: false }]) {

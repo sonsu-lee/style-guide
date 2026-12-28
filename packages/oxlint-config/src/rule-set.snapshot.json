@@ -51,6 +51,7 @@
     "no-nonoctal-decimal-escape": "deny",
     "no-obj-calls": "deny",
     "no-object-constructor": "deny",
+    "no-param-reassign": "deny",
     "no-prototype-builtins": "deny",
     "no-redeclare": "deny",
     "no-self-assign": "deny",

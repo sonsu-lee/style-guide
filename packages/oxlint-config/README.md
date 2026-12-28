@@ -111,6 +111,7 @@ Key opt-in baseline rules:
 
 - `no-var` (`error`): Disallows function-scoped `var` declarations that hoist silently; use `const` or `let`.
 - `prefer-const` (`error`): Keeps bindings immutable unless reassigned.
+- `no-param-reassign` (`error`): Opted in from `restriction` because reassigning a parameter loses the original argument for the rest of the function; assign to a new `const` or use a default parameter instead. Writes to a parameter's properties (`options.retries = 3`) stay allowed because the `props` option is off.
 - `no-ternary` (`error`, including JSX): Prevents nested or hard-to-scan conditional expressions (`no-unneeded-ternary` is turned `off` because it is a subset).
 - `no-implicit-coercion` (`error`, `{ boolean: true, number: false, string: false }`): Requires explicit `Boolean(value)` instead of `!!value`, while allowing numeric and string shorthand such as `+quantityText`.
 - `sonsu-lee/no-double-assertion` (`error`): Blocks `value as unknown as Foo` everywhere, including tests and lines where `typescript/no-unsafe-type-assertion` is disabled.
@@ -218,6 +219,7 @@ Enables Oxlint's `react` plugin (including React Hooks and React Compiler rules 
 - Disables duplicate and legacy rules (`react/hooks`, `react/react-in-jsx-scope`, `react/exhaustive-effect-dependencies`, `react/memo-dependencies`, `react/no-deriving-state-in-effects`). `react/display-name` stays off because a missing display name only affects debugging labels such as React DevTools names.
 - `react/jsx-no-target-blank` keeps eslint-plugin-react's recommended `error`, so scaffolds that write `target="_blank"` without `rel` (such as the `create-vite` React template) need `rel="noreferrer"`. The `nextjs` profile turns it off to match `eslint-config-next`.
 - `no-shadow` (from `suspicious`) reports a state updater whose parameter repeats the state name, such as the same template's `setCount((count) => count + 1)`. React's documentation lists that spelling alongside first-letter and `prev`-prefixed names, which pass (`setCount((c) => c + 1)`).
+- `react/immutability` and the base `no-param-reassign` can both report one reassignment, such as a custom Hook parameter that is reassigned and then read in an Effect. Both stay on: only `no-param-reassign` reports a reassigned destructured prop, and only `react/immutability` reports writes to a Hook argument's properties.
 - `sonsu-lee/require-effect-reason` (`error`): Requires a `// effect: <reason>` comment above `useEffect`, `useLayoutEffect`, and `useInsertionEffect`.
 
 ```tsx

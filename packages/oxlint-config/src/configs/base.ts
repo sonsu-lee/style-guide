@@ -31,6 +31,10 @@ export const base: OxlintConfig = {
     'no-var': 'error',
     // Keep bindings immutable unless they are reassigned.
     'prefer-const': 'error',
+    // Opted in from `restriction`: reassigning a parameter loses the original argument for the
+    // rest of the function. Property writes (`props` option) stay allowed. Overlaps
+    // `react/immutability` in some components and hooks; neither rule covers the other.
+    'no-param-reassign': 'error',
     // Use explicit branches instead of conditional expressions, including in JSX.
     'no-ternary': 'error',
     // Reports a subset of no-ternary (enabled by `suspicious`).

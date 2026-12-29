@@ -2,11 +2,14 @@ name: Continuous Integration
 
 on:
   pull_request:
-    # `edited` covers base branch changes; every event must run the classifier.
-    types: [opened, synchronize, reopened, edited]
-  push:
-    branches:
-      - main
+  # publish.yml runs these jobs for every push to main.
+  workflow_call:
+
+# A new push to a pull request cancels the run of the previous one. A run on main is never
+# cancelled, because a release can depend on it.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

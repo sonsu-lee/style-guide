@@ -135,7 +135,7 @@ Add a term to this table before using a new one.
 
 ## Releasing
 
-The published packages version together: one version, one tag. Merging a pull request that raises their version releases it. npm does not allow a version number to be reused, so the pull request is the last place to check a release. To release:
+The published packages are versioned together: one version, one tag. Merging a pull request that raises their version starts a release, but nothing is published until a maintainer approves it. npm does not allow a version number to be reused, so check the release before you approve it. To release:
 
 1. Set the same `version` in every `packages/*/package.json` that is not private, run `pnpm install`, and commit it on a branch.
 2. Open a pull request with a `## Release notes` section in its description. The text from that heading to the next `##` heading becomes the GitHub Release.

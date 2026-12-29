@@ -139,8 +139,8 @@ The published packages version together: one version, one tag. Merging a pull re
 
 1. Set the same `version` in every `packages/*/package.json` that is not private, run `pnpm install`, and commit it on a branch.
 2. Open a pull request with a `## Release notes` section in its description. The text from that heading to the next `##` heading becomes the GitHub Release.
-3. Merge it. The `Publish` workflow runs the jobs in `ci.yml` on the squash commit, as it does for every push to `main`, and then waits for approval.
-4. Open the run in GitHub Actions, check the version and release notes in its summary, and approve the `npm` deployment. The workflow publishes every package that is not private, with `--provenance`. It then tags the squash commit as `v<version>` and creates the GitHub Release.
+3. Merge it. The `Main` workflow (`publish.yml`) runs the jobs in `ci.yml` on the squash commit, as it does for every push to `main`. It also builds the packages and then waits for approval.
+4. Open the run in GitHub Actions and check the version and release notes in its summary. The `dist` artifact contains the built files that will be published. Then approve the `npm` deployment. The workflow publishes every package that is not private, with `--provenance`. It then tags the squash commit as `v<version>` and creates the GitHub Release.
 
 The workflow publishes nothing when a check or the build fails, when the published packages have different versions, when the version is `0.0.0` or a prerelease, when the `v<version>` tag is on another commit, or when the release notes are missing.
 

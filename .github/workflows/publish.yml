@@ -1,20 +1,24 @@
 name: Publish
 
-# Merging a pull request that raises the version of the published packages releases that version.
-# The packages version together, so they are published as one set. A failed run can be run again:
-# each job skips what is already done.
+# Every push to main is checked here. One that raises the version of the published packages also
+# releases that version, once the checks pass and a maintainer approves it. The packages version
+# together, so they are published as one set. A failed run can be run again: each job skips what is
+# already done.
 on:
   push:
     branches:
       - main
-    paths:
-      - packages/*/package.json
 
 permissions: {}
 
 jobs:
-  # Most pushes that change a manifest only update dependencies. Everything that can stop a release
-  # without a build is checked here, before the registry is touched.
+  checks:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  # Most pushes release nothing. Everything that can stop a release without a build is checked here,
+  # before the registry is touched.
   check-release:
     runs-on: ubuntu-latest
     permissions:
@@ -38,12 +42,14 @@ jobs:
         run: node scripts/check-release.mjs >> "$GITHUB_OUTPUT"
 
       # The squash commit has the same text, but GitHub wraps it at 72 columns, which breaks tables.
-      # The notes are written as a JSON string because an output is a single line.
+      # The notes are written as a JSON string because an output is a single line. The run summary
+      # shows them to the maintainer who approves the release.
       - name: Read the release notes from the pull request
         id: notes
         if: steps.version.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           body=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].body')
           notes=$(printf '%s\n' "$body" | tr -d '\r' |
@@ -52,12 +58,17 @@ jobs:
             echo "::error::The pull request has no '## Release notes' section. Add it and run this workflow again."
             exit 1
           fi
+
           echo "notes=$(printf '%s' "$notes" | jq -Rs .)" >> "$GITHUB_OUTPUT"
+          printf '# v%s\n%s\n' "$VERSION" "$notes" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
-    needs: check-release
+    needs: [checks, check-release]
     if: needs.check-release.outputs.version != ''
     runs-on: ubuntu-latest
+    # The job waits for the approval that this environment requires. GitHub creates a missing
+    # environment without protection rules, so it has to exist before a release.
+    environment: npm
     permissions:
       contents: read
       # npm accepts this run's OIDC identity instead of a token, and `--provenance` signs the
@@ -83,19 +94,16 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      # The tests load the built code, and the tarballs carry `dist`.
+      # The tarballs carry `dist`.
       - name: Build
         run: pnpm build
-
-      - name: Test
-        run: pnpm test
 
       # A recursive publish skips the packages whose version is already on npm. Each package must
       # list this workflow file as a trusted publisher on npm; see "Releasing" in CONTRIBUTING.md.
       - name: Publish
         run: pnpm -r publish --access public --provenance --no-git-checks
 
-  # A separate job, so that the build and the tests never run with write access to the repository.
+  # A separate job, so that the build never runs with write access to the repository.
   github-release:
     needs: [check-release, publish]
     runs-on: ubuntu-latest

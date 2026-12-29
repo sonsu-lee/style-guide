@@ -139,9 +139,12 @@ The published packages version together: one version, one tag. Merging a pull re
 
 1. Set the same `version` in every `packages/*/package.json` that is not private, run `pnpm install`, and commit it on a branch.
 2. Open a pull request with a `## Release notes` section in its description. The text from that heading to the next `##` heading becomes the GitHub Release.
-3. Merge it. The `Publish` workflow builds, tests, and publishes every package that is not private, with `--provenance`. It then tags the squash commit as `v<version>` and creates the GitHub Release.
+3. Merge it. The `Publish` workflow runs the jobs of `ci.yml` on the squash commit, as it does for every push to `main`, and then waits for approval.
+4. Open the run in GitHub Actions, check the version and the release notes in its summary, and approve the `npm` deployment. The workflow publishes every package that is not private, with `--provenance`. It then tags the squash commit as `v<version>` and creates the GitHub Release.
 
-The workflow publishes nothing when the build or a test fails, when the published packages have different versions, when the version is `0.0.0` or a prerelease, when the `v<version>` tag is on another commit, or when the release notes are missing.
+The workflow publishes nothing when a check or the build fails, when the published packages have different versions, when the version is `0.0.0` or a prerelease, when the `v<version>` tag is on another commit, or when the release notes are missing.
+
+The version published last becomes `latest` on npm, even if it is lower. Reject a release that is still waiting before you merge a newer one, and never approve or re-run a release after a higher version is published.
 
 If a run fails, re-run its failed jobs in GitHub Actions: packages already on npm are skipped, and the missing parts are finished. Add missing release notes to the merged pull request's description before the re-run. A re-run uses the same commit, so if the release needs a code change, merge the fix and release it under a new version.
 
@@ -150,8 +153,10 @@ Publishing uses npm's [trusted publishing](https://docs.npmjs.com/trusted-publis
 A package must be registered before the workflow can publish it: when it is new, when `publish.yml` is renamed, or when the repository moves. A new package must already exist on npm, so publish its first version manually. Then a maintainer with two-factor authentication enabled on npm runs the following command for each package:
 
 ```sh
-npm trust github @sonsu-lee/<package> --repo sonsu-lee/style-guide --file publish.yml --allow-publish
+npm trust github @sonsu-lee/<package> --repo sonsu-lee/style-guide --file publish.yml --env npm --allow-publish
 ```
+
+`--env npm` makes npm refuse a job that does not use the `npm` environment, which is where the approval is required.
 
 Register right before a release. A new registration expires if no publish succeeds with it within 2 days; delete an expired registration and register again. npm does not validate a registration when it is saved. If one is missing or incorrect, the `Publish` step fails with a registry error (such as `404 Not Found`) that does not identify the cause. Fix the registration and re-run the failed jobs.
 

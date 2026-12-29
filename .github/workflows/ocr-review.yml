@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   review:
-    # Every review spends API credits: review the owner's pull requests once
-    # they are ready, and any pull request when the owner comments `/ocr`.
+    # Every review spends API credits, so only the owner can start one: by
+    # making a pull request ready, or by commenting `/ocr` on it.
     if: |
       github.actor == github.repository_owner && (
         github.event.comment.body == '/ocr' ||

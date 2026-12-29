@@ -14,8 +14,11 @@ jobs:
   review:
     # Every review spends API credits: review the owner's pull requests once
     # they are ready, and any pull request when the owner comments `/ocr`.
-    if: >-
-      (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.user.login == github.repository_owner) || (github.event.issue.pull_request && github.event.comment.body == '/ocr' && github.event.comment.user.login == github.repository_owner)
+    if: |
+      github.actor == github.repository_owner && (
+        github.event.comment.body == '/ocr' ||
+        (github.event.pull_request && !github.event.pull_request.draft)
+      )
     runs-on: ubuntu-latest
     steps:
       # A comment event does not carry the pull request's commits.

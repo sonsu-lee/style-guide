@@ -3,6 +3,8 @@ name: OCR Review
 on:
   pull_request:
     types: [opened, ready_for_review]
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: read
@@ -10,16 +12,29 @@ permissions:
 
 jobs:
   review:
-    # Every review spends API credits, so skip drafts and other authors.
+    # Every review spends API credits: review the owner's pull requests once
+    # they are ready, and any pull request when the owner comments `/ocr`.
     if: >-
-      !github.event.pull_request.draft && github.event.pull_request.user.login == github.repository_owner
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.user.login == github.repository_owner) || (github.event.issue.pull_request && github.event.comment.body == '/ocr' && github.event.comment.user.login == github.repository_owner)
     runs-on: ubuntu-latest
     steps:
+      # A comment event does not carry the pull request's commits.
+      - name: Resolve pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url || github.event.issue.html_url }}
+        run: |
+          gh pr view "$PR_URL" --json baseRefName,headRefOid \
+            --jq '"base_ref=\(.baseRefName)", "head_sha=\(.headRefOid)"' >> "$GITHUB_OUTPUT"
+
       - uses: alibaba/open-code-review@e5fa828b46402260be812065b284e84211358f4e # v1.15.2
         with:
           # Renovate does not update this. Keep it equal to the version above:
           # the default installs the latest release.
           ocr_version: 1.15.2
+          base_ref: ${{ steps.pr.outputs.base_ref }}
+          head_sha: ${{ steps.pr.outputs.head_sha }}
           llm_url: https://api.anthropic.com/v1/messages
           llm_auth_token: ${{ secrets.ANTHROPIC_API_KEY }}
           llm_auth_header: x-api-key
@@ -28,4 +43,12 @@ jobs:
           # The default turns thinking off, which Opus 5.6 rejects.
           llm_extra_body: '{}'
           language: Korean
-          max_tokens_budget: 500000
+          background: ${{ github.event.pull_request.title || github.event.issue.title }}
+          # Do not repeat inline comments when a review is requested again.
+          incremental: 'true'
+          incremental_overlap_mode: inclusive_iou
+          incremental_overlap_threshold: '0.5'
+          route_severity_below: low
+          # Only a guard against runaway reviews. Reaching it can lose findings
+          # on Opus 5.6: https://github.com/alibaba/open-code-review/pull/2407
+          max_tokens_budget: 2000000

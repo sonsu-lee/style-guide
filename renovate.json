@@ -74,6 +74,11 @@
       "pinDigests": true
     },
     {
+      "description": "Shared workflows come from the same owner. Following main lets one change reach every repository.",
+      "matchPackageNames": ["sonsu-lee/.github"],
+      "pinDigests": false
+    },
+    {
       "description": "Update types without a release timestamp cannot satisfy minimumReleaseAge.",
       "matchUpdateTypes": ["pin", "pinDigest", "bump", "lockfileUpdate", "rollback"],
       "minimumReleaseAge": null

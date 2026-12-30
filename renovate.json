@@ -1,87 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": [
-    "Settings are declared explicitly instead of extending umbrella or crowd-sourced replacement/workaround presets so every dependency change rule is visible here.",
-    "Branches start with chore/renovate- to pass scripts/check-branch-name.sh. Renovate owns every branch with this prefix and may delete it or rename its pull request, so do not use it for other branches.",
-    "branchNameStrict turns dots, underscores, and other special characters after the prefix into hyphens.",
-    "commitMessageTopic drops Renovate's \"dependency\" and \"pre-commit hook\" words: the title becomes the squash subject with \" (#<number>)\" appended, so it must stay within 72 characters (#47).",
-    "The Node.js pins follow the LTS line through Renovate's node versioning, which treats a major as stable only after it reaches LTS. No allowedVersions cap is needed."
-  ],
-  "extends": ["helpers:githubDigestChangelogs", "mergeConfidence:age-confidence-badges"],
-  "enabledManagers": ["npm", "github-actions", "nodenv", "pre-commit"],
-  "ignorePaths": ["**/node_modules/**"],
-  "configMigration": true,
-  "dependencyDashboard": {
-    "enabled": true,
-    "osvVulnerabilitySummary": "all",
-    "reportAbandonment": true
-  },
-  "abandonmentThreshold": "1 year",
-  "branchPrefix": "chore/renovate-",
-  "branchNameStrict": true,
-  "semanticCommits": "enabled",
-  "semanticCommitType": "chore",
-  "semanticCommitScope": "deps",
-  "commitMessageTopic": "{{depName}}",
-  "prConcurrentLimit": 5,
-  "ignoreScripts": true,
-  "minimumReleaseAge": "3 days",
-  "minimumReleaseAgeBehaviour": "timestamp-required",
-  "internalChecksFilter": "strict",
-  "minimumReleaseAgePackageManagerSync": true,
-  "npm": {
-    "minimumReleaseAgePackageManager": "3 days"
-  },
+  "extends": ["github>sonsu-lee/.github"],
   "pre-commit": {
     "enabled": true,
     "commitMessageTopic": "{{depName}}"
   },
-  "osvVulnerabilityAlerts": true,
-  "vulnerabilityAlerts": {
-    "description": "Drop Renovate's [SECURITY] suffix so scoped package titles stay within the 72-character commitlint limit, and tag PRs with the security label instead.",
-    "labels": ["security"],
-    "commitMessageSuffix": "",
-    "vulnerabilityFixStrategy": "lowest"
-  },
-  "toolSettings": {
-    "minimumReleaseAgeExcludeSecurityUpdates": true
-  },
-  "lockFileMaintenance": {
-    "description": "Renovate's default would wait for Monday. minimumReleaseAge is null so Renovate does not wait on release timestamps while pnpm enforces the 3-day cooldown itself.",
-    "enabled": true,
-    "minimumReleaseAge": null,
-    "schedule": ["at any time"]
-  },
   "packageRules": [
-    {
-      "description": "Published runtime dependencies use fix(deps) so releases reflect user-facing dependency bumps.",
-      "matchDepTypes": ["dependencies"],
-      "semanticCommitType": "fix"
-    },
-    {
-      "description": "Pin development dependencies to exact versions for reproducible local and CI runs.",
-      "matchDepTypes": ["devDependencies"],
-      "rangeStrategy": "pin"
-    },
     {
       "description": "postcss-html is a development dependency only because stylelint-config bundles it, so its updates still reach users.",
       "matchPackageNames": ["postcss-html"],
       "semanticCommitType": "fix"
-    },
-    {
-      "description": "Pin GitHub Actions and reusable workflows to immutable commit SHAs.",
-      "matchDepTypes": ["action", "workflow"],
-      "pinDigests": true
-    },
-    {
-      "description": "Shared workflows come from the same owner. Following main lets one change reach every repository.",
-      "matchPackageNames": ["sonsu-lee/.github"],
-      "pinDigests": false
-    },
-    {
-      "description": "Update types without a release timestamp cannot satisfy minimumReleaseAge.",
-      "matchUpdateTypes": ["pin", "pinDigest", "bump", "lockfileUpdate", "rollback"],
-      "minimumReleaseAge": null
     },
     {
       "description": "The peer range is the oxlint support promised to users (#11), not a pinned tool version.",
@@ -89,49 +17,9 @@
       "enabled": false
     },
     {
-      "description": "The published engines range is the Node.js support promised to consumers (#79), not the development runtime.",
-      "matchDepTypes": ["engines"],
-      "enabled": false
-    },
-    {
-      "description": "pnpm-workspace.yaml requires oxlint, @oxlint/plugins, and oxlint-tsgolint to move together.",
-      "matchPackageNames": ["oxlint", "@oxlint/plugins", "oxlint-tsgolint"],
-      "groupName": "oxlint"
-    },
-    {
-      "description": "Keep typescript-eslint packages in lockstep.",
-      "matchPackageNames": ["/^@typescript-eslint\\//"],
-      "groupName": "typescript-eslint"
-    },
-    {
-      "description": "Keep TanStack Query runtime and ESLint plugin versions in lockstep.",
-      "matchPackageNames": ["@tanstack/eslint-plugin-query", "@tanstack/react-query"],
-      "groupName": "tanstack-query"
-    },
-    {
-      "description": "Keep commitlint CLI and conventional config packages together.",
-      "matchPackageNames": ["/^@commitlint\\//"],
-      "groupName": "commitlint"
-    },
-    {
-      "description": "Keep React runtime and its type definitions together.",
-      "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"],
-      "groupName": "react"
-    },
-    {
       "description": "Raise the floor of the published @oxlint/plugins range with oxlint, not only the lockfile.",
       "matchPackageNames": ["@oxlint/plugins"],
       "rangeStrategy": "bump"
-    },
-    {
-      "description": "pnpm locks the Node.js runtime from this range and Renovate reads no locked version for it, so only bump brings new Node.js releases.",
-      "matchDepTypes": ["devEngines.runtime"],
-      "rangeStrategy": "bump"
-    },
-    {
-      "description": "npm's datasource has no Node.js LTS awareness, so this line is raised by hand with the development runtime.",
-      "matchPackageNames": ["@types/node"],
-      "allowedVersions": "<27"
     },
     {
       "description": "ESLint packages stay on TypeScript 6 until @typescript-eslint/parser supports TypeScript 7 natively (#164).",

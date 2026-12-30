@@ -1,1 +1,1 @@
-{ "include": ["**/*.test.ts"] }
+{ "include": ["**/*.md", "**/*.test.ts"] }

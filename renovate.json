@@ -26,6 +26,16 @@
       "matchDepTypes": ["pnpm.catalog.ts6"],
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "docs/reference/oxlint-constraints.md has checks to repeat by hand for each of these updates.",
+      "matchPackageNames": [
+        "oxlint",
+        "@oxlint/plugins",
+        "oxlint-tsgolint",
+        "@pandacss/eslint-plugin"
+      ],
+      "automerge": false
     }
   ]
 }

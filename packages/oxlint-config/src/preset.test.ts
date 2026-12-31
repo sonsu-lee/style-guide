@@ -115,6 +115,7 @@ describe('preset', () => {
     expect(() => preset({ nestjs: true, typescript: false })).toThrow(/typescript/u);
     expect(() => preset({ nestjs: true, node: false })).toThrow(/node/u);
     expect(() => preset({ nestjs: true, server: false })).toThrow(/server/u);
+    expect(() => preset({ cdk: true, node: false })).toThrow(/node/u);
   });
 
   it('loads the server profile with NestJS and without Node when asked', () => {

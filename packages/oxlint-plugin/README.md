@@ -68,6 +68,13 @@ export default [
 | [`prefer-machine-setup`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/prefer-machine-setup.md) | Bare `createMachine` calls without `setup` | `warn` (`xstate`) |
 | [`require-invoke-on-error`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-invoke-on-error.md) | XState invokes with `onDone` but no `onError` transition | `warn` (`xstate`) |
 | [`no-panda-class-conflict`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-panda-class-conflict.md) | Joined Panda CSS class names that set the same property | `error` (`panda`) |
+| [`no-parent-construct-scope`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-parent-construct-scope.md) | AWS CDK constructs created in the parent's scope instead of `this` | `warn` (`cdk`) |
+| [`no-env-in-construct`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/no-env-in-construct.md) | Reading `process.env` inside AWS CDK stacks and constructs | `error` (`cdk`) |
+| [`require-cdk-import-style`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-cdk-import-style.md) | AWS CDK imports other than `import { Stack }` for the core and `import * as sqs` for a service | `error` (`cdk`) |
+| [`require-readonly-construct-props`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-readonly-construct-props.md) | Props of AWS CDK stacks and constructs without `readonly` | `error` (`cdk`) |
+| [`require-construct-file`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-construct-file.md) | Exported AWS CDK classes outside `lib/stacks`, `lib/stages`, or `lib/constructs`, or in a file with another name | `error` (`cdk`) |
+| [`require-construct-names`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-construct-names.md) | AWS CDK class, constructor parameter, and props type names that break the convention | `error` (`cdk`) |
+| [`require-pascal-case-construct-id`](https://github.com/sonsu-lee/style-guide/blob/main/packages/oxlint-plugin/docs/rules/require-pascal-case-construct-id.md) | AWS CDK construct IDs that are not in PascalCase | `error` (`cdk`) |
 
 ## Related
 

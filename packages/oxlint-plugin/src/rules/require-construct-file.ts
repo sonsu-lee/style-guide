@@ -35,7 +35,7 @@ export const requireConstructFile: Rule = {
         context.report({ node: node.id, messageId: 'folder', data: { name, folder } });
       }
       // Hyphens are ignored in the comparison, so `GitHubSync` can be `github-sync` or `git-hub-sync`.
-      const stem = path.slice(path.lastIndexOf('/') + 1).replace(/\.[cm]?[jt]s$/u, '');
+      const stem = path.slice(path.lastIndexOf('/') + 1).replace(/\.[cm]?[jt]sx?$/u, '');
       const isKebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(stem);
       if (!isKebabCase || stem.replaceAll('-', '') !== name.toLowerCase()) {
         context.report({ node: node.id, messageId: 'fileName', data: { name } });

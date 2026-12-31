@@ -23,6 +23,13 @@ export class InfraStack extends cdk.Stack {
 }`,
     },
     {
+      name: 'props that can be undefined',
+      code: `${imports}
+class OrderQueue extends Construct {
+  constructor(scope: Construct, id: string, props: OrderQueueProps | undefined) { super(scope, id); }
+}`,
+    },
+    {
       name: 'props named after the construct, with a default value',
       code: `${imports}
 class OrderQueue extends Construct {

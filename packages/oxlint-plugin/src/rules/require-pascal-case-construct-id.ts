@@ -1,6 +1,6 @@
 import type { Context, ESTree, Rule } from '@oxlint/plugins';
 
-import { cdkCoreName, isInsideConstruct } from '../utils/construct-class.ts';
+import { cdkCoreName, definitionsOf, isInsideConstruct } from '../utils/construct-class.ts';
 import { importedName } from '../utils/imported-name.ts';
 
 // Recognizes `const app = new App()` and a `scope: Construct` parameter.
@@ -8,12 +8,11 @@ function isConstructVariable(
   context: Context,
   node: Extract<ESTree.Expression, { type: 'Identifier' }>,
 ): boolean {
-  let scope = context.sourceCode.getScope(node);
-  while (!scope.set.has(node.name) && scope.upper) scope = scope.upper;
-  const def = scope.set.get(node.name)?.defs[0];
+  const [def] = definitionsOf(context, node, node.name);
   if (def?.type === 'Variable' && def.node.type === 'VariableDeclarator') {
-    const { init } = def.node;
-    if (init?.type !== 'NewExpression') return false;
+    const { id, init } = def.node;
+    // `const { region } = new Stack(…)` holds a property of the stack.
+    if (id.type !== 'Identifier' || init?.type !== 'NewExpression') return false;
     return /^(?:App|Stack|Stage)$/u.test(cdkCoreName(context, init.callee) ?? '');
   }
   if (def?.type !== 'Parameter' || def.name.type !== 'Identifier') return false;

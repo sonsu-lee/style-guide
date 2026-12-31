@@ -33,11 +33,12 @@ export const requireCdkImportStyle: Rule = {
             context.report({ node, messageId: 'service', data: { source } });
             return;
           }
-          if (specifier.type !== 'ImportSpecifier') {
+          const name =
+            specifier.type === 'ImportSpecifier' ? importSpecifierName(specifier) : 'default';
+          if (name === 'default') {
             context.report({ node: specifier, messageId: 'core', data: { source } });
             continue;
           }
-          const name = importSpecifierName(specifier);
           if (submoduleName.test(name)) {
             context.report({
               node: specifier,

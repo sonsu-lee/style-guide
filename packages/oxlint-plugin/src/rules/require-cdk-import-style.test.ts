@@ -42,6 +42,11 @@ ruleTester.run('require-cdk-import-style', requireCdkImportStyle, {
       errors: [{ messageId: 'core', data: { source: 'aws-cdk-lib/core' } }],
     },
     {
+      name: 'the core default import under both spellings',
+      code: "import cdk from 'aws-cdk-lib';\nimport { default as core } from 'aws-cdk-lib';",
+      errors: [{ messageId: 'core' }, { messageId: 'core' }],
+    },
+    {
       name: 'submodules exported from the root, next to a core name',
       code: "import { aws_sqs as sqs, pipelines, Stack } from 'aws-cdk-lib';",
       errors: [

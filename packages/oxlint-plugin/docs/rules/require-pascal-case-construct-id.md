@@ -43,4 +43,5 @@ For a Step Functions state, write a PascalCase ID and put the text to display in
 ## What the rule cannot see
 
 - It checks only string literals, not IDs built from variables or templates.
-- It checks `new` calls that pass `this` in a class that directly extends `Construct`, `Stack`, `NestedStack`, or `Stage`, a parameter typed as `Construct`, or a variable that holds a new `App`, `Stack`, or `Stage`.
+- It reports any `new` call with a construct as the first argument and a string as the second, even if the class is not a construct.
+- It checks `new` calls that pass `this` in a class that directly extends `Construct`, `Stack`, `NestedStack`, or `Stage`, a parameter typed as `Construct` (imported by name), or a variable that holds a new `App`, `Stack`, or `Stage`.

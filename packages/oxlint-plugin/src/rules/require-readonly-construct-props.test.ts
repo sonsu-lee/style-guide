@@ -30,6 +30,15 @@ ruleTester.run('require-readonly-construct-props', requireReadonlyConstructProps
       code: withProps('interface Draft { fifo: boolean }\ninterface OrderQueueProps {}'),
     },
     {
+      name: 'a type parameter with the name of a local type',
+      code: `
+import { Construct } from 'constructs';
+interface Props { draft: boolean }
+class OrderQueue<Props> extends Construct {
+  constructor(scope: Construct, id: string, props: Props) { super(scope, id); }
+}`,
+    },
+    {
       name: 'a props type from another file',
       code: withProps("import type { OrderQueueProps } from './order-queue-props.ts';"),
     },
@@ -46,6 +55,24 @@ ruleTester.run('require-readonly-construct-props', requireReadonlyConstructProps
     },
   ],
   invalid: [
+    {
+      name: 'the props of the constructor with a body, after an overload without props',
+      code: `
+import { Construct } from 'constructs';
+export default interface Props { fifo: boolean }
+class OrderQueue extends Construct {
+  constructor(scope: Construct, id: string);
+  constructor(scope: Construct, id: string, props?: Props) { super(scope, id); }
+}`,
+      output: `
+import { Construct } from 'constructs';
+export default interface Props { readonly fifo: boolean }
+class OrderQueue extends Construct {
+  constructor(scope: Construct, id: string);
+  constructor(scope: Construct, id: string, props?: Props) { super(scope, id); }
+}`,
+      errors: [{ messageId: 'mutable' }],
+    },
     {
       name: 'an exported interface declared after an extended type',
       code: withProps(

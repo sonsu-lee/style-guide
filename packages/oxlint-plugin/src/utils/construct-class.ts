@@ -1,4 +1,4 @@
-import type { Context, ESTree } from '@oxlint/plugins';
+import type { Context, Definition, ESTree, Scope } from '@oxlint/plugins';
 
 import { importedName } from './imported-name.ts';
 
@@ -33,10 +33,23 @@ export function isInsideConstruct(context: Context, node: ESTree.Node): boolean 
   return false;
 }
 
+/** Returns the definitions of the closest binding with this name, or none for a global. */
+export function definitionsOf(context: Context, node: ESTree.Node, name: string): Definition[] {
+  let scope: Scope | null = context.sourceCode.getScope(node);
+  while (scope) {
+    const variable = scope.set.get(name);
+    if (variable) return variable.defs;
+    scope = scope.upper;
+  }
+  return [];
+}
+
 /** Returns the constructor parameters without `private readonly` and default values. */
 export function constructorParameters(node: ESTree.Class): ESTree.BindingPattern[] {
+  // An overload signature has no body.
   const constructor = node.body.body.find(
-    (member) => member.type === 'MethodDefinition' && member.kind === 'constructor',
+    (member) =>
+      member.type === 'MethodDefinition' && member.kind === 'constructor' && member.value.body,
   );
   if (constructor?.type !== 'MethodDefinition') return [];
   const parameters: ESTree.BindingPattern[] = [];

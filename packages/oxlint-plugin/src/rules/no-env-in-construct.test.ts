@@ -16,6 +16,13 @@ import { Construct } from 'constructs';
 ruleTester.run('no-env-in-construct', noEnvInConstruct, {
   valid: [
     {
+      name: 'a callback parameter named process',
+      code: `${imports}
+class Workers extends Construct {
+  add(processes) { return processes.map((process) => process.env); }
+}`,
+    },
+    {
       name: 'the app file reads the environment',
       code: `${imports}
 new OrdersStack(new App(), 'Orders', { env: { account: process.env.CDK_DEFAULT_ACCOUNT } });`,
@@ -36,6 +43,12 @@ class Api extends Construct {
     },
   ],
   invalid: [
+    {
+      name: 'an imported process',
+      code: `import process from 'node:process';${imports}
+class Api extends Construct { stage = process.env.STAGE; }`,
+      errors: [{ messageId: 'environment' }],
+    },
     {
       name: 'a constructor and a field',
       code: `${imports}

@@ -31,6 +31,11 @@ ruleTester.run('require-construct-file', requireConstructFile, {
       code: "import * as cdk from 'aws-cdk-lib/core';\nexport class ProdStage extends cdk.Stage {}",
     },
     {
+      name: 'a TSX file',
+      filename: '/infra/lib/stages/prod-stage.tsx',
+      code: "import * as cdk from 'aws-cdk-lib/core';\nexport class ProdStage extends cdk.Stage {}",
+    },
+    {
       name: 'a JavaScript file',
       filename: '/infra/lib/stacks/orders-stack.js',
       code: stack,

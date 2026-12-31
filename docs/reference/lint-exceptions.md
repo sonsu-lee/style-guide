@@ -17,7 +17,7 @@ For an ESLint rule, use the same shape with an `eslint-disable-next-line` commen
 | `sonsu-lee-eslint/no-void-query-fn` | None. A `queryFn` that resolves `undefined` is always a defect. | React Query treats the query as failed. | Never. |
 | `sonsu-lee/no-action-only-route` | A resource route that is only posted to through `useFetcher` or `fetcher.Form` and is never navigated to. | The rule cannot know navigation intent, and React Router documents fetcher-only resource routes. | The route gains a loader or a component, or the route is removed. |
 | `sonsu-lee/no-panda-class-conflict` | Two values of one utility that set different CSS properties, such as the values of a custom utility. | The rule compares names and values as written and cannot read the Panda config, so it cannot tell that both classes apply. | The values set the same CSS property, or the classes are no longer joined. |
-| `sonsu-lee/require-pascal-case-construct-id` | The ID of a deployed AWS CDK resource or stack for which `cdk diff` shows a replacement. | A new ID can change the logical ID, and CloudFormation then replaces the resource. | The resource can be replaced. |
+| `sonsu-lee/require-pascal-case-construct-id` | The ID of a deployed AWS CDK resource or stack for which `cdk diff` shows a replacement or a new stack. | A new ID can change the logical ID, and CloudFormation then replaces the resource. A stack without `stackName` takes its name from the ID, so a new ID creates a second stack. | The resource or stack can be replaced. |
 | `@pandacss/no-invalid-token-paths`, `@pandacss/no-invalid-nesting` | None. Exclude a component that is not Panda's with `jsxMatchTag` in the Panda config. | With `jsxFramework`, Panda by default reads style props on any component and generates CSS for them, so excluding the component removes the report and the unused CSS. | Never. |
 
 ## Warning rules
@@ -74,4 +74,5 @@ These are not suppressions. The profile turns the rule off because the stack's o
 | `typescript/no-unsafe-assignment` | `vitest` (test files) | Vitest's asymmetric matchers such as `expect.any(String)` return `any`, and its documentation places them inside expected objects. |
 | `no-new` | `cdk` | A construct adds itself to the tree when it is created, so `cdk init` and the AWS CDK documentation create stacks and resources without using the result. |
 | `node/no-sync` | `cdk` | CDK code runs before deployment, not in a request path, and a constructor cannot `await`. |
+| `sonsu-lee/require-construct-file` | `cdk` (`test/` and `tests/` folders) | Stacks and constructs that only tests use stay next to the tests. |
 | `@tanstack/query/no-rest-destructuring` | `tanstackQuery` | The upstream rule reports a copied `useQueries` array (#12419), so the profile turns it off. The typed `sonsu-lee-eslint/no-query-rest-destructuring` covers object rest in TypeScript files when the project runs ESLint with `@sonsu-lee/eslint-config`. |

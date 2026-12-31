@@ -32,6 +32,12 @@ ruleTester.run('require-pascal-case-construct-id', requirePascalCaseConstructId,
       name: 'a class that is not a construct',
       code: "class Orders { load() { return new Request(this, 'my-id'); } }",
     },
+    {
+      name: 'a property of a new stack',
+      code: `${imports}
+const { region } = new cdk.Stack(new cdk.App(), 'Orders');
+new Endpoint(region, 'my-service');`,
+    },
   ],
   invalid: [
     {

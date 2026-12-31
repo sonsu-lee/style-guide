@@ -29,6 +29,19 @@ ruleTester.run('no-parent-construct-scope', noParentConstructScope, {
       code: construct('const { region } = Stack.of(scope); new Tagger(scope);'),
     },
     {
+      name: 'creates a dependency before super() returns',
+      code: `
+import { Construct } from 'constructs';
+
+class OrderQueue extends Base {
+  constructor(scope: Construct, id: string) {
+    const key = new Key(scope, 'Key');
+    super(scope, id, { key, queue: new Queue(scope, 'Queue') });
+  }
+}
+  `,
+    },
+    {
       name: 'uses a callback parameter that shadows the scope',
       code: construct("stages.forEach((scope) => new Queue(scope, 'Queue'));"),
     },

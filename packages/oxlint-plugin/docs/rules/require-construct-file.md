@@ -30,9 +30,9 @@ import { Stack } from 'aws-cdk-lib';
 export class OrdersStack extends Stack {}
 ```
 
-Moving a class to another file does not change its resources.
+Moving a class to another file does not change the logical IDs of its resources. It does change paths built from `__dirname` or `import.meta.dirname`, such as the folder in `lambda.Code.fromAsset(...)`. Update those paths and run `cdk diff`.
 
 ## What the rule cannot see
 
 - It checks only classes that directly extend a class imported from `aws-cdk-lib`, `aws-cdk-lib/core`, or `constructs`. It skips a class that extends your own base class, such as `BaseStack`, or an AWS construct, such as `Bucket`.
-- It checks only classes exported where they are declared, not ones in a separate `export { OrdersStack }`.
+- It checks only named class declarations exported where they are declared. It does not check a separate `export { OrdersStack }`, `export const OrdersStack = class ...`, or a default export without a name.

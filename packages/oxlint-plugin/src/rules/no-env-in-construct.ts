@@ -1,6 +1,6 @@
 import type { Rule } from '@oxlint/plugins';
 
-import { isInsideConstruct } from '../utils/construct-class.ts';
+import { definitionsOf, isInsideConstruct } from '../utils/construct-class.ts';
 
 export const noEnvInConstruct: Rule = {
   meta: {
@@ -21,7 +21,11 @@ export const noEnvInConstruct: Rule = {
         const { object, property } = node;
         if (object.type !== 'Identifier' || object.name !== 'process') return;
         if (node.computed || property.type !== 'Identifier' || property.name !== 'env') return;
-        if (isInsideConstruct(context, node)) context.report({ node, messageId: 'environment' });
+        if (!isInsideConstruct(context, node)) return;
+        // A local `process`, such as a callback parameter, is not the Node.js one.
+        const [definition] = definitionsOf(context, node, 'process');
+        if (definition && definition.type !== 'ImportBinding') return;
+        context.report({ node, messageId: 'environment' });
       },
     };
   },

@@ -48,6 +48,8 @@ Moving a deployed resource from `scope` to `this` changes its path and usually i
 ## What the rule cannot see
 
 - It skips a class whose superclass name ends in `Stack` or `Stage`. A stack can create a sibling stack on purpose, and the CDK throws when a resource is created outside a stack.
-- It does not check a first parameter with another type, such as `App`, or one declared as a parameter property, such as `private readonly scope: Construct`.
-- It does not follow a scope that is copied to another variable or passed to a function.
+- It skips a class whose superclass is an expression, such as `withLogging(Construct)`.
+- It allows the scope before `super()` returns, because `this` does not exist yet.
+- It does not check a first parameter with another type, such as `App` or `constructs.Construct`, or one declared as a parameter property, such as `private readonly scope: Construct`.
+- It does not follow a scope that is copied to another variable, passed to a function, or written with a type assertion, such as `scope as Construct`.
 - It reports any `new` call whose first of two or more arguments is the scope, even if the class is not a construct.

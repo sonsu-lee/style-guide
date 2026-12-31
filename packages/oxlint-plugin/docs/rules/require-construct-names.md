@@ -36,4 +36,4 @@ export class OrdersStack extends Stack {
 
 ## What the rule cannot see
 
-It checks only class declarations that directly extend a class imported from `aws-cdk-lib`, `aws-cdk-lib/core`, or `constructs`. It does not check parameters after the third one, or the type of a `props` parameter without a type annotation.
+It checks only named class declarations that directly extend a class imported from `aws-cdk-lib`, `aws-cdk-lib/core`, or `constructs`. It does not check parameters after the third one, or the type of a `props` parameter without a type annotation or with a union type.

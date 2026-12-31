@@ -1,6 +1,12 @@
-import type { Rule } from '@oxlint/plugins';
+import type { ESTree, Rule } from '@oxlint/plugins';
 
 import { importedName } from '../utils/imported-name.ts';
+
+function isSuperCall(statement: ESTree.Node): boolean {
+  if (statement.type !== 'ExpressionStatement') return false;
+  const { expression } = statement;
+  return expression.type === 'CallExpression' && expression.callee.type === 'Super';
+}
 
 export const noParentConstructScope: Rule = {
   meta: {
@@ -35,11 +41,15 @@ export const noParentConstructScope: Rule = {
         if (type?.type !== 'TSTypeReference' || type.typeName.type !== 'Identifier') return;
         if (importedName(context, type.typeName, 'constructs') !== 'Construct') return;
 
-        // 3. Constructs take `(scope, id)`, so a call with one argument is something else.
+        // 3. `this` does not exist until `super()` returns, so the scope is the only choice there.
+        const superEnd = node.value.body?.body.find(isSuperCall)?.range[1] ?? 0;
+
+        // 4. Constructs take `(scope, id)`, so a call with one argument is something else.
         const variable = context.sourceCode
           .getDeclaredVariables(node.value)
           .find(({ name }) => name === scope.name);
         for (const { identifier } of variable?.references ?? []) {
+          if (identifier.range[0] < superEnd) continue;
           const { parent } = identifier;
           const isFirstArgument =
             parent?.type === 'NewExpression' && parent.arguments[0] === identifier;

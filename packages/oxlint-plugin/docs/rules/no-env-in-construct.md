@@ -30,4 +30,4 @@ new OrdersStack(app, 'Orders', { env: { account: process.env.CDK_DEFAULT_ACCOUNT
 
 - It checks only classes that directly extend a class imported from `aws-cdk-lib`, `aws-cdk-lib/core`, or `constructs`.
 - It does not follow a variable or a function outside the class that reads `process.env`.
-- It does not check `env` imported from `node:process`.
+- It checks only `process.env`. It does not check `process['env']`, `globalThis.process`, `const { env } = process`, or `env` imported from `node:process`.

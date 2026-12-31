@@ -1,14 +1,10 @@
 import type { ESTree, Rule } from '@oxlint/plugins';
 
-import { constructKind, constructorParameters } from '../utils/construct-class.ts';
+import { constructKind, constructorParameters, definitionsOf } from '../utils/construct-class.ts';
 
-function membersOf(statement: ESTree.Node, name: string): ESTree.TSSignature[] {
-  const node =
-    statement.type === 'ExportNamedDeclaration' && statement.declaration
-      ? statement.declaration
-      : statement;
-  if (node.type === 'TSInterfaceDeclaration' && node.id.name === name) return node.body.body;
-  const isAlias = node.type === 'TSTypeAliasDeclaration' && node.id.name === name;
+function membersOf(node: ESTree.Node): ESTree.TSSignature[] {
+  if (node.type === 'TSInterfaceDeclaration') return node.body.body;
+  const isAlias = node.type === 'TSTypeAliasDeclaration';
   if (isAlias && node.typeAnnotation.type === 'TSTypeLiteral') return node.typeAnnotation.members;
   return [];
 }
@@ -25,7 +21,7 @@ export const requireReadonlyConstructProps: Rule = {
     schema: [],
   },
   createOnce(context) {
-    const checkedTypes = new Set<string>();
+    const checkedTypes = new Set<ESTree.Node>();
     return {
       Program() {
         checkedTypes.clear();
@@ -35,12 +31,12 @@ export const requireReadonlyConstructProps: Rule = {
         const type = constructorParameters(node)[2]?.typeAnnotation?.typeAnnotation;
         // `queue.OrderQueueProps` belongs to another module, even if this file has the same name.
         if (type?.type !== 'TSTypeReference' || type.typeName.type !== 'Identifier') return;
-        const { name } = type.typeName;
         // Two constructs can share a props type.
-        if (checkedTypes.has(name)) return;
-        checkedTypes.add(name);
-        const members = context.sourceCode.ast.body.flatMap((item) => membersOf(item, name));
-        for (const member of members) {
+        const declarations = definitionsOf(context, type.typeName, type.typeName.name)
+          .map((definition) => definition.node)
+          .filter((declaration) => !checkedTypes.has(declaration));
+        for (const declaration of declarations) checkedTypes.add(declaration);
+        for (const member of declarations.flatMap(membersOf)) {
           if (member.type !== 'TSPropertySignature' || member.readonly) continue;
           context.report({
             node: member,

@@ -38,9 +38,11 @@ export const requireConstructNames: Rule = {
           }
         }
 
-        // 2. JavaScript has no props type, and TypeScript itself reports a missing one.
+        // 2. JavaScript has no props type, and TypeScript itself reports a missing one. A union,
+        //    such as `OrderQueueProps | undefined`, has no single name.
         const props = parameters[2];
         if (!props?.typeAnnotation) return;
+        if (props.typeAnnotation.typeAnnotation.type === 'TSUnionType') return;
         const type = typeName(props.typeAnnotation);
         const isCdkProps = kind !== 'Construct' && cdkPropsTypes.has(type ?? '');
         if (type !== `${name}Props` && !isCdkProps) {

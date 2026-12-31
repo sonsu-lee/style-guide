@@ -43,4 +43,5 @@ export class OrderQueue extends Construct {
 ## What the rule cannot see
 
 - It checks the interface or object type that the third constructor parameter names, in the same file. It does not check a type from another file, a type that the interface extends, or an intersection.
-- It checks only classes that directly extend a class imported from `aws-cdk-lib`, `aws-cdk-lib/core`, or `constructs`.
+- It checks properties, not index signatures.
+- It checks only class declarations that directly extend a class imported from `aws-cdk-lib`, `aws-cdk-lib/core`, or `constructs`.

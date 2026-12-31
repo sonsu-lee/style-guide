@@ -419,6 +419,9 @@ importers:
       '@xstate/react':
         specifier: 6.1.0
         version: 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)
+      constructs:
+        specifier: 10.8.1
+        version: 10.8.1
       eslint:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -2121,6 +2124,9 @@ packages:
 
   colord@2.14.1:
     resolution: {integrity: sha512-oAnRdUZtIoONz9y5JZEM/Ogg4m/eYIvpCvzFZIFOPfraLqVYTmevf61yeIhcLq/9EXztGOwF4O36pCu143BqGw==}
+
+  constructs@10.8.1:
+    resolution: {integrity: sha512-98yGXYyhePqPYh3cYu8nzBERmAhC0DONe3UD03okK0nehZ7hYP4wgZuf02a04+uOWxnTJ5Rpp5m0GRNpwyLGGA==}
 
   conventional-changelog-angular@9.4.3:
     resolution: {integrity: sha512-yaKEMA+mPsJRqR4qGz6gO8ZrmZkImmxe84S005XhDuQT1Y8laa6eFM8rpV0KnFSXRwleXVHGFVLeW6EL3MT8FA==}
@@ -4509,6 +4515,8 @@ snapshots:
       wrap-ansi: 9.0.2
 
   colord@2.14.1: {}
+
+  constructs@10.8.1: {}
 
   conventional-changelog-angular@9.4.3:
     dependencies:

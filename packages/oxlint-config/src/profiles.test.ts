@@ -181,6 +181,17 @@ const cases: { options: Options; expected: string[] }[] = [
       'src/stub.test.ts sonsu-lee(no-double-assertion)',
     ],
   },
+  {
+    options: { typescript: false, cdk: true },
+    expected: [
+      'src/base.js unicorn(no-new-array)',
+      'src/exports.js node(no-exports-assign)',
+      'src/lib/constructs/order-queue.js sonsu-lee(no-env-in-construct)',
+      'src/lib/constructs/order-queue.js sonsu-lee(require-cdk-import-style)',
+      'src/process.js eslint(no-global-assign)',
+      'src/stub.test.ts sonsu-lee(no-double-assertion)',
+    ],
+  },
 ];
 
 describe('React Router route modules', () => {

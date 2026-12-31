@@ -78,6 +78,12 @@ export const fixtures: Record<string, string> = {
     "import { css, cx } from '../styled-system/css';\n" +
     "const base = css({ color: 'ink', ':hover': { color: 'accent' } });\n" +
     "export const Card = ({ width }) => <div className={cx(base, css({ color: 'accent', width }))} />;\n",
+  // Breaks two AWS CDK rules: names imported from a service module, and the environment read in a
+  // construct.
+  'src/lib/constructs/order-queue.js':
+    "import { Queue } from 'aws-cdk-lib/aws-sqs';\nimport { Construct } from 'constructs';\n" +
+    'export class OrderQueue extends Construct {\n  constructor(scope, id) {\n    super(scope, id);\n' +
+    "    this.queue = new Queue(this, 'Queue', { queueName: process.env.QUEUE });\n  }\n}\n",
   'type-aware.ts': [
     'export const isApiPath = (path: string) => /^\\/api/.test(path);',
     "export function fail() { throw 'boom'; }",

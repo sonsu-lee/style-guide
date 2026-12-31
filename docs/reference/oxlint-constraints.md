@@ -109,6 +109,13 @@ Checked with `@pandacss/dev` and `@pandacss/eslint-plugin` 2.6.0, 2.7.0, and 2.8
 - With `jsxFramework` in the Panda config and the default `jsxStyleProps`, the plugin reads CSS-named props of any component, and components named like a pattern or a recipe. `<Img width="40" />` outside `include` reports `file-not-included`, `<Banner content="Hello {user.name}" />` reports `no-invalid-token-paths`, and Emotion's `css={{ ':hover': … }}` reports `no-invalid-nesting`. `jsxMatchTag` entries with `ignore: true`, by `tag` or by `from`, remove these reports and the CSS that Panda generates for the components, and a file outside `include` that calls `css()` is still reported. (experiment)
 - A file outside `include` that only calls `token()` or `token.var()` is reported too. With `optimize.removeUnusedTokens`, the CSS variable of a `token.var()` call exists only if the file is in `include`. (experiment)
 
+## AWS CDK plugin
+
+Checked with `oxlint-plugin-awscdk` 1.0.6, `aws-cdk-lib` 2.280.1, and oxlint 1.99.0 on 2026-12-31.
+
+- The plugin gets types from its own checker, `corsa-oxlint` 1.15.0, not from tsgolint. With TypeScript 7.0.2 it works. With 7.1.2, every checked CDK file fails with ``missing field `useCaseSensitiveFileNames` `` and Oxlint exits 1. The `cdk` profile therefore does not load it. (experiment)
+- `no-construct-stack-suffix` in its recommended config reports the stack that `cdk init` generates. (experiment)
+
 ## Type-aware linting
 
 - tsgolint supports 59 of the 61 type-aware typescript-eslint rules; `naming-convention` and `prefer-destructuring` are missing. (docs)

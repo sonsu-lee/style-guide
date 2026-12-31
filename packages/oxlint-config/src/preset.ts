@@ -1,6 +1,7 @@
 import type { OxlintConfig } from 'oxlint';
 
 import { base } from './configs/base.ts';
+import { cdk } from './configs/cdk.ts';
 import { nestjs } from './configs/nestjs.ts';
 import { nextjs } from './configs/nextjs.ts';
 import { node } from './configs/node.ts';
@@ -27,7 +28,7 @@ export interface Options {
    * can enable this, so the preset sets it. Defaults to the value of `typescript`.
    */
   typeAware?: boolean;
-  /** Node.js globals and rules. */
+  /** Node.js globals and rules. Turned on by nestjs and cdk. */
   node?: boolean;
   /** Long-running server rules for async handlers and sequential awaits. */
   server?: boolean;
@@ -49,6 +50,8 @@ export interface Options {
   stylex?: boolean;
   /** Panda CSS v2 rules; needs @pandacss/eslint-plugin and a panda.config file. */
   panda?: boolean;
+  /** AWS CDK v2 rules for construct code: scopes, layout, names, and imports. Turns on `node`. */
+  cdk?: boolean;
   /** Vitest rules for test files. */
   vitest?: boolean;
   /** Adjusts the TypeScript rules for NestJS. Needs `typescript` and turns on `node` and `server`. */
@@ -56,8 +59,8 @@ export interface Options {
 }
 
 // Resolves which profiles are on. TypeScript with type-aware rules is the default; `typescript:
-// false` turns both off. typeAware and nestjs need typescript, and nestjs turns on node, so an
-// explicit `false` for one of those is a mistake.
+// false` turns both off. typeAware and nestjs need typescript, and nestjs and cdk turn on node, so
+// an explicit `false` for one of those is a mistake.
 function selectProfiles(
   options: Options,
   typeAwareOverride?: boolean,
@@ -67,7 +70,7 @@ function selectProfiles(
   const selected = {
     typescript: isTypeScript,
     typeAware: typeAwareOverride ?? options.typeAware ?? isTypeScript,
-    node: options.node ?? options.nestjs ?? false,
+    node: options.node ?? ((options.nestjs ?? false) || (options.cdk ?? false)),
     server: options.server ?? options.nestjs ?? false,
     browser: options.browser ?? false,
     react: options.react ?? needsReact,
@@ -78,6 +81,7 @@ function selectProfiles(
     xstate: options.xstate ?? false,
     stylex: options.stylex ?? false,
     panda: options.panda ?? false,
+    cdk: options.cdk ?? false,
     vitest: options.vitest ?? false,
     nestjs: options.nestjs ?? false,
   };
@@ -87,8 +91,8 @@ function selectProfiles(
   if (!selected.typescript && (selected.typeAware || selected.nestjs)) {
     throw new Error('typeAware and nestjs need the typescript profile, but typescript is false.');
   }
-  if (!selected.node && selected.nestjs) {
-    throw new Error('nestjs needs the node profile, but node is false.');
+  if (!selected.node && (selected.nestjs || selected.cdk)) {
+    throw new Error('nestjs and cdk need the node profile, but node is false.');
   }
   if (!selected.server && selected.nestjs) {
     throw new Error('nestjs needs the server profile, but server is false.');
@@ -121,6 +125,7 @@ export function preset(options: Options = {}, userConfig: OxlintConfig = {}): Ox
     [selected.xstate, () => xstate],
     [selected.stylex, stylex],
     [selected.panda, panda],
+    [selected.cdk, () => cdk],
     [selected.vitest, () => vitest(selected.typeAware)],
     [selected.nestjs, () => nestjs(selected.typeAware)],
   ];

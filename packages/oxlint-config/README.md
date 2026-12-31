@@ -76,6 +76,7 @@ Returns a complete Oxlint root config. For every plugin enabled by the selected 
 | [`xstate`](#xstate) | `false` | — | Five XState v5 machine rules (React-independent) |
 | [`stylex`](#stylex) | `false` | Peer `@stylexjs/eslint-plugin` | StyleX compilation and prop-conflict rules; the recommended styling library for new projects |
 | [`panda`](#panda) | `false` | Peer `@pandacss/eslint-plugin`; needs a `panda.config` file | Panda CSS v2 extraction, token, and class-conflict rules |
+| [`cdk`](#cdk) | `false` | Enables & requires `node` | AWS CDK v2 construct, folder, naming, and import rules |
 | [`vitest`](#vitest) | `false` | — | Vitest rules for `*.test.*`, `*.spec.*`, and `*.e2e-spec.*` |
 | [`nestjs`](#nestjs) | `false` | Requires `typescript`; enables & requires `node`, `server` | Adapts TS and `main.ts` rules for NestJS CLI patterns |
 
@@ -83,6 +84,7 @@ Returns a complete Oxlint root config. For every plugin enabled by the selected 
 
 - `typescript: false` with `typeAware: true` or `nestjs: true`
 - `node: false` or `server: false` with `nestjs: true`
+- `node: false` with `cdk: true`
 - `react: false` with `nextjs: true` or `tanstackQuery: true`
 
 If both arguments set `typeAware`, `userConfig.options.typeAware` wins and still enforces the `typescript` requirement.
@@ -390,6 +392,27 @@ For a component that also takes Panda style props, list those props with `props:
 - npm can stop with `ERESOLVE` when this preset is installed next to `@pandacss/eslint-plugin` older than 2.6.0, even with `panda` off. If it does, update the plugin on Panda v2. On Panda v1 (`0.3.x`), add `"overrides": { "@sonsu-lee/oxlint-config": { "@pandacss/eslint-plugin": "$@pandacss/eslint-plugin" } }` to `package.json`.
 
 ### Testing & backend
+
+#### `cdk`
+
+Adapts the preset to AWS CDK v2 apps and turns on `node`. In a monorepo, select it in the config of the infrastructure package: `preset({ cdk: true })`. Give the package with the Lambda or API code its own config with `preset({ node: true, server: true })`.
+
+- `off`: `no-new`. A construct adds itself to the tree when it is created, so `cdk init` and the CDK documentation write `new OrdersStack(app, 'Orders')` without using the result.
+- `off`: `node/no-sync`. CDK code runs before deployment, not in a request path, and a constructor cannot `await`.
+- `warn`: `sonsu-lee/no-parent-construct-scope`. Passing `scope` instead of `this` creates the construct next to the current one, not inside it. It stays a warning because fixing a deployed resource can change its logical ID and replace it.
+- `error`: `sonsu-lee/no-env-in-construct`. A stack or construct that reads `process.env` gives another template on another machine. Read the variable in the app file and pass it through props.
+- `error`, conventions: `sonsu-lee/require-construct-file`, `sonsu-lee/require-construct-names`, `sonsu-lee/require-pascal-case-construct-id`, `sonsu-lee/require-readonly-construct-props`, and `sonsu-lee/require-cdk-import-style` (`import { Stack } from 'aws-cdk-lib'` for the core, `import * as sqs from 'aws-cdk-lib/aws-sqs'` for a service, as the CDK documentation recommends). They fix one layout, one set of names, and one import form, so every CDK project looks the same:
+
+```text
+bin/orders.ts                         new App()
+lib/stacks/orders-stack.ts            class OrdersStack, OrdersStackProps
+lib/stages/prod-stage.ts              class ProdStage
+lib/constructs/order-queue.ts         class OrderQueue, OrderQueueProps
+```
+
+`cdk init` puts its stack in `lib/` and writes `import * as cdk`. Move the stack to `lib/stacks/` and import the names it uses. The folder rule is off under `test/` and `tests/`. In a project that is already deployed, check `cdk diff` before you change a construct ID.
+
+**Limits**: The profile checks CDK code, not the infrastructure it creates; check encryption, IAM permissions, and removal policies with CDK assertions or `cdk-nag`. `no-new` and `node/no-sync` are also off for Lambda handlers that the same config covers. If the handlers stay in the infrastructure package, turn both rules on again for their folder in `userConfig.overrides`. A new `cdk init` stack reports `no-useless-constructor` until you add a resource to it.
 
 #### `vitest`
 

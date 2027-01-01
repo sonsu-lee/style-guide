@@ -30,7 +30,7 @@
   "dependencies": {
     "@types/eslint": "9.6.1",
     "@typescript-eslint/utils": "8.77.0",
-    "ts-api-utils": "2.5.0"
+    "ts-api-utils": "2.5.1"
   },
   "devDependencies": {
     "@sonsu-lee/oxlint-config": "workspace:^",

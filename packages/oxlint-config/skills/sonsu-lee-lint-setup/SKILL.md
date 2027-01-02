@@ -107,7 +107,7 @@ export default { extends: ['@sonsu-lee/stylelint-config'] };
 
    | Check | Default canary | Default rule | If that rule is off |
    | --- | --- | --- | --- |
-   | Oxlint preset | `a ? 1 : b ? 2 : 3` | `no-nested-ternary` | A rule enabled by the preset but not by Oxlint's defaults, such as `no-var` |
+   | Oxlint preset | `a ? 1 : b ? 2 : 3` | `no-nested-ternary` (`no-ternary` on 0.5.1 and older) | A rule enabled by the preset but not by Oxlint's defaults, such as `no-var` |
    | Type-aware Oxlint, in a TypeScript file | `Promise.resolve('canary');` | `typescript/no-floating-promises` | Another type-aware rule, such as `typescript/await-thenable` |
    | Typed ESLint, in a TypeScript module or Astro frontmatter | `await Promise.resolve('canary').catch(() => {});` | `sonsu-lee-eslint/no-ignored-rejection` | Another `sonsu-lee-eslint` rule |
    | Untyped Astro | `<div set:html={"<b>"} />` | `astro/no-set-html-directive` | Another `astro` rule, such as `astro/no-conflict-set-directives` |

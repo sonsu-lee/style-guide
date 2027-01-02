@@ -41,10 +41,8 @@ export const base: OxlintConfig = {
     // usually unfinished code. A comment marks the block as deliberately empty, so a `catch` with
     // only a comment passes; a `switch` without cases is reported either way.
     'no-empty': 'error',
-    // Use explicit branches instead of conditional expressions, including in JSX.
-    'no-ternary': 'error',
-    // Reports a subset of no-ternary (enabled by `suspicious`).
-    'no-unneeded-ternary': 'off',
+    // A single ternary stays readable, including in JSX; one used as another's branch does not.
+    'no-nested-ternary': 'error',
     // Opted in from `restriction`: a cycle can leave a binding uninitialized while modules load,
     // and whether it fails depends on which file loads first. `import type` cycles do not exist at
     // runtime and stay allowed by the rule's default `ignoreTypes: true`.
@@ -86,11 +84,12 @@ export const base: OxlintConfig = {
     // Selected `unicorn` defect-prevention rules from `pedantic`. Excluded duplicates/conflicts:
     // `new-for-builtins` gives fix advice that conflicts with `no-array-constructor` and
     // `no-object-constructor` and duplicates `no-new-wrappers`; `no-instanceof-array` duplicates
-    // `suspicious`'s `no-instanceof-builtins`; `consistent-empty-array-spread` only triggers on
-    // ternaries (`no-ternary`); `no-useless-switch-case` conflicts with exhaustive union switches
-    // that keep a `default`; `no-useless-undefined` conflicts with `array-callback-return` and
-    // `no-useless-return` on callbacks that return `undefined` explicitly; and `no-this-assignment`
-    // is a style preference that `typescript/no-this-alias` covers in TypeScript. Without
+    // `suspicious`'s `no-instanceof-builtins`; `consistent-empty-array-spread` is a style preference
+    // for the empty branch of a spread ternary; `no-useless-switch-case` conflicts with exhaustive
+    // union switches that keep a `default`; `no-useless-undefined` conflicts with
+    // `array-callback-return` and `no-useless-return` on callbacks that return `undefined`
+    // explicitly; and `no-this-assignment` is a style preference that `typescript/no-this-alias`
+    // covers in TypeScript. Without
     // `new-for-builtins`, JavaScript loses its report on `Map()`, `Set()`, and `Date()` called
     // without `new`; TypeScript rejects the first two and types `Date()` as a string.
     'unicorn/no-array-callback-reference': 'error',

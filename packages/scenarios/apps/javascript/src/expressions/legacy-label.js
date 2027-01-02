@@ -1,6 +1,9 @@
 export function legacyLabel(paid) {
-  // expect: error eslint(no-ternary) -- The receipt label branches inside the expression.
   return paid ? 'Paid' : 'Pending';
+}
+export function isSettled(paid) {
+  // expect: error eslint(no-unneeded-ternary) -- The ternary only repeats the condition.
+  return paid ? true : false;
 }
 export function hasReceipt(value) {
   // expect: error eslint(no-implicit-coercion) -- A double negation hides the conversion.

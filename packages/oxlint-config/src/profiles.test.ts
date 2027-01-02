@@ -240,12 +240,12 @@ describe('preset profiles', () => {
     ]);
   });
 
-  it('reports one diagnostic per overlapping rule pair and keeps ||= coverage', () => {
+  it('reports one diagnostic per overlapping rule pair and keeps ||= and ternary coverage', () => {
     const diagnostics = lint(preset(), 'type-aware.ts');
 
     expect(diagnostics).toEqual([
-      'type-aware.ts eslint(no-ternary)',
       'type-aware.ts typescript(only-throw-error)',
+      'type-aware.ts typescript(prefer-nullish-coalescing)',
       'type-aware.ts typescript(prefer-nullish-coalescing)',
       'type-aware.ts typescript(prefer-string-starts-ends-with)',
       'type-aware.ts typescript(strict-void-return)',

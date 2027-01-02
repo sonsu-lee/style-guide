@@ -42,10 +42,10 @@ export const typeAware: OxlintConfig = {
     'typescript/no-unsafe-return': 'error',
     'typescript/only-throw-error': 'error',
     'typescript/prefer-includes': 'error',
-    // `no-ternary` already reports ternary expressions, so skip them here. Nullable primitives in
-    // `||` are reported by `strict-boolean-expressions` too; that overlap is deliberate because this
-    // rule is the only one that reports `||=`, which overwrites a real `0`, `''`, or `false`.
-    'typescript/prefer-nullish-coalescing': ['error', { ignoreTernaryTests: true }],
+    // Nullable primitives in `||` and ternary tests are reported by `strict-boolean-expressions`
+    // too; that overlap is deliberate because this rule is the only one that reports `||=`, which
+    // overwrites a real `0`, `''`, or `false`.
+    'typescript/prefer-nullish-coalescing': 'error',
     'typescript/prefer-promise-reject-errors': 'error',
     'typescript/related-getter-setter-pairs': 'error',
     'typescript/require-await': 'error',

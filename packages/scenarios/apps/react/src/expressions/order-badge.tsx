@@ -5,12 +5,7 @@ function Pending() {
   return <span>Pending</span>;
 }
 export function InlineBadge({ isPaid }: { isPaid: boolean }) {
-  return (
-    <div>
-      {/* expect: error eslint(no-ternary) -- Two status paths are nested in markup. */}
-      {isPaid ? <Paid /> : <Pending />}
-    </div>
-  );
+  return <div>{isPaid ? <Paid /> : <Pending />}</div>;
 }
 export function OrderBadge({ isPaid }: { isPaid: boolean }) {
   if (isPaid) return <Paid />;
